@@ -297,6 +297,9 @@ void resonatorBoundsTest() {
             if (v.h < 0) {
                 int r = diff - mi::mul(v.band, v.g2h) - ((v.band * (~v.h)) >> 14);
                 assert(mag(r) <= 65535);
+                // Snare uses a 16-bit product inside this coefficient bound.
+                if (v.g2h + 2 * (~v.h) <= 24576)
+                    assert(mag(r) <= 32767);
                 int b = v.band * 16384 + v.residueBand + v.gh * r;
                 bp = (v.band + (b >> 14)) >> 1;
                 int l = v.low * 16384 + v.residueLow + v.g2h * bp;

@@ -1,5 +1,5 @@
 #pragma once
-// Twine24 v12. Aggregate counters only. No audio, pitches, note lists or
+// Twine24 v13. Aggregate counters only. No audio, pitches, note lists or
 // buffer addresses are kept. All storage is static and zeroed by the loader.
 namespace twine_meter {
 using Word = unsigned;
@@ -123,16 +123,20 @@ static bool snapshot(Word i, Summary &out) {
     out.incomplete = s.incomplete;
     return revision[i] == version;
 }
+// The Field reports an engine shutdown on its display callback. Preserve
+// this observation separately from the 24 played-model bits and repeat
+// it with every later summary, even if the original log has rotated.
+static bool engineOff;
 static void emit(Word model, const Summary &s, bool complete) {
     const Word a = s.atOne.a, b = s.atOne.b, c = s.atTotal.a, d = s.atTotal.b;
     // One bit for each model seen during this boot. Repeated snapshots
     // let the reader find all the models after the log file rolls over.
-    Word models = 0;
+    Word models = engineOff ? 1u << 24 : 0;
     for (int i = 0; i < 24; ++i)
         if (sums[i].calls)
             models |= 1u << i;
-    op1f_log(3, "../src/twine24.cpp", 12,
-             "M%u TW12 %u %u %u %u %u %u %u %u %u %u %u %u %u "
+    op1f_log(3, "../src/twine24.cpp", 13,
+             "M%u TW13 %u %u %u %u %u %u %u %u %u %u %u %u %u "
              "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u END",
              models, model, s.calls, s.starts, s.phase[0], s.phase[1], s.phase[2],
              a & 255, (a >> 8) & 255, (a >> 16) & 255, a >> 24,
@@ -150,14 +154,21 @@ static Word cursor;
 static const char *status(int model) {
     Word i = model - 1;
     if (!sums[i].calls)
-        return "v12";
-    return timers[i].logged == sums[i].calls ? "v12 LOG" : "v12 ...";
+        return "v13";
+    return timers[i].logged == sums[i].calls ? "v13 LOG" : "v13 ...";
 }
 // Poll from the card frame, including when a different screen is up. Emit
 // at most one line per frame. A model gets a first checkpoint, at most one
 // each 10 s while playing, and a final one after 0.6 s of inactivity.
 // Per-model rates also bound the number of lines from staccato playing.
-static void frame(Word ms) {
+static void frame(Word ms, bool off = false) {
+    if (off && !engineOff) {
+        engineOff = true;
+        // Request a complete snapshot without waiting for the minute timer.
+        // The usual one-row-per-frame limit still applies.
+        for (Timer &t : timers)
+            t.logged = 0;
+    }
     for (int k = 0; k < 24; ++k) {
         Word i = cursor;
         cursor = i == 23 ? 0 : i + 1;

@@ -1,4 +1,4 @@
-// Accept only complete v10 through v12 summary lines. Never put unfiltered log text into
+// Accept only complete v10 through v13 summary lines. Never put unfiltered log text into
 // the page or the downloaded file. All output labels come from the build.
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
@@ -17,7 +17,7 @@ function missingLog(incomplete,mentioned,source) {
     return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
 }
 function parseRecord(line) {
-    const match = /\bTW(10|11|12)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
+    const match = /\bTW(10|11|12|13)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
     if (!match) return null;
     const f = match[2].trim().split(/\s+/).map(Number);
     if (f.some(n => n > 0xffffffff)) return null;
@@ -30,9 +30,11 @@ function parseRecord(line) {
     if ([single,group].some(c => c.some((v,i) => v > (i===5?48:100)))) return null;
     if (complete && (!voices || voices>6 || onsets+tails>voices ||
         by[voices-1]!==maximum(by) || !maximum(by))) return null;
-    const mask=match[1]!=="10"?Number(/\bM(\d{1,8}) $/.exec(line.slice(0,match.index))?.[1]||0):0;
-    if(mask && (mask>0xffffff || !(mask & (1<<(id-1)))))return null;
-    return {mask,version:match[1],id,calls,starts,attack,held,release,one,single,group,by,
+    const flags=match[1]!=="10"?Number(/\bM(\d{1,8}) $/.exec(line.slice(0,match.index))?.[1]||0):0;
+    if(flags>(match[1]==="13"?0x1ffffff:0xffffff))return null;
+    const mask=flags & 0xffffff, off=!!(flags & 0x1000000);
+    if(flags && !(mask & (1<<(id-1))))return null;
+    return {mask,off,version:match[1],id,calls,starts,attack,held,release,one,single,group,by,
         voices,onsets,tails,complete,maxVoices:by.reduce((n,v,i)=>v?i+1:n,0)};
 }
 function readSession({parts,source,limited=false}) {
@@ -41,11 +43,12 @@ function readSession({parts,source,limited=false}) {
     for (const data of parts) {
         for (const line of decode(data).split(/\r?\n/)) {
             if (/twine24/i.test(line)) mentioned=true;
-            if (/\bTW1[012]\s/.test(line)) {
+            if (/\bTW1[0123]\s/.test(line)) {
                 const row = parseRecord(line);
                 if (row) {
                     if(version && version!==row.version) throw Error("This log contains two Twine24 versions. Choose a single session.");
                     version=row.version;
+                    if(row.off) warnings.add("The Field showed Twine24 switched off during this session.");
                     expected|=row.mask;
                     found|=1<<(row.id-1);
                     current.set(row.id,row);
@@ -54,8 +57,10 @@ function readSession({parts,source,limited=false}) {
             }
             const trip = /guard: the sound ran past 90%.*?the most (\d+) cycles of (\d+)\): a part of 'twine24' switched off, (\d+) cycles a block in those blocks, (\d+) before/i.exec(line);
             if (trip) warnings.add("Sound budget exceeded. Unit peak "+trip[1]+" of "+trip[2]+" cycles. Twine24 part averaged "+trip[3]+" in those blocks and "+trip[4]+" before.");
+            const exhausted = /engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, (\d+) cycles a block in the blocks over, (\d+) before/i.exec(line);
             const slow = /engine: 'twine24' is switched off until the next start: (\d+) cycles in one voice/i.exec(line);
             if (slow) warnings.add("One render exceeded the limit at "+slow[1]+" cycles.");
+            else if (exhausted) warnings.add("The Field ran out of audio time. Twine24 averaged "+exhausted[1]+" cycles in those blocks and "+exhausted[2]+" before.");
             else if (/engine: 'twine24' is switched off|usage: 'twine24' is off/i.test(line)) warnings.add("Open Field reported Twine24 switched off.");
         }
     }
@@ -179,10 +184,10 @@ async function usb() {
             parts.unshift(f.data);
             size+=f.data.length;
             if(!D.logContinues(f.data.subarray(0,128)))break;
-            // With a v11 or v12 checkpoint, stop once every model is accounted
+            // With a v11 or newer checkpoint, stop once every model is accounted
             // for. v10 requires following the continuation chain.
             for(const line of decode(f.data).split(/\r?\n/)){
-                if(!/\bTW1[12] /.test(line))continue;
+                if(!/\bTW1[123] /.test(line))continue;
                 const row=parseRecord(line);
                 if(row){expected|=row.mask;found|=1<<(row.id-1);}
             }

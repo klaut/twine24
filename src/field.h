@@ -185,7 +185,7 @@ extern "C" void draw(const Op1fFrame *f) {
     if (!ready)
         ready = op1f_page_stand_in(&CARD, 0, 0);
 #if MULTI
-    twine_meter::frame(f->ms);
+    twine_meter::frame(f->ms, (shown & OP1F_SHOWN_OFF) != 0);
 #endif
     if (f->page != &CARD || !f->canvas || !(shown & OP1F_SHOWN_UP))
         return;

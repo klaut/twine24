@@ -110,6 +110,45 @@ static inline void shellHigh(Svf &v, int *out, int count, const int *drive) {
     v.low = short(state >> 16);
 }
 #endif
+#ifdef __bfin__
+// Tone can mute the upper three shell modes. Advance their integrators
+// exactly, including both fractional residues. No output loads or stores
+// are needed until Tone brings the mode back into the mix. Use the same
+// bounds as freeRing(), and the same drive while a strike is in progress.
+// For g + 2*d <= 0.75 in Q15 the existing boundedRing state norm
+// bound (<24150) limits the residual to 1.25 * 24150 + 5 < 32768.
+// This permits a single signed halfword multiply. The same midpoint
+// drives both the low integrator and the audible gain where applicable.
+template <bool mix, bool first, bool driven = false, class Sample>
+static inline void ringShell(Svf &v, int count, Sample *out, int gain) {
+    static_assert(!driven || !mix, "A driven mode only tracks its state");
+    int l = v.low * 16384 + v.residueLow, b = v.band * 16384 + v.residueBand;
+    u32 coeff = u32(v.g2h) | (u32(~v.h) << 16);
+    u32 gains = u32(v.g2h) | (u32(gain) << 16);
+    asm volatile("R4 = %1 >>> 14; LSETUP(1f,2f) LC0 = %6;\n\t"
+                 "1: R7 = R4.L * %3.H, R6 = R4.L * %3.L (IS);\n\t"
+                 "R5 = %0 >>> 14; R7 >>>= 14; R6 >>>= 15; R5 = R5 + R7;\n\t"
+                 ".if %9\n\t"
+                 "R5 = R5 + R6 (NS) || R7 = [%2++]; R5 = R5 - R7;\n\t"
+                 ".else\n\tR5 = R5 + R6;\n\t.endif\n\t"
+                 "R5 = R5.L * %4.L (IS); %1 = %1 + R5; R6 = %1 >>> 14; R4 = R4 + R6;\n\t"
+                 "R4 >>>= 1;\n\t"
+                 ".if %7\n\t"
+                 "R7 = %5; R5 = R4.L * R7.H, R4 = R4.L * R7.L (IS); %0 = %0 + R4;\n\t"
+                 ".if %8\n\tR5 >>>= 10;\n\t.else\n\t"
+                 "R5 = R5 >>> 10 || R7 = [%2]; R5 = R5 + R7;\n\t.endif\n\t"
+                 "2: R4 = R6 >>> 0 || [%2++] = R5;\n\t.else\n\t"
+                 "R5 = R4.L * %3.L (IS); R4 = R6; 2: %0 = %0 + R5;\n\t.endif"
+                 : "+&d"(l), "+&d"(b), "+&a"(out)
+                 : "d"(coeff), "d"(-v.gh), "a"(gains), "a"(count),
+                   "i"(mix ? 1 : 0), "i"(first ? 1 : 0), "i"(driven ? 1 : 0)
+                 : "R4", "R5", "R6", "R7", "LC0", "LT0", "LB0", "ASTAT", "memory");
+    v.low = l >> 14;
+    v.band = b >> 14;
+    v.residueLow = l & 16383;
+    v.residueBand = b & 16383;
+}
+#endif
 // During the first two blocks only the overtones have a bounded
 // drive. After that all shell inputs are zero.
 template <bool first = false>
@@ -122,8 +161,16 @@ shellMode(Svf &v, int *__restrict out, const int *__restrict input, int count,
     if (v.h >= 0 && boundedHigh(v, silent ? 0 : 4260))
         shellHigh(v, tmp, count, input);
     else if (boundedRing(v, count, silent ? 0 : 4260)) {
-
-        if (silent)
+        const bool narrow = v.g2h + 2 * (~v.h) <= 24576;
+        if (!silent && !first && !gain && narrow) {
+            // Only the muted modes use the read-only strike as the buffer.
+            ringShell<false, false, true>(v, count, input, 0);
+        } else if (silent && narrow) {
+            if (!first && !gain)
+                ringShell<false, false>(v, count, out, gain);
+            else
+                ringShell<true, first>(v, count, out, gain);
+        } else if (silent)
             freeRing<false, true, first>(v, out, count, nullptr, nullptr, gain);
         else
             freeRing<false>(v, out, count, input, bleed, gain);
@@ -157,7 +204,7 @@ static int snareDecay(int &state, int rate) {
 }
 // The two oscillators share one reset decision per sample. Keep
 // their phases local and specialize the uncoupled part of the range.
-template <bool coupled>
+template <bool coupled, bool steady = false>
 static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__restrict steps,
                                                 int *__restrict env, int count, int amount,
                                                 int cutoff) {
@@ -166,14 +213,24 @@ static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__r
 #ifdef __bfin__
     // Compute both reset comparisons against the old phases. On
     // crossing, a coupled oscillator reflects about the wrap point.
-    asm volatile("I0 = %7; I1 = %8; LSETUP(1f,2f) LC0 = %6;\n\t"
+    // After the pitch envelope reaches zero both oscillators have a
+    // constant increment for this block. Compute the second one once.
+    asm volatile("I0 = %7; I1 = %8;\n\t"
+                 ".if %10\n\t"
+                 "R5 = [%3]; I2 = R5; R6 = 481 (X); R7 = R5 >>> 10;\n\t"
+                 "R7 *= R6; R5 = R5 + R7; I3 = R5;\n\t"
+                 ".endif\n\t"
+                 "LSETUP(1f,2f) LC0 = %6;\n\t"
                  "1: R3 = 1; R3 <<= 27;\n\t"
                  ".if %9\n\t"
                  "R5 = I0; R6 = -R5; CC = R3 < %0; R4 = R5; IF CC R4 = R6;\n\t"
                  "CC = R3 < %1; IF CC R5 = R6; R4 = R4 + R5;\n\t"
                  ".endif\n\t"
+                 ".if %10\n\t"
+                 "R3 <<= 1; R5 = I2; R7 = I3; %0 = %0 + R5; %1 = %1 + R7;\n\t"
+                 ".else\n\t"
                  "R3 = R3 << 1 || R5 = [%3]; %0 = %0 + R5; R6 = 481 (X); R7 = R5 >>> 10;\n\t"
-                 "R7 *= R6; R5 = R5 + R7; %1 = %1 + R5;\n\t"
+                 "R7 *= R6; R5 = R5 + R7; %1 = %1 + R5;\n\t.endif\n\t"
                  ".if %9\n\t"
                  "R4 = R4 + R3; CC = %0 < R4; R6 = R3 - %0; IF !CC %0 = R6;\n\t"
                  "CC = %1 < R4; R6 = R3 - %1; IF !CC %1 = R6;\n\t"
@@ -187,12 +244,13 @@ static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__r
                  "P1 = R6; P1 = %5 + (P1 << 1); R6 = W [P1+1026] (X);\n\t"
                  "R5 = R5 + R6 (NS) || R7 = [%4++]; R3 = 32767 (X); R4 = -R3;\n\t"
                  "R5 = min(R5,R3); R5 = max(R5,R4);\n\t"
-                 "R5 *= R7; R5 >>>= 15; R5 = R5 - %2; R6 = I1; R5 *= R6; R5 >>>= 15;\n\t"
+                 "R5.L = R5.L * R7.L (T); R5 = R5.L (X); R5 = R5 - %2; R6 = I1; R5 *= R6; R5 >>>= 15;\n\t"
                  "R5 = R5 + %2; R6 = R5 + R5; %2 = R6 - %2; %2 = min(%2,R3);\n\t"
                  "2: %2 = max(%2,R4) || [%3++] = R5;"
                  : "+&d"(p), "+&d"(q), "+&d"(bodyLp), "+&a"(steps), "+&a"(env)
-                 : "a"(snare_mix), "a"(count), "a"(strength), "a"(cutoff), "i"(coupled ? 1 : 0)
-                 : "R3", "R4", "R5", "R6", "R7", "I0", "I1", "P1", "LC0", "LB0", "LT0", "CC", "ASTAT",
+                 : "a"(snare_mix), "a"(count), "a"(strength), "a"(cutoff), "i"(coupled ? 1 : 0),
+                   "i"(steady ? 1 : 0)
+                 : "I2", "I3", "R3", "R4", "R5", "R6", "R7", "I0", "I1", "P1", "LC0", "LB0", "LT0", "CC", "ASTAT",
                    "memory");
 #else
     for (int i = 0; i < count; ++i) {
@@ -216,11 +274,13 @@ static __attribute__((noinline)) void snareMix(int *__restrict samples, const in
 #ifdef __bfin__
     // Use the same one-pole and two clipping points as pole(). Keep
     // the feedback term, cutoff and limits live across samples.
+    // Wire samples are signed Q15. Their envelope can be almost twice
+    // unity during the strike, so its halfword is explicitly unsigned.
     asm volatile("R4 = 32767 (X); R5 = -R4; LSETUP(1f,2f) LC0 = %6;\n\t"
                  "1: R0 = [%0]; R3 = [%2++]; R1 = R0 - %3; R1 *= %4;\n\t"
                  "R1 = R1 >>> 15 || R2 = [%1++]; %3 = %3 + R1; R0 = R0 - %3; %3 = %3 + R1;\n\t"
                  "R1 = 3277 (X); R0 = R0 + R1; R0 = min(R0,R4); R0 = max(R0,R5);\n\t"
-                 "R0 *= R3; %3 = min(%3,R4); %3 = max(%3,R5); R0 >>>= 15; R0 = R0 + R2;\n\t"
+                 "R3 = R0.L * R3.L (M, IS); %3 = min(%3,R4); %3 = max(%3,R5); R3 >>>= 15; R0 = R3 + R2;\n\t"
                  "R1 = %5; R0 *= R1; R0 >>>= 13; 2: [%0++] = R0;"
                  : "+&a"(samples), "+&a"(drums), "+&a"(amps), "+&d"(wireLp)
                  : "d"(cutoff), "a"(6554), "a"(count)
@@ -317,14 +377,16 @@ __attribute__((noinline)) void snare() {
     // draws. Keep the full fractional envelope and the LCG in registers.
     // The multiplier is odd. Flipping bit 31 of the LCG state
     // commutes with every step and gives a signed noise sample.
+    // wireRate >> 11 stays below 1800. The rectified noise and both
+    // rounded envelope terms fit signed halfwords.
     u32 random = s.random ^ 0x80000000u;
     int envWire = s.v[0], *rect = b, *bipolar = tmp;
     asm volatile("LSETUP(1f,4f) LC1 = %8;\n\t"
                  "1: LSETUP(2f,3f) LC0 = %9;\n\t"
-                 "2: %0 *= %4; %0 = %0 + %5; R6 = %1 >>> 15; R6 *= %6;\n\t"
-                 "R6 >>>= 5; %1 = %1 - R6; R6 = %1 >>> 15; R6 *= %7; R6 >>>= 15;\n\t"
+                 "2: %0 *= %4; %0 = %0 + %5; R6 = %1 >>> 15; R6 = R6.L * %6.L (IS);\n\t"
+                 "R6 >>>= 5; %1 = %1 - R6; R6 = %1 >>> 15; R6 = R6.L * %7.L (IS); R6 >>>= 15;\n\t"
                  "R7 = %0 >>> 16; CC = R7 < 0;\n\t"
-                 "R6 *= R7; R7 = 0; IF CC R6 = R7; R6 >>>= 15; 3: [%2++] = R6;\n\t"
+                 "R6 = R6.L * R7.L (IS); R7 = 0; IF CC R6 = R7; R6 >>>= 15; 3: [%2++] = R6;\n\t"
                  "LSETUP(5f,6f) LC0 = %9;\n\t"
                  "5: %0 *= %4; %0 = %0 + %5; R7 = %0 >>> 17; 6: [%3++] = R7; 4: NOP;"
                  : "+&d"(random), "+&d"(envWire), "+&a"(rect), "+&a"(bipolar)
@@ -352,7 +414,7 @@ __attribute__((noinline)) void snare() {
     asm volatile("LSETUP(1f,2f) LC0 = %7;\n\t"
                  "1: R0 = [%0]; R1 = abs R0 || R2 = [%1]; R1 = min(R1,%4);\n\t"
                  "R3 = R1 >>> 5; P1 = R3; P1 = %3 + (P1 << 1); R3 = 31; R1 = R1 & R3;\n\t"
-                 "R3 = W [P1++] (X); R4 = W [P1] (X); R4 = R4 - R3; R4 *= R1;\n\t"
+                 "R3 = W [P1++] (X); R4 = W [P1] (X); R4 = R4 - R3; R4 = R4.L * R1.L (IS);\n\t"
                  "R4 = R4 >>> 5 || R1 = [%2++]; R4 = R4 + R3; CC = R0 < 0;\n\t"
                  "R3 = -R4; IF CC R4 = R3; R4 = R4.L * %5.L (IS) || [%1++] = R1;\n\t"
                  "R4 >>>= 15; R2 <<= 2; R4 = R4 + R2; R4 *= %6; R4 >>>= 13; 2: [%0++] = R4;"
@@ -394,7 +456,9 @@ __attribute__((noinline)) void snare() {
     s.v[2] = bodyState;
     int fmState = s.v[1], hold = s.v[4], tailState = s.v[3];
     int *steps = shell.low, *amps = shell.amps;
-    // Avoid a branch in each frame of the initial held tail.
+    // Avoid a branch in each frame of the initial held tail. The FM
+    // term and f >> 17 fit signed halfwords. The 32767 + FM term needs
+    // all sixteen unsigned bits and is multiplied with FU.
     int held = limit(hold, 0, frames);
     hold -= held;
 #ifdef __bfin__
@@ -403,8 +467,8 @@ __attribute__((noinline)) void snare() {
         asm volatile(
             "I0 = %8; R0 = %0 >>> 15; LSETUP(1f,2f) LC0 = %7;\n\t"
             "1: R1 = R0.L * %3.L (IS); R1 >>>= 5; %0 = %0 - R1; R0 = %0 >>> 15;\n\t"
-            "R1 = R0.L * %4.L (IS); R1 >>>= 15; R2 = %5 >>> 13; R1 *= R2;\n\t"
-            "R1 = R1 + %5; R2 = 32767 (X); R2 = R2 + R0; R2 *= %6;\n\t"
+            "R1 = R0.L * %4.L (IS); R1 >>>= 15; R2 = %5 >>> 13; R1 = R1.L * R2.L (IS);\n\t"
+            "R1 = R1 + %5; R2 = 32767 (X); R2 = R2 + R0; R2 = R2.L * %6.L (FU);\n\t"
             "R0 = I0; R1 = min(R1,R0); R0 = %0 >>> 15; R2 = R2 >>> 15 || [%1++] = R1; 2: [%2++] = R2;"
             : "+&d"(fmState), "+&a"(pitch), "+&a"(level)
             : "d"(6391320 >> 11), "d"(depth), "d"(f >> 4), "d"(wireGain), "a"(held), "a"(1 << 27)
@@ -421,12 +485,29 @@ __attribute__((noinline)) void snare() {
     // Once the high word of the pitch envelope reaches zero it stays
     // there until the next strike. The wire tail must still decay at
     // sample rate, including when the controls change during release.
+#ifdef __bfin__
+    const bool steady = fmState < (1 << 15) && !held;
+#endif
     if (fmState < (1 << 15)) {
         int step = int(f >> 4);
+#ifdef __bfin__
+        if (held < frames) {
+            int *pitch = steps + held, *level = amps + held;
+            // One constant pitch, but retain the full per-sample wire decay.
+            asm volatile("R0 = %0 >>> 15; LSETUP(1f,2f) LC0 = %6;\n\t"
+                         "1: R1 = R0.L * %3.L (IS) || [%1++] = %4; R1 >>>= 5;\n\t"
+                         "%0 = %0 - R1; R0 = %0 >>> 15; R1 = R0.L * %5.L (IS);\n\t"
+                         "R1 >>>= 15; 2: [%2++] = R1;"
+                         : "+&d"(tailState), "+&a"(pitch), "+&a"(level)
+                         : "d"(tailRate >> 11), "d"(step), "d"(wireGain), "a"(frames - held)
+                         : "R0", "R1", "LC0", "LT0", "LB0", "ASTAT", "memory");
+        }
+#else
         for (int i = held; i < frames; ++i) {
             steps[i] = step;
             amps[i] = mul(wireGain, snareDecay(tailState, tailRate));
         }
+#endif
     } else
         for (int i = held; i < frames; ++i) {
             int fm = snareDecay(fmState, 6391320);
@@ -437,6 +518,14 @@ __attribute__((noinline)) void snare() {
     s.v[1] = fmState;
     s.v[4] = hold;
     s.v[3] = tailState;
+#ifdef __bfin__
+    if (steady) {
+        if (amount > 3277)
+            snareBody<true, true>(s.v + 8, steps, tmp, frames, amount, low);
+        else
+            snareBody<false, true>(s.v + 8, steps, tmp, frames, amount, low);
+    } else
+#endif
     if (amount > 3277)
         snareBody<true>(s.v + 8, steps, tmp, frames, amount, low);
     else

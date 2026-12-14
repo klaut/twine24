@@ -9,7 +9,7 @@ const bytes=s=>encoder.encode(s);
 const fixture=fs.readFileSync("build/diagnostics-fixture.txt","utf8");
 const [particles,snare]=fixture.trimEnd().split("\n");
 const mk=(stamp,text)=>({name:"log_2026-12-13_"+stamp+"_0.txt",data:bytes(text)});
-const older=mk("09.00.00",particles.replace("M4456448 TW12 19 ","M65536 TW12 17 ")+"\n");
+const older=mk("09.00.00",particles.replace("M4456448 TW13 19 ","M65536 TW13 17 ")+"\n");
 const begin=mk("10.00.00","unrelated private information\n".repeat(200)+particles+"\n"+snare+"\n");
 const next=mk("10.05.00","I disk_log[12]: log file logs/log_2026-12-13_10.05.00_0.txt\n"+
     particles.replace("19 7 2","19 21 3")+"\n");
@@ -58,8 +58,8 @@ try{
             return {inputs:new Map([["in",input]]),outputs:new Map([["out",output]])};
         }});
     });
-    await p.goto(pathToFileURL(process.cwd()+"/build/v12/Twine24-Report.html").href);
-    const save=async (action,version=12)=>{
+    await p.goto(pathToFileURL(process.cwd()+"/build/v13/Twine24-Report.html").href);
+    const save=async (action,version=13)=>{
         const [dl]=await Promise.all([p.waitForEvent("download"),action()]);
         assert.equal(dl.suggestedFilename(),"twine24-v"+version+"-results.txt");
         return fs.readFileSync(await dl.path(),"utf8");
@@ -79,12 +79,24 @@ try{
     await p.screenshot({path:"build/reader-result.png",fullPage:true});
     const put=(b,name="input.zip")=>p.setInputFiles("#file",{name,mimeType:"application/octet-stream",buffer:Buffer.from(b)});
     assert.equal(await save(()=>put(zip.bytes)),usb);
-    const prev=await save(()=>put(bytes(fixture.replaceAll("TW12 ","TW11 ").replaceAll("[12]","[11]")),"prev.txt"),11);
+    const last=await save(()=>put(bytes(fixture.replaceAll("TW13 ","TW12 ").replaceAll("[13]","[12]")),"v12.txt"),12);
+    assert(last.includes("v12") && !last.includes("Attention:"));
+    // Exercise warning decoding without exhausting Chromium’s automatic
+    // download limit. USB, ZIP, file and all four versions use save() above/below.
+    const summarize=text=>p.evaluate(raw=>reportText(readSession({
+        parts:[new TextEncoder().encode(raw)],source:"file"
+    })),text);
+    const stopped=await summarize(fixture.replaceAll("M4456448 ", "M21233664 "));
+    assert(stopped.includes("showed Twine24 switched off") && !stopped.includes("Missing models"));
+    const over="engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, 250000 cycles a block in the blocks over, 155000 before";
+    const limited=await summarize(fixture+over+"\n");
+    assert(limited.includes("ran out of audio time") && limited.includes("250000") && limited.includes("155000"));
+    const prev=await save(()=>put(bytes(fixture.replaceAll("TW13 ","TW11 ").replaceAll("[13]","[11]")),"prev.txt"),11);
     assert(prev.includes("v11") && prev.includes("Space / Q 50"));
-    const legacy=await save(()=>put(bytes(fixture.replaceAll("M4456448 TW12 ","TW10 ").replaceAll("[12]","[10]")),"legacy.txt"),10);
+    const legacy=await save(()=>put(bytes(fixture.replaceAll("M4456448 TW13 ","TW10 ").replaceAll("[13]","[10]")),"legacy.txt"),10);
     assert(legacy.includes("v10") && legacy.includes("19  Particles") && legacy.includes("23  Snare"));
     const warning="guard: the sound ran past 90% of its block eight times in a window (the most 587886 cycles of 580498): a part of 'twine24' switched off, 224321 cycles a block in those blocks, 67899 before";
-    const original=await save(()=>put(bytes(fixture+warning+"\n"+"TW12 19 2 0\n"),"log.txt"));
+    const original=await save(()=>put(bytes(fixture+warning+"\n"+"TW13 19 2 0\n"),"log.txt"));
     assert(original.includes("Partial log") && original.includes("587886") && original.includes("224321"));
     assert(legacy.includes("Diffusion 50") && usb.includes("Space / Q 50"));
     const partial=await save(()=>put(bytes(snare+"\n"),"recent.txt"));
@@ -108,5 +120,5 @@ try{
     await put(corrupt);
     await p.waitForFunction(()=>document.querySelector("#status").textContent.includes("original Open Field ZIP"));
     assert.deepEqual(errors,[]);
-    console.log("Browser passed: v10+v11+v12, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
+    console.log("Browser passed: v10+v11+v12+v13, shutdown flags, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
 }finally{await browser.close()}

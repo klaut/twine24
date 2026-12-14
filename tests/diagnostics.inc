@@ -10,6 +10,7 @@ static void clearMeters() {
     }
     pending = 0;
     seenStage = 0;
+    engineOff = false;
     cursor = 0;
     reports.clear();
     stageOn = true;
@@ -34,18 +35,18 @@ static void testDiagnostics() {
     assert(sums[18].byCount[5] == 180015 && sums[18].voices == 6);
     assert(sums[18].tails == 3 && sums[18].onsets == 1);
     assert(sums[18].phase[Held] == 30002 && sums[18].phase[Release] == 30005);
-    assert(!strcmp(status(19),"v12 ..."));
+    assert(!strcmp(status(19),"v13 ..."));
     // No visible T1 page or canvas needed. One line per frame.
     draw(&hidden);
-    assert(reports.size() == 1 && !strcmp(status(19),"v12 LOG"));
+    assert(reports.size() == 1 && !strcmp(status(19),"v13 LOG"));
     draw(&hidden);
     assert(reports.size() == 2);
-    assert(reports[0] == "M4456448 TW12 19 7 2 43681 30002 30005 40 40 50 0 0 24 75 43681 0 0 0 0 180015 6 1 3 100 40 50 0 0 0 75 1 END");
-    assert(reports[1] == "M4456448 TW12 23 1 1 56129 0 0 40 50 40 0 0 24 75 56129 0 0 0 0 0 1 1 0 40 50 40 0 0 24 75 1 END");
+    assert(reports[0] == "M4456448 TW13 19 7 2 43681 30002 30005 40 40 50 0 0 24 75 43681 0 0 0 0 180015 6 1 3 100 40 50 0 0 0 75 1 END");
+    assert(reports[1] == "M4456448 TW13 23 1 1 56129 0 0 40 50 40 0 0 24 75 56129 0 0 0 0 0 1 1 0 40 50 40 0 0 24 75 1 END");
     FILE *sample = fopen("build/diagnostics-fixture.txt", "w");
     assert(sample);
     for (const auto &s : reports)
-        fprintf(sample, "  30.012.123: I twine24[12]: %s\n", s.c_str());
+        fprintf(sample, "  30.012.123: I twine24[13]: %s\n", s.c_str());
     fclose(sample);
     record(b, 0, Release, 0, 60000);
     meter_end(nullptr);
@@ -101,9 +102,15 @@ static void testDiagnostics() {
     for (int i = 0; i < 48; ++i) frame(60000);
     assert(reports.size() == 48);
     for (int i = 0; i < 24; ++i) {
-        assert(reports[i].find("M16777215 TW12 ") == 0);
+        assert(reports[i].find("M16777215 TW13 ") == 0);
         assert(reports[i] == reports[i+24]);
     }
+    for (int i = 0; i < 48; ++i) frame(60010, true);
+    assert(reports.size() == 72);
+    for (int i = 48; i < 72; ++i)
+        assert(reports[i].find("M33554431 TW13 ") == 0);
+    frame(120010, false);
+    assert(reports.size() == 73 && reports.back().find("M33554431 TW13 ") == 0);
     for (int i = 1; i <= 24; ++i) assert(peak(i) == unsigned(10000 + i));
     clearMeters();
     puts("Diagnostics: all models, overlap, attack/release, rollover, busy and idle export, hidden page and unavailable stage passed");
