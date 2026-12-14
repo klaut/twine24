@@ -73,7 +73,7 @@ for name, source in [
     ("shift", "19-shift"),
     ("playing", "19-try"),
     ("logged", "19-logged"),
-    ("off", "19-over"),
+    ("fm", "04-try"),
 ]:
     (ROOT / "pictures" / f"{name}.png").write_bytes(
         (OUT / (source + ".png")).read_bytes()
@@ -189,21 +189,21 @@ text(428, 496, "OS 1.7.3    /    OPEN FIELD 0.50", 10, mono, grey, True)
 for x, num, label, key in [
     (28, "02", "Start here", "install"),
     (174, "04", "Find a sound", "index"),
-    (324, "29", "Live controls", "live"),
+    (324, "29", "Shift controls", "live"),
 ]:
     text(x, 553, num, 24, bold, blue)
     text(x, 575, label, 13, bold)
     link(key, x - 3, 523, 120, 64)
 line(608)
-text(28, 628, "Tap a section to jump in.", 10, sans, grey)
+text(28, 628, "Tap a section to go to that page.", 10, sans, grey)
 text(428, 628, "SIX VOICES   /   STEREO", 9, mono, grey, True)
 end()
 base("install", "Start here", 2)
-h1("First sound")
+h1("Play your first sound")
 para(
     28,
     115,
-    "Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. Turn the volume down a little and choose a spare synth slot.",
+    "Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. Back up your sounds and choose a synth slot you’re happy to change.",
     392,
     12.2,
     16,
@@ -212,7 +212,7 @@ section(
     175,
     "01",
     "Add the pack",
-    "If you have Open Field 0.50, connect the Field by USB and open the installer below. In Packs, click + and choose twine24.pack. Check the changes, send them and press T1 to confirm. Wait for the installer to verify the transfer.",
+    "With Open Field 0.50 installed, connect the Field by USB. Open the installer below and click Connect. In Packs, click + and choose twine24.pack. Check the changes, send them and press T1 to confirm. Wait for the installer to finish.",
 )
 section(
     281,
@@ -230,7 +230,7 @@ section(
     471,
     "04",
     "Switch models or reset the sound",
-    "On T1, turn blue to switch models without moving the other knobs. Load the preset again to start fresh. Shift + T1 lets you keep the envelope, effects and volume from another synth.",
+    "Turn blue on T1 to change models and keep the other knob settings. To start over, load the numbered preset again. To keep another synth’s envelope, volume and effects, press Shift + T1 and choose twine24.",
 )
 text(28, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
 web(site, 24, 561, 145, 26)
@@ -238,21 +238,22 @@ text(428, 577, "MISSING PRESETS?  /  31", 10, mono, blue, True)
 link("help", 280, 561, 154, 26)
 end()
 base("controls", "Read the screen", 3)
-h1("One row at a time")
+h1("The four knobs on T1")
 shot("19-normal", 28, 107, 400)
 para(
     28,
     272,
-    "The large labels tell you what the knobs do. Here, grey controls Density. Hold a note and turn grey down to hear the drops come further apart.",
+    "Turn blue to 19 Particles. Hold a key. Ochre spreads the drops apart in pitch, grey sets how often you hear them and orange adds echoes below 50. The large labels show what each knob does.",
     398,
     11.5,
     15,
 )
 shot("19-shift", 28, 324, 400)
+link("live", 28, 323, 400, 210)
 para(
     28,
     489,
-    "Hold Shift. Grey now changes the tuning. Let go of Shift and it controls the drops again. The smaller labels show the other set of values.",
+    "Hold Shift on T1. Blue blends the two sounds, ochre sets stereo width, grey changes the pitch and orange sets the level. Release Shift and grey controls Density again. See page 29 for the four Shift controls.",
     398,
     11.5,
     15,
@@ -261,7 +262,7 @@ line(544)
 para(
     28,
     566,
-    "Each preset starts with the three sound knobs at 50, Tune and Octave at 0, Level at 95 and OUT in both ears. Effects and the LFO are off.",
+    "Try the examples on pages 5 to 28 with Shift released. Start with the numbered preset. C4 is middle C and C3 is the C one octave below it.",
     397,
     11.3,
     15,
@@ -274,14 +275,17 @@ h1("Find a sound")
 para(
     28,
     113,
-    "Find the Plaits LED colour and position, counting from the top. Tap a name to try that sound. Tap MODEL INDEX to return.",
+    "Tap a name to go to its controls and playing example. If you use Plaits, count the coloured lights from the top. The third red light is 19 Particles.",
     392,
     11,
     14,
     grey,
 )
+for x, title in [(31, "NO."), (71, "MODEL"), (250, "SOUND"), (336, "PLAITS LED"), (405, "PAGE")]:
+    text(x, 147, title, 8.3, mono, blue)
+line(152)
 for j, d in enumerate(models):
-    y = 156 + j * 18.2
+    y = 166 + j * 18.2
     line(y + 5)
     bank, row = divmod(j, 8)
     col = [gold, "#28745A", "#C13E2B"][bank]
@@ -339,7 +343,8 @@ for j, d in enumerate(models):
     text(29, 360, "AUX", 10, mono, col)
     text(120, 360, d["aux"], 10.5, sans)
     shot(n + "-shift", 28, 377, 252)
-    text(299, 394, "HOLD SHIFT", 9, mono, blue)
+    text(299, 394, "HOLD SHIFT  /  p. 29", 9, mono, blue)
+    link("live", 28, 377, 400, 94)
     for k, label in enumerate(
         ["AUX mix   0", "Width     0", "Tune      0", "Level    95"]
     ):
@@ -347,31 +352,33 @@ for j, d in enumerate(models):
         text(315, 410 + k * 15, label, 10, mono, grey)
     line(485)
     text(28, 507, "TRY THIS   /   " + d["note"], 10, mono, col)
-    for pos, v in enumerate(d["target"]):
-        dot(287 + pos * 53, 503, palette[pos + 1], 3.6)
-        text(297 + pos * 53, 507, str(v), 11, mono, ink)
+    for pos, (name, v) in enumerate(zip(["Ochre", "Grey", "Orange"], d["target"])):
+        x = 172 + 85 * pos
+        dot(x, 503, palette[pos + 1], 3.6)
+        text(x + 9, 507, name, 10.5, bold)
+        text(x + 48, 507, str(v), 11, mono, ink)
     assert para(28, 533, d["listen"], 398, 12.2, 16) < 600
     end()
-base("live", "Live controls", 29)
-h1("Shape the output")
+base("live", "Shift controls", 29)
+h1("Hold Shift on T1")
 shot("19-shift", 28, 108, 400)
 for j, (label, s) in enumerate(
     [
         (
             "Blue    /    AUX mix",
-            "At 0 you hear the main sound (OUT). At 100 you hear the second sound (AUX). Try it on 20 to hear the string change to just the pluck.",
+            "Try 20 Inharmonic string with Width at 0. Set AUX mix to 0 to hear the ringing string (OUT), 100 for just the pluck (AUX) or 50 for a blend of both.",
         ),
         (
             "Ochre    /    Width",
-            "At 0 you hear the same blend in both ears. At 100 you hear OUT on the left and AUX on the right. Try it on 07 with headphones.",
+            "At 0 you hear the same blend in both ears. At 100 you hear OUT on the left and AUX on the right. Try this on 07 String machine with headphones.",
         ),
         (
             "Grey    /    Tune",
-            "Each step is one semitone, up to two octaves either way. Leave Tune at 0 to stay in key with the other synths.",
+            "Leave Tune at 0 for normal pitch. Turn grey up to 12 to play an octave higher. Each step is one semitone, up to two octaves either way.",
         ),
         (
             "Orange    /    Level",
-            "This sets the level before the Field’s envelope. If the whole preset is quiet, go to T2, hold Shift and turn orange to raise Volume.",
+            "Level sets how loud Twine24 plays. Presets start at 95. If the whole preset is quiet, check the main volume, then hold Shift on T2 and turn orange to raise Volume.",
         ),
     ]
 ):
@@ -381,15 +388,15 @@ for j, (label, s) in enumerate(
     para(47, y + 17, s, 378, 10.9, 14.4, grey)
 line(569)
 text(
-    28, 589, "On models 03 to 05, both outputs carry the same FM sound.", 11, bold, blue
+    28, 589, "On 03, 04 and 05, OUT and AUX play the same FM sound.", 11, bold, blue
 )
 end()
-base("status", "Reading the meter", 30)
-h1("While you play")
+base("status", "Screen labels", 30)
+h1("Reading the screen")
 para(
     28,
     111,
-    "Let go of Shift and look at the top left of T1. You only need to check this if you want to save a report. The numbers below are examples.",
+    "Let go of Shift on T1. On FM models 03 to 05, look at the top right for the patch name. The top left shows when a test reading is ready.",
     398,
     11.5,
     15,
@@ -397,29 +404,25 @@ para(
 )
 for k, (mode, title, body) in enumerate(
     [
-        ("normal", "v12", "No reading yet for this model. Play a note."),
-        ("pending", "v12 ...", "The latest reading is waiting to be saved."),
+        ("04-try", "Choosing an FM sound", "On 03, 04 and 05, turn ochre to pick a patch, then play a new note. Here 04 is set to E.PIANO 1."),
+        ("19-normal", "v12", "You haven’t played this model yet. Tap a key to get the first reading."),
+        ("19-pending", "v12 ...", "The latest reading is still pending. Let the note fade and wait a moment."),
         (
-            "logged",
+            "19-logged",
             "v12 LOG",
             "The Field has a new reading. Give it a few seconds to save before you open the reader.",
-        ),
-        (
-            "over",
-            "Switched off",
-            "If the Field still responds, save a report before restarting. Jot down what you were playing.",
         ),
     ]
 ):
     y = 153 + k * 100
-    shot("19-" + mode, 28, y, 225)
+    shot(mode, 28, y, 225)
     text(268, y + 15, title, 12.6, bold)
     para(268, y + 33, body, 158, 10.5, 13, grey)
 line(556)
 para(
     28,
     575,
-    "1V PK on Particles and Snare is the highest cycle count for one voice since startup. It does not measure loudness or total CPU use.",
+    "On Particles and Snare, 1V PK shows the most processing time one voice has used since startup. You can ignore it while playing.",
     398,
     10.7,
     14,
@@ -433,7 +436,7 @@ section(
     126,
     "01",
     "No sound",
-    "Turn the main volume up a little and tap a piano key. Hold Shift to check Level on T1 and Volume on T2. If you only hear a click on 20 or 21, set AUX mix and Width to 0.",
+    "Tap a piano key while browsing. Turn up the main volume a little. Hold Shift to check Level on T1 and Volume on T2. If you only hear a click on 20 or 21, set AUX mix and Width to 0 and hold the key.",
 )
 section(
     220,
@@ -444,34 +447,30 @@ section(
 section(
     326,
     "03",
-    "No room",
-    "Check the free memory for packs in the installer. The Field counts preset slots separately. Back up your sounds before removing a pack.",
-)
-shot("19-room", 65, 389, 196)
-para(
-    275,
-    409,
-    "This sample screen shows the pack memory warning. The dashes mean no peak was measured.",
-    150,
-    10.5,
-    13,
-    grey,
+    "The note stops too soon",
+    "On 20 Inharmonic string or 21 Modal resonator, turn Decay up on T1. Hold the key to hear the full note. If you want it to keep ringing after you lift your finger, increase Release on T2.",
 )
 section(
-    504,
+    424,
     "04",
-    "Start once without packs",
-    "Hold Help while powering on until the boot screen appears. This skips packs for that start. To remove Twine24, use the installer. Its saved presets can remain on disk.",
+    "No room",
+    "Check the available pack memory in the installer. The Field counts preset slots separately. Back up your sounds before removing a pack.",
 )
-text(28, 586, "OPEN THE OPEN FIELD USER GUIDE", 9.8, mono, blue)
+section(
+    512,
+    "05",
+    "Start once without packs",
+    "Hold Help while switching on until the startup screen appears. This skips packs for one start. To remove Twine24, use the installer. Its saved presets can stay on disk.",
+)
+text(28, 586, "OPEN FIELD USER GUIDE", 9.8, mono, blue)
 web("https://github.com/LaP0573/open-field/blob/main/docs/guide.md", 28, 569, 232, 25)
 end()
 base("test", "Share a test", 32)
-h1("Tell us what you hear")
+h1("Tell me what you hear")
 para(
     28,
     115,
-    "Play as you usually do. A few words about what you heard are enough. You don’t have to send a log.",
+    "A sentence or two about how a sound played on your Field is enough. You can send a timing report too if you like.",
     395,
     12,
     16,
@@ -480,22 +479,22 @@ section(
     182,
     "01",
     "Describe the sound",
-    "Which model did you try? Were you playing a chord, turning a knob or using an effect? Tell us what you heard, even if everything sounded fine.",
+    "What did you play? A useful example might be “On 21, I held middle C. Changing Decay from 15 to 88 made the bell ring much longer.” Mention any effects you used.",
 )
 section(
     284,
     "02",
     "Optional timing report",
-    "Keep the Field on. Open Twine24-Report.html in Chrome and check for v10–v12 at the top right. Drop your saved log ZIP onto the page. For USB, disconnect the installer tab, click Read OP-1 & save report and allow MIDI and SysEx.",
+    "Keep the Field on and connected by USB. Disconnect the installer tab. Open Twine24-Report.html in Chrome and click Read OP-1 & save report. Allow MIDI access if asked. You can also drop a saved log ZIP onto the reader.",
 )
 section(
     400,
     "03",
     "Review before sharing",
-    "Check twine24-v12-results.txt before you share it. Keep the original logs private. Tell us if you heard a click or dropout. The report can’t tell us that.",
+    "Read twine24-v12-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps you heard. Those won’t show up in the report.",
 )
 text(
-    28, 504, "REPORT A FINDING    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
+    28, 504, "SEND FEEDBACK    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
 )
 web(home + "/issues/new/choose", 26, 486, 405, 24)
 line(527)

@@ -36,6 +36,8 @@ The eight models added in [Plaits 1.2](https://pichenettes.github.io/mutable-ins
 
 On T1, **blue** selects the model. **Ochre** does the job of **Harmonics**, **grey** is **Timbre** and **orange** is **Morph**. The last three columns show what the Field calls each knob.
 
+Hold **Shift** on T1 and turn **blue** to blend the main sound with AUX, **ochre** to adjust stereo width, **grey** to transpose in semitones or **orange** to set the synth’s level.
+
 | Plaits LED | Plaits sound | Twine24 preset | Ochre | Grey | Orange |
 |---|---|---|---|---|---|
 | Yellow 1 | Analog waves with a filter | [01 filtered analog](manual.md#01-filtered-analog) | Resonance | Cutoff | Shape |
