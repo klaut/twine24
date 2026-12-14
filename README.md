@@ -10,7 +10,7 @@
 
 [Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [Original v12 beta ZIP](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-v12-beta.zip)
 
-## How does the sounds compare to the original Plaits?
+## How do the sounds compare to the original Plaits?
 
 Open [Twine24-Sounds.html](Twine24-Sounds.html) on GitHub, click **Download raw file** and open the saved file in your browser. Pick **19 Particles** and click **Play preset**, then **Play variation**. Listen for the gaps between the drops and the echoes that fill them. You can try all 24 sounds this way, even without a Field.
 
