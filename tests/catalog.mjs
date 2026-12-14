@@ -26,7 +26,17 @@ assert.equal(manual.pictures.length,12);
 for(const pic of manual.pictures)await of.downloadManualPicture(entry,pic,get);
 const blocks=manual.cards.flatMap(x=>x.blocks);
 assert.equal(blocks.filter(x=>x.kind==="knobs").length,26);
-assert.equal(manual.cards.length,15);
+assert.equal(manual.cards.length,16);
+// Open Field moves knob lists into their own column. Each set needs
+// its own model number and title even when viewed without the text.
+const labels=blocks.filter(b=>b.kind==="sub").map(b=>b.text);
+const groups=blocks.filter(b=>b.kind==="knobs").slice(2);
+assert.equal(labels.length,24);
+groups.forEach(({rows},i)=>{
+    assert.deepEqual(rows.map(r=>r.knob),["blue","ochre","grey","orange"]);
+    assert.equal(rows[0].runs[0].text,labels[i]);
+    assert(labels[i].startsWith(String(i+1).padStart(2,"0")+" "));
+});
 assert(blocks.length<400);
 await of.downloadPicture(entry,get);
 const changes=await of.downloadChanges(entry,get);

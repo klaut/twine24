@@ -2,15 +2,15 @@
 
 # Twine24
 
-**Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and gives you all 24 Plaits models, with up to six voices and a preset for each model.
+**Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and gives you all 24 Plaits models, with up to six voices.
 
-**Already running Open Field 0.50 on OS 1.7.3?** [Download twine24.pack](https://github.com/klaut/twine24/releases/download/v12-beta/twine24.pack) and add it with **Packs → +** in the [Open Field installer](https://lap0573.github.io/open-field/). That’s the only file you need.
+**Already running Open Field** [Download twine24.pack](https://github.com/klaut/twine24/releases/download/v12-beta/twine24.pack) and add it with **Packs → +** in the [Open Field installer](https://lap0573.github.io/open-field/). That’s the only file you need.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
 [Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [Original v12 beta ZIP](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-v12-beta.zip)
 
-## Hear it first
+## How do the sounds compare to the original Plaits?
 
 Open [Twine24-Sounds.html](Twine24-Sounds.html) on GitHub, click **Download raw file** and open the saved file in your browser. Pick **19 Particles** and click **Play preset**, then **Play variation**. Listen for the gaps between the drops and the echoes that fill them. You can try all 24 sounds this way, even without a Field.
 
@@ -35,6 +35,8 @@ Find the colour and position of the lit LED on Plaits, counting from the top. Fo
 The eight models added in [Plaits 1.2](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/firmware/) come first. If you know the [original 16 models](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/#synthesis-models), start at **09 virtual analog**.
 
 On T1, **blue** selects the model. **Ochre** does the job of **Harmonics**, **grey** is **Timbre** and **orange** is **Morph**. The last three columns show what the Field calls each knob.
+
+Hold **Shift** on T1 and turn **blue** to blend the main sound with AUX, **ochre** to adjust stereo width, **grey** to transpose in semitones or **orange** to set the synth’s level.
 
 | Plaits LED | Plaits sound | Twine24 preset | Ochre | Grey | Orange |
 |---|---|---|---|---|---|

@@ -29,11 +29,6 @@ examples = [
         ("normal", "v12 · No reading yet. Tap a note."),
         ("pending", "v12 ... · The latest reading is waiting to be saved."),
         ("logged", "v12 LOG · Give the Field a few seconds to save your reading."),
-        (
-            "over",
-            "Switched off · If the Field still responds, save a report before restarting.",
-        ),
-        ("room", "No room · Check available pack memory."),
     ]
 ]
 page = (

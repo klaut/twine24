@@ -4,59 +4,67 @@ from guide_data import ROOT, models
 
 s = """# twine24
 
-Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. Each of the 24 models has its own preset. You can play up to six notes at once.
+Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. It includes all 24 models. Each model has its own preset. You can play up to six notes at once.
 
-If you’re wondering where to start, try **19 Particles**. Hold a note and turn the grey knob down until you can hear individual drops. Now turn orange to the left. You’ll hear the drops echo into the spaces between them.
+Try **19 Particles**. Hold a key and turn grey down until you can hear individual drops. Turn orange to the left to hear the echoes between them.
 
-![The three knobs on Particles set to Spread 64, Density 34 and Space / Q 16](pictures/playing.png)
+![Particles with Spread at 64, Density at 34 and Space / Q at 16](pictures/playing.png)
 
-[Find the matching Plaits model](https://github.com/klaut/twine24#plaits-to-twine24) · [Download the beta](https://github.com/klaut/twine24/releases/tag/v12-beta)
+[Open the illustrated guide](https://github.com/klaut/twine24/blob/main/Twine24.pdf) · [Find a model by its Plaits LED](https://github.com/klaut/twine24#plaits-to-twine24)
 
-## How to find a sound
+## Choose a preset
 
 `shift` + `1-8`
 
-1. Press **Synth**. Hold `shift` and press one of the eight numbered sound keys. Pick a slot you’re happy to change.
-2. Let go of `shift`. Turn `blue` until you see **twine24**.
-3. Turn `ochre` to choose a preset. Tap a piano key to hear it. Try **09 virtual analog** for a familiar starting sound.
+1. Press **Synth**. Hold `shift` and press one of the eight sound keys. Choose a slot you’re happy to change.
+2. Let go of `shift`. Turn `blue` to find the **twine24** folder.
+3. Turn `ochre` to browse the 24 presets. Tap a piano key to hear each sound as you go.
 
-All eight keys open the same list. Each key holds one sound at a time. Load a preset again to get back to its original settings.
+All eight sound keys open the same list. To undo your edits to a sound, load its preset again.
 
-> If the folder is missing just after installation, give the Field a few seconds to save the presets. Then turn it off and back on.
+> If the folder is missing after installation, give the Field a few seconds to save the presets. Turn it off and back on.
 
-## What do the knobs do?
+## Play with the sound on T1
 
-On T1 the big labels tell you what each knob does. Ochre, grey and orange follow Harmonics, Timbre and Morph on Plaits. Here’s how they work on **19 Particles**.
+Press `T1`. The large labels show what each knob does right now. Try **19 Particles**.
 
-- `blue` **Model** picks a different sound but leaves the other knobs where you set them.
+- `blue` **Model** changes the sound and keeps your other knob settings.
 - `ochre` **Spread** sets how far apart the drops are in pitch.
 - `grey` **Density** sets how often you hear a drop.
-- `orange` **Space / Q** adds echoes to the left of 50. Turn right of 50 and the drops ring out at a clearer pitch.
+- `orange` **Space / Q** adds echoes below 50. Above 50 each drop rings longer.
 
-Want to keep the envelope, effects and LFO from a sound you already like? Press `shift` + `T1` and choose **twine24** there.
+If you know Plaits, ochre is Harmonics, grey is Timbre and orange is Morph. Their names on the Field change with the model.
+
+To keep the envelope, effects and volume of another synth, press `shift` + `T1` and choose **twine24**. To start with the original settings instead, load a numbered preset.
 
 ## Hold Shift on T1
 
-![Hold Shift to see AUX mix, Width, Tune and Level](pictures/shift.png)
+![The Shift screen with AUX mix 0, Width 0, Tune 0 and Level 95](pictures/shift.png)
 
-Most models make two sounds at once. OUT is the main sound and AUX is an alternative. On a plucked string, for instance, OUT is the ringing string and AUX is the pluck itself.
+Hold `shift` and watch the labels change. These four controls work the same way on every model. Let go to return to the sound controls.
 
-- `blue` **AUX mix** lets you hear OUT at 0, AUX at 100, or a blend in between.
-- `ochre` **Width** sends that blend to both ears at 0. At 100, OUT goes left and AUX goes right.
-- `grey` **Tune** moves the sound up or down in semitones. Leave it at 0 to play in the same key as the other synths.
-- `orange` **Level** adjusts the volume of the synth. If the whole preset sounds quiet, check the main volume knob, then hold Shift on T2 and turn orange.
+- `blue` **AUX mix** blends the main sound (OUT) with a second sound (AUX). With Width at 0, turn blue from 0 to 100 to go from OUT to AUX.
+- `ochre` **Width** sets how far apart the two sounds sit in stereo. At 0, you hear the same blend in both ears. At 100, OUT goes left and AUX goes right.
+- `grey` **Tune** moves the sound up or down one semitone per step. At 0, middle C stays middle C. At +12, it plays an octave higher.
+- `orange` **Level** sets how loud Twine24 plays. If the whole preset is quiet, check the main volume, then hold Shift on T2 and turn orange to raise Volume.
 
-Release Shift to get back to the sound controls. Each preset starts with all three sound knobs at 50. The examples below give you a note to play and three settings to try, in order from ochre to grey to orange.
+Try **20 Inharmonic string** with Width at 0. Play a note with AUX mix at 0, then again at 100. The first time you hear the string ring. The second time you hear just the pluck.
+
+## How to use the examples
+
+Load the numbered preset to start with ochre, grey and orange at 50. The three numbers in each example are the settings to try on T1 with Shift released. C4 is middle C. C3 is the C one octave below it.
+
+To hear the sound described under **AUX**, hold Shift and set Width to 0 and AUX mix to 100. Turn AUX mix back to 0 for the main sound.
 
 """
 titles = [
     "Filter, distortion and FM",
     "Keys, pads and terrain",
     "Strings, steps and detune",
-    "Folds, FM and vowels",
-    "Partials, tables and chords",
+    "Waveshaping, FM and vowels",
+    "Harmonics, wavetables and chords",
     "Speech, swarms and noise",
-    "Impacts, strings and resonators",
+    "Particles, plucked strings and bells",
     "Kick, snare and hats",
 ]
 for j, title in enumerate(titles):
@@ -65,6 +73,9 @@ for j, title in enumerate(titles):
     s += f"## {span} / {title}\n\n![{', '.join(d['name'] for d in group)}](pictures/{span}.png)\n\n"
     for d in group:
         s += "### " + d["n"] + " " + d["name"] + "\n\n" + d["sound"] + "\n\n"
+        # The installer groups all the knobs in a separate column.
+        # Keep each model's name next to its controls on narrow screens too.
+        s += f"- `blue` **{d['n']} {d['name']}**\n"
         for col, label, desc in zip(
             ["ochre", "grey", "orange"], d["labels"], d["knobs"]
         ):
@@ -73,39 +84,41 @@ for j, title in enumerate(titles):
             f"{colour} {value}"
             for colour, value in zip(["Ochre", "Grey", "Orange"], d["target"])
         )
-        s += f"\n**AUX at 100** · {d['aux']}.\n\n"
-        s += f"> **{d['note']} · {positions}**\n>\n> {d['listen']}\n\n"
-s += """## What do the little numbers mean?
+        s += f"\n**AUX** · {d['aux']}.\n\n"
+        s += f"> **{d['note']} · {positions}**\n\n{d['listen']}\n\n"
+s += """## Reading the screen
 
-![Particles after playing, with an example timing reading](pictures/logged.png)
+![Six operator B with the E.PIANO 1 patch selected](pictures/fm.png)
 
-You can ignore these while you play. They’re useful if you want to send a test report. Let go of Shift and look at the top left of T1.
+On **03, 04 and 05**, the name at the top right tells you which of the 32 FM sounds you’ve selected. Turn ochre to choose one, then play a new note to hear it. On these three models OUT and AUX sound the same.
 
-- **v12** means Twine24 hasn’t measured this model yet.
-- **v12 ...** means the latest reading is still waiting to be saved.
-- **v12 LOG** means Twine24 has sent its latest reading to the Field’s log. Give it a few seconds to save.
+![Particles with v12 LOG in the top left corner](pictures/logged.png)
 
-On Particles and Snare, **1V PK** shows the most work the processor has done for one voice in a single block of sound since you switched on. A high number alone doesn’t tell you whether the audio broke up. The numbers in these pictures are examples.
+The small text at the top left is only useful if you want to send a test report. Let go of Shift to see it.
 
-## If something goes wrong
+- **v12** means you haven’t played this model yet.
+- **v12 ...** means the Field is still waiting for the latest reading.
+- **v12 LOG** means Twine24 has sent the reading to the Field. Give it a few seconds to save.
 
-![The message you see when the Field switches the engine off](pictures/off.png)
+**1V PK** on Particles and Snare shows the most processing time one voice has used since you switched on. You can ignore this number while playing.
 
-**No sound?** Turn the main volume up a little and play a new note. On 20 Inharmonic string or 21 Modal resonator, set AUX mix and Width to 0 if all you hear is a click.
+## Sound and preset problems
 
-**Switched off?** If the Field still responds, you can save a report before restarting. To start once with all packs off, hold `help` as you switch on and keep holding until the startup screen appears.
+**No sound when browsing?** Turn the main volume up a little and tap a piano key. Turning ochre alone moves through the list in silence.
 
-**No room?** Check the memory available for packs on the Open Field page.
+**Only a click on 20 or 21?** Hold Shift on T1 and set both AUX mix and Width to 0. Play the note again and hold the key down. If the note stops as soon as you let go, increase Release on T2.
 
-**Engine there but no presets?** Check your sound library. Open Field normally needs 44 free preset slots. It fills 24 and leaves 20 spare. A pack that changes the preset limit may change this rule. Open Field leaves existing presets alone and skips a twine24 folder you made yourself. Removing the pack can leave the sounds on disk.
+**No presets after a restart?** Look for Twine24 under Shift + T1. If it’s there, check how many user preset slots are free. Open Field normally needs 44. It fills 24 and leaves 20 free. It also skips a twine24 folder you made yourself.
+
+**No room?** Check the available pack memory in the installer. Preset slots and pack memory are counted separately.
 
 ## Tell me what you heard
 
-[Send a few words about your session](https://github.com/klaut/twine24/issues/new/choose). Which model were you playing? Were you holding a chord, turning a knob or using an effect? What did you hear? That’s enough to get started.
+[Send a short note](https://github.com/klaut/twine24/issues/new/choose) with the model number, what you played and what you heard. A sentence or two is enough.
 
-If you’d like to include a timing report, keep the Field on and let the last note fade. Disconnect the installer page. Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html) in Chrome. Check that the top right says **v10–v12**. Older readers can miss v12 readings. Connect the Field by USB in play mode and click **Read OP-1 & save report**. Allow MIDI and SysEx if Chrome asks.
+To include a timing report, let the last note fade and keep the Field on. Disconnect the installer tab but leave the USB cable in place. Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html) in Chrome, click **Read OP-1 & save report** and allow MIDI access if asked.
 
-Already saved the logs? Drop the ZIP onto the reader. Check the text file before sharing it. Keep the original device logs private.
+Check **twine24-v12-results.txt** before you share it. Keep the original device logs private.
 
 ## Credits
 
