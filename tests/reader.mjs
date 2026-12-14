@@ -9,7 +9,7 @@ const bytes=s=>encoder.encode(s);
 const fixture=fs.readFileSync("build/diagnostics-fixture.txt","utf8");
 const [particles,snare]=fixture.trimEnd().split("\n");
 const mk=(stamp,text)=>({name:"log_2026-12-13_"+stamp+"_0.txt",data:bytes(text)});
-const older=mk("09.00.00",particles.replace("M4456448 TW13 19 ","M65536 TW13 17 ")+"\n");
+const older=mk("09.00.00",particles.replace("M4456448 TW14 19 ","M65536 TW14 17 ")+"\n");
 const begin=mk("10.00.00","unrelated private information\n".repeat(200)+particles+"\n"+snare+"\n");
 const next=mk("10.05.00","I disk_log[12]: log file logs/log_2026-12-13_10.05.00_0.txt\n"+
     particles.replace("19 7 2","19 21 3")+"\n");
@@ -58,8 +58,8 @@ try{
             return {inputs:new Map([["in",input]]),outputs:new Map([["out",output]])};
         }});
     });
-    await p.goto(pathToFileURL(process.cwd()+"/build/v13/Twine24-Report.html").href);
-    const save=async (action,version=13)=>{
+    await p.goto(pathToFileURL(process.cwd()+"/build/v14/Twine24-Report.html").href);
+    const save=async (action,version=14)=>{
         const [dl]=await Promise.all([p.waitForEvent("download"),action()]);
         assert.equal(dl.suggestedFilename(),"twine24-v"+version+"-results.txt");
         return fs.readFileSync(await dl.path(),"utf8");
@@ -79,7 +79,7 @@ try{
     await p.screenshot({path:"build/reader-result.png",fullPage:true});
     const put=(b,name="input.zip")=>p.setInputFiles("#file",{name,mimeType:"application/octet-stream",buffer:Buffer.from(b)});
     assert.equal(await save(()=>put(zip.bytes)),usb);
-    const last=await save(()=>put(bytes(fixture.replaceAll("TW13 ","TW12 ").replaceAll("[13]","[12]")),"v12.txt"),12);
+    const last=await save(()=>put(bytes(fixture.replaceAll("TW14 ","TW12 ").replaceAll("[14]","[12]")),"v12.txt"),12);
     assert(last.includes("v12") && !last.includes("Attention:"));
     // Exercise warning decoding without exhausting Chromium’s automatic
     // download limit. USB, ZIP, file and all four versions use save() above/below.
@@ -89,14 +89,54 @@ try{
     const stopped=await summarize(fixture.replaceAll("M4456448 ", "M21233664 "));
     assert(stopped.includes("showed Twine24 switched off") && !stopped.includes("Missing models"));
     const over="engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, 250000 cycles a block in the blocks over, 155000 before";
+    const v13=await summarize(fixture.replaceAll("TW14 ","TW13 ").replaceAll("[14]","[13]"));
+    assert(v13.includes("Twine24 v13") && v13.includes("23  Snare drum"));
+    assert(stopped.includes("PERFS") && !stopped.includes("SOUND BUDGET FULL"));
+    const offOnly=await summarize("unrelated private information\n"+over);
+    assert(offOnly.includes("shutdown report") && offOnly.includes("250000") &&
+           !offOnly.includes("private") && !offOnly.includes("undefined"));
+    const usage=await summarize("usage: 'twine24' is off: the sound budget was full (1)");
+    assert(usage.includes("SOUND BUDGET FULL") && !usage.includes("TOO SLOW"));
+    const slow=await summarize("usage: 'twine24' is off: too slow, until the next start (5)");
+    assert(slow.includes("TOO SLOW") && !slow.includes("SOUND BUDGET"));
+    const single=await summarize("engine: 'twine24' is switched off until the next start: 121100 cycles in one voice's render, 40000 declared");
+    assert(single.includes("121100") && !single.includes("SOUND BUDGET"));
+    // A growing file can rotate before the next report. Simulate time,
+    // including a split line, a replacement log and a different boot.
+    for (const kind of ["split","continued","restart","timeout"]) {
+        const result=await p.evaluate(async ({kind,fixture})=>{
+            const enc=text=>new TextEncoder().encode(text);
+            const name="log_2026-12-13_12.00.00_0.txt", second="log_2026-12-13_12.04.00_0.txt";
+            const initial="I disk_log[1]: log file logs/"+name+"\ntwine24 is listed\n";
+            const parts=[enc(initial)], list={entries:[{name}],names:new Set([name])};
+            let tick=0,reads=[];
+            const client={
+                async listLogs(){
+                    const continuation="I disk_log[1]: log file logs/"+second+"\n";
+                    this.data=kind==="split"?{[name]:initial+fixture.slice(0,tick===1?33:undefined)}:
+                        kind==="timeout"?{[name]:initial}:{[second]:(kind==="continued"?continuation:"new boot\n")+fixture};
+                    return {entries:Object.entries(this.data).map(([name,s])=>({name,size:enc(s).length}))};
+                },
+                async readLogPiece(name,offset,want){
+                    reads.push(offset);
+                    return {bytes:enc(this.data[name]).slice(offset,offset+want)};
+                }
+            };
+            await waitForReading(client,list,parts,async()=>{++tick;});
+            return {tick,found:parts.some(hasReading),reads};
+        },{kind,fixture});
+        assert.equal(result.found,["split","continued"].includes(kind));
+        if(kind==="split")assert(result.tick===2 && result.reads[0]>0);
+        if(kind==="timeout")assert.equal(result.tick,22);
+    }
     const limited=await summarize(fixture+over+"\n");
     assert(limited.includes("ran out of audio time") && limited.includes("250000") && limited.includes("155000"));
-    const prev=await save(()=>put(bytes(fixture.replaceAll("TW13 ","TW11 ").replaceAll("[13]","[11]")),"prev.txt"),11);
+    const prev=await save(()=>put(bytes(fixture.replaceAll("TW14 ","TW11 ").replaceAll("[14]","[11]")),"prev.txt"),11);
     assert(prev.includes("v11") && prev.includes("Space / Q 50"));
-    const legacy=await save(()=>put(bytes(fixture.replaceAll("M4456448 TW13 ","TW10 ").replaceAll("[13]","[10]")),"legacy.txt"),10);
+    const legacy=await save(()=>put(bytes(fixture.replaceAll("M4456448 TW14 ","TW10 ").replaceAll("[14]","[10]")),"legacy.txt"),10);
     assert(legacy.includes("v10") && legacy.includes("19  Particles") && legacy.includes("23  Snare"));
     const warning="guard: the sound ran past 90% of its block eight times in a window (the most 587886 cycles of 580498): a part of 'twine24' switched off, 224321 cycles a block in those blocks, 67899 before";
-    const original=await save(()=>put(bytes(fixture+warning+"\n"+"TW13 19 2 0\n"),"log.txt"));
+    const original=await save(()=>put(bytes(fixture+warning+"\n"+"TW14 19 2 0\n"),"log.txt"));
     assert(original.includes("Partial log") && original.includes("587886") && original.includes("224321"));
     assert(legacy.includes("Diffusion 50") && usb.includes("Space / Q 50"));
     const partial=await save(()=>put(bytes(snare+"\n"),"recent.txt"));
@@ -119,6 +159,13 @@ try{
     const corrupt=zip.bytes.slice();corrupt[70]^=1;
     await put(corrupt);
     await p.waitForFunction(()=>document.querySelector("#status").textContent.includes("original Open Field ZIP"));
+    // Use a fresh document so Chromium's download throttle cannot hide
+    // failure of the actual save button in the shutdown-only path.
+    await p.reload();
+    const [shutdown]=await Promise.all([p.waitForEvent("download"),put(bytes(over),"off.txt")]);
+    assert.equal(shutdown.suggestedFilename(),"twine24-shutdown.txt");
+    assert.equal(fs.readFileSync(await shutdown.path(),"utf8"),offOnly);
+    assert(await p.isHidden("#timings"));
     assert.deepEqual(errors,[]);
-    console.log("Browser passed: v10+v11+v12+v13, shutdown flags, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
+    console.log("Browser passed: v10+v11+v12+v13+v14, shutdown flags, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
 }finally{await browser.close()}

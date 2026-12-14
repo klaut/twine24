@@ -361,6 +361,51 @@ void levelTest() {
     fprintf(stderr, "Level 75 to 95 across 24 models, peak %.3f, 6-note /8 test mix %.3f\n",
             peak, chordPeak);
 }
+// Compare a sleeping AUX to the full renderer on the left of hard stereo.
+// Width changes only the mix. The phase, pitch and decay clocks must agree.
+static void snareAuxTest() {
+    for (int control : {4, 5})
+        for (int note : {24, 48, 70, 98})
+            for (int duration : {1, 11, 76, 236}) {
+                TestVoice muted, full;
+                muted.p[0] = full.p[0] = 23;
+                muted.p[5] = 0;
+                for (int k = 0; k < duration; ++k) {
+                    for (int j = 1; j <= 3; ++j)
+                        muted.p[j] = full.p[j] = (k * (j + 1) + 29 * j) % 101;
+                    muted.play(note, k == 0, 112, k == 24);
+                    full.play(note, k == 0, 112, k == 24);
+                    for (int i = 0; i < 256; i += 2) {
+                        assert(muted.out[i] == full.out[i]);
+                        assert(muted.out[i] == muted.out[i + 1]);
+                    }
+                    assert(muted.v.s.random == full.v.s.random);
+                    for (int j : {0, 1, 2, 3, 4, 5, 8, 9})
+                        assert(muted.v.s.v[j] == full.v.s.v[j]);
+                }
+                muted.p[control] = 100;
+                TestVoice raw = muted;
+                raw.v.s.v[Voice::snareFade] = 0;
+                for (int block = 0; block < 3; ++block) {
+                    muted.play(note);
+                    raw.play(note);
+                    for (int i = 0; i < 64; ++i) {
+                        int expected = block < 2 ? twine24::mix(raw.v.a[i], raw.v.b[i],
+                                                               (64 * block + i) << 8)
+                                                 : raw.v.b[i];
+                        assert(muted.v.a[i] == raw.v.a[i]);
+                        assert(muted.v.b[i] == expected);
+                    }
+                }
+                // A strike with audible AUX must never inherit a fade.
+                muted.p[control] = 0;
+                muted.play(note);
+                muted.p[control] = 100;
+                muted.v.block(muted.out, step(note), muted.p, true, false, false, 112);
+                assert(!muted.v.s.v[Voice::snareFade] && !muted.v.s.v[Voice::snareMuted]);
+            }
+    puts("Snare main samples, random stream, envelopes, oscillator phases, AUX and Width ramps passed.");
+}
 void modelResponseTest() {
     // Quantizer thresholds on both sides of every chord/pattern boundary.
     for (int value = 0; value <= 100; ++value)
@@ -426,6 +471,7 @@ void modelResponseTest() {
 }
 void test() {
     levelTest();
+    snareAuxTest();
     modelResponseTest();
     resonatorBoundsTest();
     fastPathTest();

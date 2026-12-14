@@ -1,4 +1,4 @@
-// Six Field voices. Match the controls of the v12 report. Pitch, velocities
+// Six Field voices. Match the controls of the v12 and v13 reports. Pitch, velocities
 // and note spacing are test inputs because the report does not log notes.
 #ifdef __bfin__
 #include "build_r6e_card.h"
@@ -40,7 +40,7 @@ extern "C" void measure() {
     block.values = p;
     block.out = audio;
 #endif
-    for (int mode = 0; mode < 7; mode++) {
+    for (int mode = 0; mode < 12; mode++) {
         p[0] = 23;
         p[1] = 50;
         p[2] = 40;
@@ -60,6 +60,15 @@ extern "C" void measure() {
             p[4] = 42;
             p[5] = 100;
         }
+        if (mode >= 7) {
+            p[4] = 0;
+            p[7] = 88;
+            if (mode == 9) {
+                p[2] = 42;
+                p[3] = 50;
+                p[7] = 95;
+            }
+        }
         unsigned rng = 123u, hash = 2166136261u, total = 0, sustained = 0, peak = 0, single = 0,
                  worst8[8] = {};
         for (int k = 0; k < 288; ++k) {
@@ -71,11 +80,17 @@ extern "C" void measure() {
                     rng = rng * 1664525u + 1013904223u;
                     p[j] = int(((rng >> 16) * (j == 6 ? 49 : 101)) >> 16);
                 }
+            if (mode == 10)
+                p[4] = k < 55 || (k >= 94 && k < 140) ? 0 : 100;
+            if (mode == 11)
+                p[5] = k < 42 ? 0 : k < 142 ? k - 42 : ((k & 7) ? 0 : 100);
             for (int v = 0; v < 6; v++) {
-                int start = mode == 1 ? 0 : v * 7;
+                int start = mode == 7 ? (v / 2) * 26 : (mode == 1 || mode >= 8) ? 0 : v * 7;
                 if (k < start)
                     continue;
                 bool hit = k == start || (k == 160 && v == 5) || (mode == 6 && (k & 15) == 0);
+                if (mode == 8 && (k & 31) == 0)
+                    hit = true;
                 bool end = k == start + 42 && v < 4;
                 unsigned step = mode == 2   ? steps[v] / 4
                                 : mode == 6 ? (rng >> 3) + 1000000u

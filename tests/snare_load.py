@@ -1,7 +1,7 @@
-"""Compare Snare on a Blackfin simulator against v12. Run after test.sh.
+"""Compare Snare on a Blackfin simulator against v13. Run after test.sh.
 
 Pass a path to the GNU bfin-elf simulator. The reference commit is the
-public v12-beta tag. Capture raw PCM from both simulator builds and from
+local v13 test. Capture raw PCM from both simulator builds and from
 the desktop implementation. No hardware data or device connection needed.
 """
 
@@ -17,12 +17,14 @@ import build
 sys.path.insert(0, str(build.OF / "tools"))
 import module_build as cc
 
-reference = "2b665171303445202340c39f11b018a4111666b4"
+reference = "f50f37570328f924bb133467b12bd0c9b12c37cd"
 driver = root / "tests/snare_load.cpp"
 sim = Path(sys.argv[1]).resolve()
-cases = ("overlap", "chord", "low", "preset", "wide", "sweep", "rapid")
+cases = ("overlap", "chord", "low", "preset", "wide", "sweep", "rapid",
+         "pairs", "repeated", "strike", "aux-wake", "width-wake")
 result_size = 1920
-frames = 11466 * 128
+same = (11466 + 2 * 6 * 288 - 156 + 6 * 288) * 128
+frames = same + 2 * 6 * 288 * 128
 work = root / "build/snare"
 work.mkdir(exist_ok=True)
 build.recipe("twine24", work)
@@ -46,7 +48,7 @@ def run_cpp(folder):
 
 
 def compile_and_run(folder, name):
-    # The v12 baseline uses identical generated lookup tables.
+    # The v13 baseline uses identical generated lookup tables.
     wrapper = work / (name + ".cpp")
     wrapper.write_text(
         (work / "twine24.cpp")
@@ -116,9 +118,10 @@ for name in ["plaits_data.py"]:
 for name in ["tables.h", "plaits_tables.h"]:
     (old / "build" / name).write_bytes((root / "build" / name).read_bytes())
 expected = run_cpp(old)
-assert len(expected) == frames * 8
-assert compile_and_run(old, "v12") == expected
-assert compile_and_run(root, "candidate") == expected
-print(
-    f"All {frames:,} stereo frames match the v12 desktop reference on both Blackfin builds."
-)
+candidate = run_cpp(root)
+assert len(expected) == len(candidate) == frames * 8
+assert expected[:same * 8] == candidate[:same * 8]
+assert compile_and_run(old, "v13") == expected
+assert compile_and_run(root, "v14") == candidate
+print(f"All {same:,} stereo frames match v13 outside the two mid-hit AUX/Width tests.")
+print(f"Both Blackfin builds match their desktop references for all {frames:,} stereo frames.")

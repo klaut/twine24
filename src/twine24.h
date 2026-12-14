@@ -51,6 +51,8 @@ struct State {
 };
 struct Voice {
     State s;
+    // Snare-only offsets in the per-model state. A new hit clears both.
+    enum { snareFade = 14, snareMuted = 15 };
     // Controls h, t, m use 0..100. H, T, M are their Q15 equivalents.
     int id, h, t, m, H, T, M, velocity;
     bool gate, hit;
@@ -223,6 +225,10 @@ struct Voice {
         if (f < 100000)
             f = 100000;
         bool native = id == 17 || id == 18 || id == 19 || id == 22;
+        // Snare is two separate instruments. Only suspend the synthetic
+        // one if neither output can hear it, even with modulation.
+        if (id == 22)
+            s.v[snareMuted] = p[4] == 0 && p[5] == 0;
         if (native)
             renderNative();
         else
@@ -241,10 +247,13 @@ struct Voice {
             {4780, 4620}, {4750, 4590}, {3340, 3600}, {4350, 4400}, {4551, 4860}, {8500, 8900}};
         const bool openLpg =
             id < 17 && id != 7 && (id < 2 || id > 4) && !(id == 15 && speechWord() >= 0);
-        // Resolve the common main-only case once. Keep the entire AUX
-        // filter state live so switching width/blend is sample continuous.
+        // The crossfade on a model change still needs the stereo path.
         const bool mainOnly = !(l | r) && !change;
         const short *gain = gains[id];
+        if (id == 22 && mainOnly) {
+            finishSnareMain(out, gain[0], level);
+            return;
+        }
         if (openLpg) {
             if (mainOnly)
                 finish<true, true>(out, gain, l, r, level, change);
@@ -256,6 +265,24 @@ struct Voice {
             else
                 finish<false, false>(out, gain, l, r, level, change);
         }
+    }
+    // OUT only. Combine nativeCondition and the two equal channels
+    // of stereo without storing or reading an intermediate audio block.
+    // The very first interpolated sample still needs both old channels.
+    __attribute__((noinline)) void finishSnareMain(int *__restrict out, int gain, int level) {
+        int bias = dc[0], prevL = left, prevR = right;
+        for (int i = 0; i < N; ++i) {
+            const int x = clip((a[i] * gain) >> 12);
+            bias += x - (bias >> 9);
+            const int u = mul(clip(x - (bias >> 9)), level);
+            out[4 * i] = (prevL + u) * 32768;
+            out[4 * i + 1] = (prevR + u) * 32768;
+            out[4 * i + 2] = out[4 * i + 3] = u * 65536;
+            prevL = prevR = u;
+        }
+        dc[0] = bias;
+        dc[1] = 0;
+        left = right = prevL;
     }
     // Keep one filter history in registers at a time. Even an inaudible
     // AUX needs continuous filter state if Width changes next block.
@@ -307,6 +334,15 @@ struct Voice {
         {
             condition<openLpg>(a, gain[0], lpg[0], dc[0]);
             condition<openLpg>(b, gain[1], lpg[1], dc[1]);
+        }
+        // Fade from the current main sound to the requested mix over
+        // 128 samples at 44.1 kHz. Do this after the converter and DC
+        // filter so their startup transients cannot step into the mix.
+        if (!openLpg && id == 22 && !s.v[snareMuted] && s.v[snareFade]) {
+            int k = 128 - s.v[snareFade];
+            for (int i = 0; i < N; ++i)
+                b[i] = mix(a[i], b[i], (k + i) << 8);
+            s.v[snareFade] -= N;
         }
         if (!mainOnly && change)
             stereo<false, true>(out, l, r, level);

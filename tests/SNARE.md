@@ -1,15 +1,44 @@
-# Twine24 v13 · Local Snare test
+# Twine24 v14 · Local Snare test
 
-The public beta is still v12. The files at the repository root belong to that release. Run `./test.sh` to build the v13 test pack and its matching reader under `build/v13`. Don't mix the new pack with the old reader.
+The public beta remains v12. Run `./test.sh` for the test pack and its matching report reader under `build/v14`. Use the reader marked **v10–v14** for this build. The files at the root still belong to the public beta.
 
 ## What changed
+
+Snare can play a second drum on the AUX output. When AUX mix and Width are both zero, nobody can hear it. v14 keeps the pitch, envelopes, oscillator phases and noise sequence running but skips the synthetic drum's output and filters. Both speakers get the same main sound. All six voices and their tails remain available.
+
+If you turn either control up while a note rings, the filters start from rest and the blend fades in over 128 samples at 44.1 kHz, about 2.9 ms. The drum stays at its current point in the decay. This transition can sound slightly different. A hit that starts with AUX or Width up plays the full sound immediately. The new pack is 464,276 bytes, up 1,104 bytes from v13. It requests the same 17,984 bytes per voice.
+
+After a shutdown the engine repeats its summaries every ten seconds. The USB reader waits for a repeat when it finds a growing log without measurements. It can save a shutdown warning on its own. If the log has lost the reason, check the red Twine24 row on PERFS before restarting.
+
+## Six voices in the Blackfin simulator
+
+Run `python3 tests/snare_load.py /path/to/bfin-elf-run` after the build. This uses the v13 test commit in local Git history. The first two cases use Snappy 50, Tone 40, Decay 100, AUX mix 0, Width 0, Tune 0 and Level 88. The pitches and rhythms are examples. The paired notes are spaced so two start while two are held and two are releasing. The chord repeats every 32 blocks.
+
+| Snare test | v13 peak | v14 peak | Change |
+|---|---:|---:|---:|
+| Overlapping pairs | 197,110 | 152,652 | −22.6% |
+| Repeated six-note chord | 214,031 | 169,461 | −20.8% |
+| Snare preset | 185,183 | 141,486 | −23.6% |
+| Chord at Tone 42 and Decay 50 | 213,674 | 169,155 | −20.8% |
+| Staggered notes with AUX mix 49 | 184,052 | 184,820 | +0.4% |
+| Full stereo width | 189,010 | 189,778 | +0.4% |
+
+The figures are cycles per audio block for the voices and meter only. Using AUX or Width still costs about as much as in v13. The simulator excludes the Field's own processing. A hardware test is still needed to see whether the six-voice shutdown is resolved.
+
+Across ten tests, 2,111,232 stereo frames matched v13 sample for sample. Two additional tests bring AUX or Width up mid-note. Including those tests, each Blackfin build matched its own desktop reference across 2,553,600 stereo frames. The desktop tests check both fade blocks, the following block, phase and envelope continuity and a new hit after a muted note. Run `node tests/reader.mjs` with the browser setup in BUILD.md to test report collection.
+
+## Previous v13 comparison
+
+These earlier results can be reproduced on the local branch `codex/snare-v13`.
+
+### What changed in v13
 
 - When Tone mutes an overtone, keep its resonance moving and skip mixing the silent output. Turning Tone up during a note brings it back at the same point as in v12.
 - Use paired multiplications in the shell filter when the existing bounds prove that the values fit. Keep the full calculation outside those bounds. Once the pitch sweep has finished, calculate both oscillator increments once per block. The release still runs sample by sample.
 - Leave six voices, both outputs, the panel, model controls and preset values intact. The test pack uses 1,232 more bytes and requires the same working memory per voice.
 - When the Field tells T1 the engine is off, mark the next set of summaries immediately and repeat that status in subsequent summaries. A report can now retain that observation even when the original warning is missing. The flag covers the engine as a whole and does not identify the cause. The reader also extracts timing information from Open Field’s engine warning when available.
 
-## Reproduce the comparison
+### Reproduce the v12 and v13 comparison
 
 After `./test.sh`, run `python3 tests/snare_load.py /path/to/bfin-elf-run` with a GNU Blackfin simulator. The script checks the original v12 source from Git history. Run the reader checks with `node tests/reader.mjs` using the browser setup in BUILD.md.
 

@@ -29,9 +29,9 @@ footer{border-top:1px solid var(--hair);font-size:14px;padding-top:15px}footer d
 @media(max-width:680px){.intro{grid-template-columns:1fr;gap:19px}section{padding:17px 0}header{padding:12px 0}.actions{margin-top:15px}header small{font-size:11px}.dots i{width:12px;height:12px}.dots{gap:6px}.brand{font-size:19px}}
 </style>
 <main>
-<header><div class="brand"><div aria-hidden="true" class="dots"><i></i><i></i><i></i><i></i></div>twine24</div><small>OP–1 FIELD &nbsp; / &nbsp; v10–v13</small></header>
+<header><div class="brand"><div aria-hidden="true" class="dots"><i></i><i></i><i></i><i></i></div>twine24</div><small>OP–1 FIELD &nbsp; / &nbsp; v10–v14</small></header>
 <h1>Field report</h1>
-<p>Play any models. Release the keys, let the tails fade and wait about five seconds. Keep the Field on. If T1 says “switched off”, you can still collect a report.</p>
+<p>Play any models. Release the keys, let the tails fade and wait about five seconds. Keep the Field on. If T1 says “switched off”, collect now. The LOG label disappears on that screen.</p>
 <section class="intro">
 <div><h2>Collect over USB</h2>
 <p>Connect the OP–1 in play mode. Disconnect the installer tab first. Allow MIDI access when asked. The reader saves a single text file to share.</p>
@@ -42,12 +42,14 @@ footer{border-top:1px solid var(--hair);font-size:14px;padding-top:15px}footer d
 <p id="status" role="status" aria-live="polite">Ready for a USB connection or a saved log.</p>
 <section id="results" hidden>
 <div class="line"><h2 id="count"></h2><button id="save">Save again</button></div>
-<div class="scroll"><table><thead><tr><th>Model</th><th>Starts</th><th>Max voices</th><th>1 voice</th><th>All voices</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted">Peak cycles for each model since startup. Voice counts include release tails. The Field’s mixer, FX and other packs are outside these measurements.</p>
+<div id="timings"><div class="scroll"><table><thead><tr><th>Model</th><th>Starts</th><th>Max voices</th><th>1 voice</th><th>All voices</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Peak cycles for each model since startup. Voice counts include release tails. The Field’s mixer, FX and other packs are outside these measurements.</p></div>
 <details><summary>Review the text file</summary><pre id="preview"></pre></details>
 </section>
 <section><h2>Just the measurements</h2>
 <p>The reader works locally. It looks for the growing log over USB, reads one startup session at a time, keeps Twine24 timing, controls and relevant shutdown information, and leaves unrelated log lines out of the report. No audio, melodies or device identifiers are included. Nothing is uploaded.</p>
+<details><summary>Where do I find the shutdown reason?</summary>
+<p>Before restarting, press Shift + COM, then T1. Select PERFS and press the ochre knob. The red Twine24 row shows why the Field switched it off. Include those words with your report.</p></details>
 <details><summary>If USB is unavailable</summary>
 <p>Use the Open Field page you used to install the pack. Connect and click <b>save logs</b>. Drop the original ZIP onto this page, or choose an extracted log text file. If you see no readings, let the tails finish, wait a few seconds and collect again before restarting.</p>
 </details></section>

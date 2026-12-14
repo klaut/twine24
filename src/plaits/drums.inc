@@ -204,7 +204,7 @@ static int snareDecay(int &state, int rate) {
 }
 // The two oscillators share one reset decision per sample. Keep
 // their phases local and specialize the uncoupled part of the range.
-template <bool coupled, bool steady = false>
+template <bool coupled, bool steady = false, bool phaseOnly = false>
 static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__restrict steps,
                                                 int *__restrict env, int count, int amount,
                                                 int cutoff) {
@@ -238,6 +238,7 @@ static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__r
                  "CC = %0 < R3; R6 = %0 - R3; IF !CC %0 = R6;\n\t"
                  "CC = %1 < R3; R6 = %1 - R3; IF !CC %1 = R6;\n\t"
                  ".endif\n\t"
+                 ".if %11\n\t2: %3 += 4;\n\t.else\n\t"
                  "R5 = %0 >>> 19; R6 = %1 >>> 19; R7 = 512 (X); R4 = 0;\n\t"
                  "R5 = min(R5,R7); R6 = min(R6,R7); R5 = max(R5,R4); R6 = max(R6,R4);\n\t"
                  "P1 = R5; P1 = %5 + (P1 << 1); R5 = W [P1] (X);\n\t"
@@ -246,10 +247,11 @@ static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__r
                  "R5 = min(R5,R3); R5 = max(R5,R4);\n\t"
                  "R5.L = R5.L * R7.L (T); R5 = R5.L (X); R5 = R5 - %2; R6 = I1; R5 *= R6; R5 >>>= 15;\n\t"
                  "R5 = R5 + %2; R6 = R5 + R5; %2 = R6 - %2; %2 = min(%2,R3);\n\t"
-                 "2: %2 = max(%2,R4) || [%3++] = R5;"
+                 "2: %2 = max(%2,R4) || [%3++] = R5;\n\t.endif"
                  : "+&d"(p), "+&d"(q), "+&d"(bodyLp), "+&a"(steps), "+&a"(env)
                  : "a"(snare_mix), "a"(count), "a"(strength), "a"(cutoff), "i"(coupled ? 1 : 0),
-                   "i"(steady ? 1 : 0)
+                   "i"(steady ? 1 : 0),
+                   "i"(phaseOnly ? 1 : 0)
                  : "I2", "I3", "R3", "R4", "R5", "R6", "R7", "I0", "I1", "P1", "LC0", "LB0", "LT0", "CC", "ASTAT",
                    "memory");
 #else
@@ -259,6 +261,8 @@ static __attribute__((noinline)) void snareBody(int *__restrict phases, int *__r
         int reset = sign * strength;
         int x = snareOsc(p, inc, reset, coupled);
         int y = snareOsc(q, inc + (inc >> 10) * 481, reset, coupled);
+        if (phaseOnly)
+            continue;
         int body = clip(mul(x, 19661) * 2 + (y >> 1) - 3277);
         steps[i] = pole(mul(body, env[i]), bodyLp, cutoff);
     }
@@ -406,6 +410,8 @@ __attribute__((noinline)) void snare() {
     }
 #endif
     filterSpan<Span::Band>(s.sv[5], b, frames, b);
+    const bool muted = s.v[snareMuted];
+    const int *auxSource = muted ? quiet : tmp;
 #ifdef __bfin__
     // Linear interpolation needs only the five sub-index bits.
     // Fetch the two adjacent curve entries and keep the sign of
@@ -418,18 +424,18 @@ __attribute__((noinline)) void snare() {
                  "R4 = R4 >>> 5 || R1 = [%2++]; R4 = R4 + R3; CC = R0 < 0;\n\t"
                  "R3 = -R4; IF CC R4 = R3; R4 = R4.L * %5.L (IS) || [%1++] = R1;\n\t"
                  "R4 >>>= 15; R2 <<= 2; R4 = R4 + R2; R4 *= %6; R4 >>>= 13; 2: [%0++] = R4;"
-                 : "+&a"(shellSum), "+&a"(wire), "+&a"(tmp)
+                 : "+&a"(shellSum), "+&a"(wire), "+&a"(auxSource)
                  : "a"(soft_clip), "d"(98303), "d"(32767 - snap), "d"(6554), "a"(frames)
                  : "R0", "R1", "R2", "R3", "R4", "P1", "CC", "ASTAT", "LC0", "LT0", "LB0", "memory");
-    tmp = shell.tmp;
 #else
     for (int i = 0; i < frames; ++i) {
         int dry = mul(saturate(a[i]), 32767 - snap) + 4 * b[i];
         a[i] = (dry * 6554) >> 13;
-        b[i] = tmp[i];
+        b[i] = auxSource[i];
     }
 #endif
-    filterWire(s.sv[6], b, frames);
+    if (!muted)
+        filterWire(s.sv[6], b, frames);
     const int bodyGain = snappy_gain[100 - h], wireGain = snappy_gain[h];
     // The odd sample of each pair always decays. Quiet even
     // samples hold the previous level. Native runs are multiples of 12.
@@ -518,6 +524,19 @@ __attribute__((noinline)) void snare() {
     s.v[1] = fmState;
     s.v[4] = hold;
     s.v[3] = tailState;
+    if (muted) {
+        // Keep phases, FM, envelopes, and the shared random stream
+        // aligned with the hit. The unused filters can rest. Feed
+        // zeros into the AUX side of the stereo resampler.
+        if (amount > 3277)
+            snareBody<true, false, true>(s.v + 8, steps, tmp, frames, amount, low);
+        else
+            snareBody<false, false, true>(s.v + 8, steps, tmp, frames, amount, low);
+        s.v[10] = s.v[11] = 0;
+        s.sv[6].band = s.sv[6].low = s.sv[6].residueBand = s.sv[6].residueLow = 0;
+        s.v[snareFade] = 128;
+        return;
+    }
 #ifdef __bfin__
     if (steady) {
         if (amount > 3277)

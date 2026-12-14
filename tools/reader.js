@@ -1,4 +1,4 @@
-// Accept only complete v10 through v13 summary lines. Never put unfiltered log text into
+// Accept only complete v10 through v14 summary lines. Never put unfiltered log text into
 // the page or the downloaded file. All output labels come from the build.
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
@@ -11,13 +11,13 @@ const decode = bytes => new TextDecoder().decode(bytes);
 const badArchive = "Choose the original Open Field ZIP or the newest extracted log .txt file.";
 function missingLog(incomplete,mentioned,source) {
     if(incomplete) return "Found Twine24 data, but no complete reading. Wait for the log to finish and collect again without restarting.";
-    if(mentioned) return "Twine24 appears in this session without a timing report. Check T1 for LOG next to the version number, then collect over USB.";
+    if(mentioned) return "Twine24 is listed but no timing survived in this log. If it switched off, check the red Twine24 row in PERFS before restarting. Otherwise try USB while the Field is still on.";
     if(source==="file") return "No Twine24 entries in the last session in this file. Saved ZIPs can contain older sessions if the Field clock changed. Try Read OP–1 & save report over USB while the Field is still on.";
-    if(source==="active") return "The growing log has no Twine24 entries. Check the version on T1 and wait for LOG before collecting.";
+    if(source==="active") return "No Twine24 measurements arrived. If the engine is off, check the red Twine24 row in PERFS. You don’t need to play again.";
     return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
 }
 function parseRecord(line) {
-    const match = /\bTW(10|11|12|13)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
+    const match = /\bTW(10|11|12|13|14)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
     if (!match) return null;
     const f = match[2].trim().split(/\s+/).map(Number);
     if (f.some(n => n > 0xffffffff)) return null;
@@ -31,7 +31,7 @@ function parseRecord(line) {
     if (complete && (!voices || voices>6 || onsets+tails>voices ||
         by[voices-1]!==maximum(by) || !maximum(by))) return null;
     const flags=match[1]!=="10"?Number(/\bM(\d{1,8}) $/.exec(line.slice(0,match.index))?.[1]||0):0;
-    if(flags>(match[1]==="13"?0x1ffffff:0xffffff))return null;
+    if(flags>(Number(match[1])>=13?0x1ffffff:0xffffff))return null;
     const mask=flags & 0xffffff, off=!!(flags & 0x1000000);
     if(flags && !(mask & (1<<(id-1))))return null;
     return {mask,off,version:match[1],id,calls,starts,attack,held,release,one,single,group,by,
@@ -39,16 +39,17 @@ function parseRecord(line) {
 }
 function readSession({parts,source,limited=false}) {
     const current = new Map(), warnings = new Set();
+    let reason = false, switchedOff = false;
     let incomplete = 0, mentioned = false, version, expected=0, found=0;
     for (const data of parts) {
         for (const line of decode(data).split(/\r?\n/)) {
             if (/twine24/i.test(line)) mentioned=true;
-            if (/\bTW1[0123]\s/.test(line)) {
+            if (/\bTW1[01234]\s/.test(line)) {
                 const row = parseRecord(line);
                 if (row) {
                     if(version && version!==row.version) throw Error("This log contains two Twine24 versions. Choose a single session.");
                     version=row.version;
-                    if(row.off) warnings.add("The Field showed Twine24 switched off during this session.");
+                    if(row.off) switchedOff=true;
                     expected|=row.mask;
                     found|=1<<(row.id-1);
                     current.set(row.id,row);
@@ -59,13 +60,21 @@ function readSession({parts,source,limited=false}) {
             if (trip) warnings.add("Sound budget exceeded. Unit peak "+trip[1]+" of "+trip[2]+" cycles. Twine24 part averaged "+trip[3]+" in those blocks and "+trip[4]+" before.");
             const exhausted = /engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, (\d+) cycles a block in the blocks over, (\d+) before/i.exec(line);
             const slow = /engine: 'twine24' is switched off until the next start: (\d+) cycles in one voice/i.exec(line);
-            if (slow) warnings.add("One render exceeded the limit at "+slow[1]+" cycles.");
+            const full = /usage: 'twine24' is off: the sound budget was full \(1\)/i.test(line);
+            const tooSlow = /usage: 'twine24' is off: too slow, until the next start \(5\)/i.test(line);
+            if (trip || slow || exhausted || full || tooSlow) reason=true;
+            if (full) warnings.add("Open Field reported SOUND BUDGET FULL for Twine24.");
+            else if (tooSlow) warnings.add("Open Field reported TOO SLOW, UNTIL RESTART for Twine24.");
+            else if (slow) warnings.add("One render exceeded the limit at "+slow[1]+" cycles.");
             else if (exhausted) warnings.add("The Field ran out of audio time. Twine24 averaged "+exhausted[1]+" cycles in those blocks and "+exhausted[2]+" before.");
-            else if (/engine: 'twine24' is switched off|usage: 'twine24' is off/i.test(line)) warnings.add("Open Field reported Twine24 switched off.");
+            else if (/engine: 'twine24' is switched off|usage: 'twine24' is off/i.test(line)) switchedOff=true;
         }
     }
     const rows = [...current.values()].sort((a,b)=>a.id-b.id);
-    if (!rows.length) throw Error(missingLog(incomplete,mentioned,source));
+    if (switchedOff) warnings.add("The Field showed Twine24 switched off during this session.");
+    if (switchedOff && !reason) warnings.add("The reason was missing. Before restarting, read the red Twine24 row in PERFS.");
+    if (!rows.length && !warnings.size) throw Error(missingLog(incomplete,mentioned,source));
+    if (!rows.length) warnings.add("The shutdown was recorded without model timings.");
     if (source==="unconfirmed") warnings.add("Log activity was not detected. This is the newest session by filename and could be older.");
     if (expected && (expected & ~found)) {
         const missing=titles.map((_,i)=>i+1).filter(id=>(expected & ~found) & (1<<(id-1)));
@@ -82,6 +91,7 @@ function settings(id,p,version) {
     return names.map((name,i)=>name+" "+(p[i]-(i===5?24:0))).join(" / ");
 }
 function reportText({rows,warnings,version}) {
+    if (!rows.length) return ["Twine24 | OP-1 Field | shutdown report",...warnings].join("\n")+"\n";
     const lines = ["Twine24 v"+version+" | OP-1 Field | one session",
         "Model peaks are independent. Times in cycles for Twine24 synthesis only.",
         "Attack = note-on block. Held = subsequent gated blocks. Release = key-up and tails.",
@@ -143,9 +153,58 @@ async function locateSession(client) {
         // At rollover, both the sealed file and the new log may change.
         const live=grown.filter(e=>!sizes.has(e.name));
         const selected=live.length===1 ? live[0] : grown.length===1 ? grown[0] : null;
-        if(selected) return {entries:entries.slice(entries.indexOf(selected)),source:"active"};
+        if(selected) return {entries:entries.slice(entries.indexOf(selected)),source:"active",names:new Set(entries.map(e=>e.name))};
     }
     return {entries,source:"unconfirmed"};
+}
+// A new continuation can be the only surviving file for this boot.
+// Wait for a repeated checkpoint in that case. Read only appended bytes
+// and never join a new boot to the existing session.
+const shutdownLine=/engine: 'twine24' is switched off|usage: 'twine24' is off|guard: .*'twine24' switched off/i;
+function hasReading(bytes) {
+    return decode(bytes).split(/\r?\n/).some(line=>
+        shutdownLine.test(line)
+        || (/\bTW1[01234]\s/.test(line) && parseRecord(line)));
+}
+async function waitForReading(client,list,parts,sleep) {
+    const names=list.names;
+    let entry=list.entries[0], offset=parts.at(-1).length, total=0;
+    for (let attempt=0; attempt<22; ++attempt) {
+        show("Waiting for Twine24’s next automatic reading. Leave the Field on. No need to play again. Up to "+(66-3*attempt)+" seconds left.");
+        await sleep(3000);
+        const entries=(await client.listLogs(255)).entries;
+        const added=entries.filter(e=>!names.has(e.name));
+        const current=entries.find(e=>e.name===entry.name);
+        if (current && current.size<offset) break;
+        if (added.length>1) break;
+        for (const file of [current,...added]) {
+            if (!file || !file.size) continue;
+            if (D.checkLogName(file.name) || file.size>D.LOG_MAX_SIZE) return;
+            const rolled=file.name!==entry.name;
+            if (rolled) {
+                const head=await client.readLogPiece(file.name,0,Math.min(128,file.size));
+                if (!D.logContinues(head.bytes)) return;
+                entry=file;
+                names.add(file.name);
+                offset=0;
+            }
+            if (file.size===offset) continue;
+            total+=file.size-offset;
+            if (total>1024*1024) return;
+            const combined=new Uint8Array(file.size);
+            const before=offset;
+            if (rolled) parts.push(combined);
+            else combined.set(parts.at(-1));
+            while (offset<file.size) {
+                const piece=await client.readLogPiece(file.name,offset,Math.min(2048,file.size-offset));
+                if (!piece.bytes.length) return;
+                combined.set(piece.bytes,offset);
+                offset+=piece.bytes.length;
+            }
+            parts[parts.length-1]=combined;
+            if (hasReading(combined.subarray(Math.max(0,before-512)))) return;
+        }
+    }
 }
 async function usb() {
     if (!navigator.requestMIDIAccess) throw Error("Web MIDI is unavailable here. Open this file in Chrome or use saved logs.");
@@ -154,11 +213,11 @@ async function usb() {
     const ins=ports(access.inputs), outs=ports(access.outputs);
     if (ins.length!==1 || outs.length!==1) throw Error("Connect exactly one OP–1 Field with a USB data cable in normal play mode.");
     const input=ins[0], output=outs[0];
-    const clock={now:()=>performance.now(),setTimer:(f,t)=>setTimeout(f,t),clearTimer:t=>clearTimeout(t)};
+    const clock={sleep:ms=>new Promise(r=>setTimeout(r,ms)),now:()=>performance.now(),setTimer:(f,t)=>setTimeout(f,t),clearTimer:t=>clearTimeout(t)};
     const q=new D.MessageQueue(clock);
     const allowed=new Set([D.CMD.hello,D.CMD.status,D.CMD.logs,D.CMD.logread]);
     const client=new D.DoorClient({
-        now:clock.now,sleep:ms=>new Promise(r=>setTimeout(r,ms)),next:t=>q.next(t),
+        now:clock.now,sleep:clock.sleep,next:t=>q.next(t),
         stopped:()=>input.state!=="connected" || output.state!=="connected",
         send(bytes) {
             if (!allowed.has(bytes[4]) || D.checkMessage(bytes,client.context()) ||
@@ -175,7 +234,7 @@ async function usb() {
         if (!h.hello || h.status!==D.STATUS.done || !client.canLogs()) throw Error("Wait until Open Field finishes starting or updating, then try again.");
         const list=await locateSession(client);
         const parts=[];
-        let expected=0, found=0, size=0;
+        let expected=0, found=0, size=0, sawOff=false, sawReason=false;
         for(const e of list.entries.slice(0,32)) {
             if(size+e.size>16*1024*1024)break;
             if (D.checkLogName(e.name)) throw Error("Unexpected log file name.");
@@ -185,16 +244,22 @@ async function usb() {
             size+=f.data.length;
             if(!D.logContinues(f.data.subarray(0,128)))break;
             // With a v11 or newer checkpoint, stop once every model is accounted
-            // for. v10 requires following the continuation chain.
+            // for. If T1 reported a shutdown, keep looking for its reason.
+            // v10 needs the entire continuation chain.
             for(const line of decode(f.data).split(/\r?\n/)){
-                if(!/\bTW1[123] /.test(line))continue;
+                if (shutdownLine.test(line)) sawReason=true;
+                if(!/\bTW1[1234] /.test(line))continue;
                 const row=parseRecord(line);
-                if(row){expected|=row.mask;found|=1<<(row.id-1);}
+                if(row){sawOff ||= row.off;expected|=row.mask;found|=1<<(row.id-1);}
             }
-            if(expected && expected===found)break;
+            if(expected && expected===found && (!sawOff || sawReason))break;
         }
         if(!parts.length) throw Error("No log files available.");
-        return {parts,source:list.source,limited:D.logContinues(parts[0].subarray(0,128))};
+        const limited=D.logContinues(parts[0].subarray(0,128));
+        if (list.source==="active" && !parts.some(hasReading) &&
+            (limited || parts.some(p=>/twine24/i.test(decode(p)))))
+            await waitForReading(client,list,parts,clock.sleep);
+        return {parts,source:list.source,limited};
     } finally {
         input.onmidimessage=null;
         q.abort();
@@ -224,8 +289,9 @@ async function collect(file) {
                 tr.insertCell().textContent=label;
         }
         const n=data.rows.length;
-        el("count").textContent=n+" model"+(n===1?"":"s")+" played";
-        const filename="twine24-v"+data.version+"-results.txt";
+        el("count").textContent=n?n+" model"+(n===1?"":"s")+" played":"Shutdown report";
+        el("timings").hidden=!n;
+        const filename=n?"twine24-v"+data.version+"-results.txt":"twine24-shutdown.txt";
         el("preview").dataset.filename=filename;
         el("preview").textContent=reportText(data);
         el("results").hidden=false;
