@@ -1,0 +1,34 @@
+twine24    /    v12 community beta    /    klaut
+OP-1 Field OS 1.7.3    /    Open Field 0.50
+
+Listen first
+  Open Twine24-Sounds.html in your browser and start with low volume.
+  Play a preset and a variation. Use the arrows to move between sounds.
+  No device connection is needed. Twine24.pdf has a linked model index.
+
+Install on a Field that already runs Open Field
+  1  Back up important work. Only install packs from authors you trust.
+  2  Connect at https://lap0573.github.io/open-field/
+  3  In Packs choose + and select only twine24.pack from this folder.
+     Check the changes, send and press T1 on the Field to confirm.
+     Wait for verification. Earlier builds can be updated in place.
+  4  Let the Field finish starting and write the sounds. Give it a few
+     seconds, then turn it off and back on once more.
+  5  In Synth, press Shift + a spare slot number from 1 to 8. Let go
+     of Shift. Use blue for twine24 and ochre for 09 virtual analog.
+     Tap a piano key to hear it. Try Shift on T1 to see the second row.
+
+The usual space check needs 44 free user preset slots to add the 24
+numbered sounds and leave 20 free. See page 31 for troubleshooting.
+To skip all packs for one start, hold Help while powering on until the
+boot screen appears. You can remove Twine24 through the installer.
+Preset files can remain on disk.
+
+Optional feedback
+  Share what you heard at https://github.com/klaut/twine24/issues
+  See TESTING.md for the optional Twine24-Report.html timing reader.
+  Review the summary before sharing. Keep raw device logs private.
+
+Source, credits and terms
+  https://github.com/klaut/twine24
+  See LICENSE and NOTICES.md. No firmware or base pack is included.

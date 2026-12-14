@@ -1,0 +1,112 @@
+// Run after test.sh and tools/make_reader.py. No physical MIDI devices.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import {pathToFileURL} from "node:url";
+import * as door from "../vendor/open-field/builder/door.mjs";
+const {chromium}=await import(process.env.PLAYWRIGHT_CORE || "playwright-core");
+const encoder=new TextEncoder();
+const bytes=s=>encoder.encode(s);
+const fixture=fs.readFileSync("build/diagnostics-fixture.txt","utf8");
+const [particles,snare]=fixture.trimEnd().split("\n");
+const mk=(stamp,text)=>({name:"log_2026-12-13_"+stamp+"_0.txt",data:bytes(text)});
+const older=mk("09.00.00",particles.replace("M4456448 TW12 19 ","M65536 TW12 17 ")+"\n");
+const begin=mk("10.00.00","unrelated private information\n".repeat(200)+particles+"\n"+snare+"\n");
+const next=mk("10.05.00","I disk_log[12]: log file logs/log_2026-12-13_10.05.00_0.txt\n"+
+    particles.replace("19 7 2","19 21 3")+"\n");
+const files=[next,begin,older];
+const zip=door.logsZip(files);
+// Clock moved back: 12 archived files have names later than the active start.
+const stale=Array.from({length:12},(_,i)=>({name:"log_2026-12-24_05."+String(40-i)+".00_0.txt",data:older.data}));
+const directory=[...stale,...files];
+let lists=0;
+const le=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255];
+const seen=[];
+const browser=await chromium.launch({executablePath:process.env.CHROME,headless:true,args:["--disable-gpu","--disable-brave-update"]});
+try{
+    const p=await browser.newPage({viewport:{width:1120,height:830},offline:true});
+    p.setDefaultTimeout(5500);
+    const errors=[];
+    p.on("pageerror",e=>{errors.push(e.message);console.error(e.message);});
+    await p.exposeFunction("emulate",raw=>{
+        const command=raw[4], number=raw[5];
+        const data=door.unpack(Uint8Array.from(raw.slice(6,-1))).bytes;
+        seen.push(command);
+        let payload;
+        if(command===door.CMD.hello) {
+            const rel=[...bytes("0.50"),...Array(12).fill(0)];
+            payload=[3,1,76,0,...rel,...le(0x1AEB34D1),...le(131072),...le(114681),...le(128),...le(16384),8,0,0,0,...le(16384),...le(4194304),...le(8388608),32,0,10,0,32,0,220,5,0,0,0,0,2,0,128,0,...le(16777216),...le(33554432),39,4,0,0];
+        }else if(command===door.CMD.logs){
+            const start=data[0], entries=directory.slice(start,start+8);
+            if(!start) ++lists;
+            payload=[directory.length,0,start,entries.length,...entries.flatMap(f=>[...le(f.data.length-(lists===1&&f===next?10:0)),f.name.length,...bytes(f.name)])];
+        }else if(command===door.CMD.logread){
+            const view=new DataView(data.buffer,data.byteOffset,data.byteLength);
+            const offset=view.getUint32(0,true),len=view.getUint16(4,true);
+            const name=new TextDecoder().decode(data.slice(6));
+            const file=files.find(f=>f.name===name);
+            assert(file && file!==older);
+            payload=[...le(file.data.length),...le(offset),...file.data.slice(offset,offset+len)];
+        }else throw Error("Unexpected USB command "+command);
+        return [240,125,79,70,command|64,number,0,...door.pack(Uint8Array.from(payload)),247];
+    });
+    await p.addInitScript(()=>{
+        window.closes=0;
+        const input={name:"OP-1 Field",state:"connected",open:async()=>{},close:async()=>{window.closes++}};
+        const output={...input,send:m=>window.emulate([...m]).then(r=>input.onmidimessage({data:Uint8Array.from(r)}))};
+        Object.defineProperty(navigator,"requestMIDIAccess",{value:async options=>{
+            if(!options.sysex)throw Error("SysEx missing");
+            return {inputs:new Map([["in",input]]),outputs:new Map([["out",output]])};
+        }});
+    });
+    await p.goto(pathToFileURL(process.cwd()+"/build/v12/Twine24-Report.html").href);
+    const save=async (action,version=12)=>{
+        const [dl]=await Promise.all([p.waitForEvent("download"),action()]);
+        assert.equal(dl.suggestedFilename(),"twine24-v"+version+"-results.txt");
+        return fs.readFileSync(await dl.path(),"utf8");
+    };
+    for(const width of [390,1120]){
+        await p.setViewportSize({width,height:830});
+        assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+        await p.screenshot({path:"build/reader-"+width+".png",fullPage:true});
+    }
+    const usb=await save(()=>p.click("#read"));
+    assert.equal(await p.evaluate(()=>window.closes),2);
+    assert.deepEqual([...new Set(seen)],[0x20,0x2b,0x2c]);
+    assert(seen.length>=6 && lists===2);
+    assert(usb.includes("19  Particles") && usb.includes("23  Snare drum") && !usb.includes("17  Swarm"));
+    assert(usb.includes("Starts 3 / Voice renders 21") && usb.includes("Total peak 180015 / Voices 6 / Attacking 1 / Held 2 / Releasing 3"));
+    assert(usb.includes("Tune -24") && usb.includes("Tune 0") && !usb.includes("private") && !usb.includes("log_20"));
+    await p.screenshot({path:"build/reader-result.png",fullPage:true});
+    const put=(b,name="input.zip")=>p.setInputFiles("#file",{name,mimeType:"application/octet-stream",buffer:Buffer.from(b)});
+    assert.equal(await save(()=>put(zip.bytes)),usb);
+    const prev=await save(()=>put(bytes(fixture.replaceAll("TW12 ","TW11 ").replaceAll("[12]","[11]")),"prev.txt"),11);
+    assert(prev.includes("v11") && prev.includes("Space / Q 50"));
+    const legacy=await save(()=>put(bytes(fixture.replaceAll("M4456448 TW12 ","TW10 ").replaceAll("[12]","[10]")),"legacy.txt"),10);
+    assert(legacy.includes("v10") && legacy.includes("19  Particles") && legacy.includes("23  Snare"));
+    const warning="guard: the sound ran past 90% of its block eight times in a window (the most 587886 cycles of 580498): a part of 'twine24' switched off, 224321 cycles a block in those blocks, 67899 before";
+    const original=await save(()=>put(bytes(fixture+warning+"\n"+"TW12 19 2 0\n"),"log.txt"));
+    assert(original.includes("Partial log") && original.includes("587886") && original.includes("224321"));
+    assert(legacy.includes("Diffusion 50") && usb.includes("Space / Q 50"));
+    const partial=await save(()=>put(bytes(snare+"\n"),"recent.txt"));
+    assert(partial.includes("Missing models 19.") && !partial.includes("19  Particles"));
+    const rolled=door.logsZip([mk("12.00.00","I disk_log[1]: log file logs/log_2026-12-13_12.00.00_0.txt\n"+fixture)]);
+    const restored=await save(()=>put(rolled.bytes));
+    assert(restored.includes("19  Particles") && restored.includes("23  Snare") && !restored.includes("Attention:"));
+    const missing=await save(()=>put(bytes(snare.replace(" 1 END"," 0 END")),"log.txt"));
+    assert(missing.includes("unavailable") && !missing.includes("Total peak "));
+    const none=door.logsZip([mk("11.00.00","No observations\n"),older]);
+    await put(none.bytes);
+    await p.waitForFunction(()=>document.querySelector("#status").textContent.includes("No Twine24 entries"));
+    assert(await p.isHidden("#results"));
+    if(process.env.TWINE_EMPTY_ARCHIVE){
+        await put(fs.readFileSync(process.env.TWINE_EMPTY_ARCHIVE));
+        await p.waitForFunction(()=>!document.querySelector("#read").disabled);
+        assert((await p.textContent("#status")).includes("No Twine24 entries"));
+        assert(await p.isHidden("#results"));
+    }
+    const corrupt=zip.bytes.slice();corrupt[70]^=1;
+    await put(corrupt);
+    await p.waitForFunction(()=>document.querySelector("#status").textContent.includes("original Open Field ZIP"));
+    assert.deepEqual(errors,[]);
+    console.log("Browser passed: v10+v11+v12, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
+}finally{await browser.close()}

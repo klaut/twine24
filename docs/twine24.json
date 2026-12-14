@@ -1,0 +1,19 @@
+{
+  "id": "twine24",
+  "author": "klaut",
+  "status": "listed",
+  "stage": "beta",
+  "categories": ["synths"],
+  "description": "Play 24 Plaits models with six voices. Turn three knobs to shape FM keys, vocal tones, plucked strings, rain-like particles and drums.",
+  "repository": "https://github.com/klaut/twine24",
+  "follow": "main",
+  "path": "twine24.pack",
+  "version": 12,
+  "firmware": "1.7.3",
+  "needs": [],
+  "folders": [],
+  "picture": {"path": "pictures/twine24.png"},
+  "changes": {"path": "changes.json"},
+  "manual": {"path": "manual.md"},
+  "report": "https://github.com/klaut/twine24/issues"
+}

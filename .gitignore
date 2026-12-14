@@ -1,0 +1,14 @@
+/vendor/
+/build/
+/tmp/
+/output/
+/dist/
+**/__pycache__/
+*.pyc
+.DS_Store
+*.zip
+*.dSYM/
+.ruff_cache/
+node_modules/
+*-results.txt
+*.log

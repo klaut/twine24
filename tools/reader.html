@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Twine24 · Field report</title>
+<style>
+:root{color-scheme:light;--paper:#efeee8;--ink:#191d20;--blue:#305984;--hair:#b1b3ad;--dim:#535952}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--paper);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;margin:0;padding:clamp(17px,5vw,75px) 20px 40px}
+main{max-width:920px;margin:auto}header,footer,.actions,.line{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+header{border-top:4px solid;padding:16px 0 22px}h1,h2{margin:0;font-weight:500;line-height:1.1;letter-spacing:-.04em}
+h1{font-size:clamp(40px,6vw,62px)}h2{font-size:25px}p{margin:10px 0}
+.mono,small,th{font:13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.015em}
+b{font-weight:600}small,.muted,footer{color:var(--dim)}
+section{border-top:1px solid var(--ink);padding:24px 0}.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,0.78fr);gap:38px}
+.actions{justify-content:flex-start;margin:24px 0 0}button{border-radius:28px;border:1px solid var(--ink);color:var(--ink);background:transparent;padding:12px 20px;font:inherit;font-size:15px;font-weight:550;line-height:1.3;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--blue)}
+button:disabled{opacity:.55;cursor:wait}button:focus-visible,summary:focus-visible{outline:3px solid #967142;outline-offset:3px}
+#drop{border:1px dashed #959890;border-radius:12px;display:grid;place-content:center;text-align:center;padding:19px}
+#drop.drag{background:#fff;border:2px solid var(--blue)}#drop button{margin:0 auto 10px;padding:9px 17px}
+.dots{display:flex;gap:9px}.dots i{height:16px;width:16px;border-radius:50%;background:#3c6087}.dots i:nth-child(2){background:#91683c}.dots i:nth-child(3){background:#999c9f}.dots i:nth-child(4){background:#e53820}
+.brand{display:flex;align-items:center;gap:13px;font-size:21px;letter-spacing:-.03em}
+#status{border-left:4px solid var(--blue);padding:9px 14px;background:#e2e6e6;font-weight:500;margin:0 0 22px}#status.warn{border-color:#ae331f;background:#f8e2d5;color:#652f1e}
+#results{margin-top:22px}.scroll{overflow:auto;margin-top:20px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--hair);padding:10px 8px}th{color:var(--dim)}th:first-child,td:first-child{text-align:left;padding-left:0}td span{color:var(--blue);margin-right:8px}
+details{padding-top:12px}summary{cursor:pointer;font-weight:550}pre{font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fdfcf6;padding:16px;max-height:380px;overflow:auto}
+footer{border-top:1px solid var(--hair);font-size:14px;padding-top:15px}footer details{padding:0}footer summary{font-weight:400}
+@media(max-width:680px){.intro{grid-template-columns:1fr;gap:19px}section{padding:17px 0}header{padding:12px 0}.actions{margin-top:15px}header small{font-size:11px}.dots i{width:12px;height:12px}.dots{gap:6px}.brand{font-size:19px}}
+</style>
+<main>
+<header><div class="brand"><div aria-hidden="true" class="dots"><i></i><i></i><i></i><i></i></div>twine24</div><small>OP–1 FIELD &nbsp; / &nbsp; v10–v12</small></header>
+<h1>Field report</h1>
+<p>Play any models. Release the keys, let the tails fade and wait about five seconds. Keep the Field on.</p>
+<section class="intro">
+<div><h2>Collect over USB</h2>
+<p>Connect the OP–1 in play mode. Disconnect the installer tab first. Allow MIDI access when asked. The reader saves a single text file to share.</p>
+<div class="actions"><button id="read" class="primary">Read OP–1 &amp; save report</button></div>
+</div>
+<div id="drop"><button id="pick">Open saved logs</button><input type="file" hidden accept=".txt,.zip" id="file"><small>Or drop the ZIP from Open Field’s<br>save logs button here.</small></div>
+</section>
+<p id="status" role="status" aria-live="polite">Ready for a USB connection or a saved log.</p>
+<section id="results" hidden>
+<div class="line"><h2 id="count"></h2><button id="save">Save again</button></div>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Starts</th><th>Max voices</th><th>1 voice</th><th>All voices</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Peak cycles for each model since startup. Voice counts include release tails. The Field’s mixer, FX and other packs are outside these measurements.</p>
+<details><summary>Review the text file</summary><pre id="preview"></pre></details>
+</section>
+<section><h2>Just the measurements</h2>
+<p>The reader works locally. It looks for the growing log over USB, reads one startup session at a time, keeps Twine24 timing, controls and relevant shutdown information, and leaves unrelated log lines out of the report. No audio, melodies or device identifiers are included. Nothing is uploaded.</p>
+<details><summary>If USB is unavailable</summary>
+<p>Use the Open Field page you used to install the pack. Connect and click <b>save logs</b>. Drop the original ZIP onto this page, or choose an extracted log text file. If you see no readings, let the tails finish, wait a few seconds and collect again before restarting.</p>
+</details></section>
+<footer><span>Open Field 0.50 &nbsp; / &nbsp; Local reader</span><details><summary>Open Field license</summary><pre>/*LICENSE*/</pre></details></footer>
+</main>
+<script>
+"use strict";
+/*OPEN_FIELD*/
+const titles=/*MODELS*/, macros=/*MACROS*/;
+/*LOGIC*/
+</script></html>

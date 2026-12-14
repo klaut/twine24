@@ -1,0 +1,1326 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Twine24 · Field report</title>
+<style>
+:root{color-scheme:light;--paper:#efeee8;--ink:#191d20;--blue:#305984;--hair:#b1b3ad;--dim:#535952}
+*{box-sizing:border-box}
+body{color:var(--ink);background:var(--paper);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;margin:0;padding:clamp(17px,5vw,75px) 20px 40px}
+main{max-width:920px;margin:auto}header,footer,.actions,.line{display:flex;align-items:center;justify-content:space-between;gap:13px;flex-wrap:wrap}
+header{border-top:4px solid;padding:16px 0 22px}h1,h2{margin:0;font-weight:500;line-height:1.1;letter-spacing:-.04em}
+h1{font-size:clamp(40px,6vw,62px)}h2{font-size:25px}p{margin:10px 0}
+.mono,small,th{font:13px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.015em}
+b{font-weight:600}small,.muted,footer{color:var(--dim)}
+section{border-top:1px solid var(--ink);padding:24px 0}.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,0.78fr);gap:38px}
+.actions{justify-content:flex-start;margin:24px 0 0}button{border-radius:28px;border:1px solid var(--ink);color:var(--ink);background:transparent;padding:12px 20px;font:inherit;font-size:15px;font-weight:550;line-height:1.3;cursor:pointer}
+button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--blue)}
+button:disabled{opacity:.55;cursor:wait}button:focus-visible,summary:focus-visible{outline:3px solid #967142;outline-offset:3px}
+#drop{border:1px dashed #959890;border-radius:12px;display:grid;place-content:center;text-align:center;padding:19px}
+#drop.drag{background:#fff;border:2px solid var(--blue)}#drop button{margin:0 auto 10px;padding:9px 17px}
+.dots{display:flex;gap:9px}.dots i{height:16px;width:16px;border-radius:50%;background:#3c6087}.dots i:nth-child(2){background:#91683c}.dots i:nth-child(3){background:#999c9f}.dots i:nth-child(4){background:#e53820}
+.brand{display:flex;align-items:center;gap:13px;font-size:21px;letter-spacing:-.03em}
+#status{border-left:4px solid var(--blue);padding:9px 14px;background:#e2e6e6;font-weight:500;margin:0 0 22px}#status.warn{border-color:#ae331f;background:#f8e2d5;color:#652f1e}
+#results{margin-top:22px}.scroll{overflow:auto;margin-top:20px}table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--hair);padding:10px 8px}th{color:var(--dim)}th:first-child,td:first-child{text-align:left;padding-left:0}td span{color:var(--blue);margin-right:8px}
+details{padding-top:12px}summary{cursor:pointer;font-weight:550}pre{font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#fdfcf6;padding:16px;max-height:380px;overflow:auto}
+footer{border-top:1px solid var(--hair);font-size:14px;padding-top:15px}footer details{padding:0}footer summary{font-weight:400}
+@media(max-width:680px){.intro{grid-template-columns:1fr;gap:19px}section{padding:17px 0}header{padding:12px 0}.actions{margin-top:15px}header small{font-size:11px}.dots i{width:12px;height:12px}.dots{gap:6px}.brand{font-size:19px}}
+</style>
+<main>
+<header><div class="brand"><div aria-hidden="true" class="dots"><i></i><i></i><i></i><i></i></div>twine24</div><small>OP–1 FIELD &nbsp; / &nbsp; v10–v12</small></header>
+<h1>Field report</h1>
+<p>Play any models. Release the keys, let the tails fade and wait about five seconds. Keep the Field on.</p>
+<section class="intro">
+<div><h2>Collect over USB</h2>
+<p>Connect the OP–1 in play mode. Disconnect the installer tab first. Allow MIDI access when asked. The reader saves a single text file to share.</p>
+<div class="actions"><button id="read" class="primary">Read OP–1 &amp; save report</button></div>
+</div>
+<div id="drop"><button id="pick">Open saved logs</button><input type="file" hidden accept=".txt,.zip" id="file"><small>Or drop the ZIP from Open Field’s<br>save logs button here.</small></div>
+</section>
+<p id="status" role="status" aria-live="polite">Ready for a USB connection or a saved log.</p>
+<section id="results" hidden>
+<div class="line"><h2 id="count"></h2><button id="save">Save again</button></div>
+<div class="scroll"><table><thead><tr><th>Model</th><th>Starts</th><th>Max voices</th><th>1 voice</th><th>All voices</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted">Peak cycles for each model since startup. Voice counts include release tails. The Field’s mixer, FX and other packs are outside these measurements.</p>
+<details><summary>Review the text file</summary><pre id="preview"></pre></details>
+</section>
+<section><h2>Just the measurements</h2>
+<p>The reader works locally. It looks for the growing log over USB, reads one startup session at a time, keeps Twine24 timing, controls and relevant shutdown information, and leaves unrelated log lines out of the report. No audio, melodies or device identifiers are included. Nothing is uploaded.</p>
+<details><summary>If USB is unavailable</summary>
+<p>Use the Open Field page you used to install the pack. Connect and click <b>save logs</b>. Drop the original ZIP onto this page, or choose an extracted log text file. If you see no readings, let the tails finish, wait a few seconds and collect again before restarting.</p>
+</details></section>
+<footer><span>Open Field 0.50 &nbsp; / &nbsp; Local reader</span><details><summary>Open Field license</summary><pre>MIT License
+
+Copyright (c) 2026 open-field contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details></footer>
+</main>
+<script>
+"use strict";
+const D = (()=>{
+// open-field: the install page's client for the door, the small part of base.pack that answers this page over USB
+// MIDI while the OP-1 field plays as usual. Through it the page lists the pack files on the unit, reads their SHA-256,
+// sends pack files into a waiting folder on the unit, marks packs for removal, and asks the unit to apply the change.
+// The unit asks its owner on its own screen and changes nothing until T1 is pressed there; then it restarts by itself.
+//
+// Runs in the browser and in Node (no browser object and no Node API in this file), so that validate-door.mjs and the
+// tests run the same code as the page.
+//
+// What this client may ever send, all of it held by checkMessage(), which every send goes through:
+// - the door's messages F0 7D 4F 46 <command> <number> <packed payload> F7, command and number below 0x40, every byte
+//   between F0 and F7 below 0x80, never longer than the unit's largest message (64 bytes before the unit has said hello):
+//   hello, list, hash, status and abort to any door; begin, data, end, remove and commit only to a door that said it
+//   can apply a change (protocol 3), and commit only with its payload 01 (the apply); place and hash 02 (a file of a
+//   pack's own folder, by its path under user/pf/) only to a door that answered hello 05 with its 84 bytes (build 9);
+// - the standard identity request F0 7E 7F 06 01 F7, which tells a unit with no door from no unit at all.
+// It never sends a control change or a note, and never a message that begins F0 00 20 76: that prefix is the unit
+// maker's own service, which this page leaves alone. The check refuses such a message before anything else.
+// The pace: one message, its answer, then the next; never a second message before the answer to the first has come or
+// two seconds have passed. One exception, over Bluetooth only (the protocol's section 18.4): while a file is sent, up to
+// the window's count of data messages may wait for their answers at once; the window is 1 over USB.
+
+const PAGE_PROTOCOL = 3;                     // the door's protocol this page speaks: 3, the one that can apply
+// hello's one byte the page sends: 05 asks a door of build 9 or later for protocol 3's 68 bytes, the tail of 8 (the
+// loader's record, build 7 and later) and 8 more (what place takes: the largest file, the most bytes and parts of a
+// path), 84 in all. Every door before build 9 answers 05 as it answers 04 (builds 7 and 8 their 76 bytes, builds 3 to 6
+// their 68, build 2 its 60, build 1 always its 44), so 05 is safe with each of them; only an answer of 84 bytes says the
+// door can place a file in a pack's folder.
+const HELLO_TAIL = 5;
+// Over Bluetooth (an io with way "bluetooth") the page sends 06 instead: a door of build 10 answers with 92 bytes, 05's
+// 84 and 8 more (section 18.3: the way, the most data messages in flight, the longest answer, the connection). Over USB
+// the page keeps sending 05, so nothing it sends there changes.
+const HELLO_BLUETOOTH = 6;
+const WINDOW_MOST = 16;                      // the page's own cap on data messages in flight, whatever the door and the io say
+const PLACE_MOST = 33554432;                 // the largest file of a pack's folder the page sends (hello 05's field 76 in build 9)
+// The loader N1's numbers, taken when hello has no tail (44, 60 or 68 bytes): its generation, the most pack files, the room's bytes.
+const N1_LOADER = Object.freeze({ loaderGeneration: 1, packsMost: 32, packRoom: 2031616 });
+const HEADER = Object.freeze([0xF0, 0x7D, 0x4F, 0x46]);
+const IDENTITY_REQUEST = Object.freeze([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7]);
+const REFUSED_PREFIX = Object.freeze([0xF0, 0x00, 0x20, 0x76]); // the only place these bytes are written: a prefix that is refused, never built
+const MAX_BEFORE_HELLO = 64;                 // the largest message before the unit has said what it takes
+const PAGE_MAX_MESSAGE = 65536;              // this page's own cap on a message, whatever the unit says it takes
+const ANSWER_WAIT_MS = 2000;                 // no answer within this: the page asks where the unit stands
+const ASK_PACE_MS = 250;                     // while the unit asks or applies, one status every quarter second
+const SILENT_STATUS_LIMIT = 3;               // three status messages in a row with no answer: the unit does not answer
+const NOT_READY_TRIES = 10;                  // "not ready" to begin or abort 01: the same message again a second later, at most this many times
+const MAX_TRIES = 3;                         // sends of one message when status answers and the message does not
+// Just after a start the door answers "not ready" to list, hash and remove: while the unit looks for a change that was
+// cut short, and from base 31 until four seconds after the start's first screen is drawn (some six seconds after the
+// door first answers, on a unit with many packs). Those three act the same twice, so they are asked again every 250 ms, at most this
+// many times.
+const START_WAIT_TRIES = 40;
+const RETURN_SLOW_MS = 20000;                // back on the page: no answer within this, and the page says to quit the browser and open it again
+const RETURN_GIVE_UP_MS = 120000;            // the page stops looking for the unit after this (the owner can look again)
+const RECORD_KEY = "open-field-change-";     // the record of a change in the browser's storage, followed by the firmware: one record a firmware
+
+const CMD = Object.freeze({ hello: 0x20, list: 0x21, hash: 0x22, begin: 0x23, data: 0x24, end: 0x25, remove: 0x26, abort: 0x27, commit: 0x28, status: 0x29, logs: 0x2B, logread: 0x2C, place: 0x2D });
+const SENDABLE = Object.freeze([CMD.hello, CMD.list, CMD.hash, CMD.begin, CMD.data, CMD.end, CMD.remove, CMD.abort, CMD.commit, CMD.status, CMD.logs, CMD.logread, CMD.place]);
+const WRITES = Object.freeze([CMD.begin, CMD.data, CMD.end, CMD.remove, CMD.commit, CMD.place]); // sent only to a door of protocol 3
+const ASKED_AGAIN_ON_13 = Object.freeze([CMD.list, CMD.hash, CMD.remove, CMD.logs, CMD.logread]);
+const COMMAND_NAMES = Object.freeze({ 0x20: "hello", 0x21: "list", 0x22: "hash", 0x23: "begin", 0x24: "data", 0x25: "end", 0x26: "remove", 0x27: "abort", 0x28: "commit", 0x29: "status", 0x2B: "logs", 0x2C: "logread", 0x2D: "place" });
+// The unit's own log files, read through logs and logread (a door of build 6 or later): the last three starts, at most
+// twelve files, each read whole in pieces of 2,048 bytes after a look at its first 128.
+const LOGS_BUILD = 6;
+const LOG_PIECE = 2048;
+const LOG_HEAD = 128;
+const LOG_STARTS = 3;
+const LOG_MAX_FILES = 12;
+const LOG_MAX_SIZE = 16 * 1024 * 1024;       // a log file larger than this is not taken (the unit starts a new one at 512 KiB)
+const LOG_NAME_MAX = 64;
+
+const STATUS = Object.freeze({ done: 0, unreadable: 1, nameRefused: 2, noRoom: 3, noSuchCommand: 4, outOfOrder: 5, fingerprintDiffers: 6, asking: 7, cancelled: 8, more: 9, restarting: 10, fileUnreadable: 11, tapeMoves: 12, folderNotReady: 13, applying: 14, loaderRefuses: 15 });
+const STATUS_NAMES = Object.freeze(["done", "arguments unreadable", "name refused", "no room", "no such command", "out of order", "fingerprint differs",
+  "busy asking", "cancelled", "more to come", "restarting", "file unreadable", "the tape moves", "not ready", "changing its packs", "a file the unit would not use"]);
+// The firmware a door is for, by the id its hello gives: the first four bytes of the original firmware file's SHA-256.
+const OS_IDS = Object.freeze({ 0x1AEB34D1: "1.7.3", 0xD67577F9: "1.7.0" });
+
+class DoorError extends Error {
+  constructor(kind, message) { super(message); this.kind = kind; }
+}
+
+function statusWords(s) { return (STATUS_NAMES[s] ?? "status") + " (" + s + ")"; }
+function firmwareOf(osId) { return OS_IDS[osId] ?? null; }
+function hex32(n) { return "0x" + (n >>> 0).toString(16).toUpperCase().padStart(8, "0"); }
+function toHex(bytes) { return Array.from(bytes, (b) => b.toString(16).toUpperCase().padStart(2, "0")).join(" "); }
+function digestHex(bytes) { return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(""); }
+function hexBytes(text) {
+  const t = String(text).toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(t)) throw new Error("a SHA-256 is 64 hex digits");
+  return Uint8Array.from({ length: 32 }, (_, i) => parseInt(t.slice(2 * i, 2 * i + 2), 16));
+}
+// Only a MIDI port whose name holds "OP-1" is ever opened, listened to or sent to.
+function isOp1PortName(name) { return typeof name === "string" && name.toLowerCase().includes("op-1"); }
+function isIdentityReply(data) {
+  return !!data && data.length >= 6 && data[0] === 0xF0 && data[1] === 0x7E && data[3] === 0x06 && data[4] === 0x02 && data[data.length - 1] === 0xF7;
+}
+
+function startsWith(bytes, prefix) {
+  if (bytes.length < prefix.length) return false;
+  for (let i = 0; i < prefix.length; i++) if (bytes[i] !== prefix[i]) return false;
+  return true;
+}
+function sameBytes(a, b) { return a.length === b.length && startsWith(a, b); }
+
+// ---------- the packing: seven bytes into eight, a head byte first holding their top bits (bit 0 the first byte's) ----------
+
+function packedLength(n) { return n + Math.ceil(n / 7); }
+function messageLength(payloadBytes) { return 7 + packedLength(payloadBytes); }
+
+function pack(payload) {
+  const n = payload.length;
+  const out = new Uint8Array(packedLength(n));
+  let o = 0;
+  for (let g = 0; g < n; g += 7) {
+    const len = Math.min(7, n - g);
+    let head = 0;
+    for (let i = 0; i < len; i++) {
+      const b = payload[g + i];
+      if (!Number.isInteger(b) || b < 0 || b > 0xFF) throw new Error("not a byte at index " + (g + i));
+      if (b & 0x80) head |= 1 << i;
+    }
+    out[o++] = head;
+    for (let i = 0; i < len; i++) out[o++] = payload[g + i] & 0x7F;
+  }
+  return out;
+}
+
+// { bytes, error }: error is null, or why the packing is broken (bytes then holds what was unpacked before the fault).
+function unpack(packed) {
+  const L = packed.length;
+  const out = new Uint8Array(Math.max(0, L - Math.ceil(L / 8)));
+  let o = 0, i = 0;
+  while (i < L) {
+    const head = packed[i];
+    if (head & 0x80) return { bytes: out.slice(0, o), error: "a head byte with bit 7 set at " + i };
+    const len = Math.min(7, L - i - 1);
+    if (len === 0) return { bytes: out.slice(0, o), error: "the last group is a head alone" };
+    if (head >> len) return { bytes: out.slice(0, o), error: "a head with a bit for a byte its group does not have, at " + i };
+    for (let k = 0; k < len; k++) {
+      const b = packed[i + 1 + k];
+      if (b & 0x80) return { bytes: out.slice(0, o), error: "a byte with bit 7 set at " + (i + 1 + k) };
+      out[o++] = b | (((head >> k) & 1) << 7);
+    }
+    i += 1 + len;
+  }
+  return { bytes: out.slice(0, o), error: null };
+}
+
+// ---------- numbers, little-endian ----------
+
+function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+function rd16(b, o) { return b[o] | (b[o + 1] << 8); }
+function rd32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
+
+// ---------- names: the ones the loader takes as a pack file's ----------
+
+const NAME_FORBIDDEN = "/\\:*?\"<>|";
+// null when the loader takes `name` as a pack file's name, else why not: 6 to 39 printable bytes ending in .pack (any
+// capitals), not beginning with a dot or a space, none of / \ : * ? " < > |.
+function checkName(name) {
+  if (typeof name !== "string") return "not a text";
+  if (name.length < 6) return "shorter than 6 bytes";
+  if (name.length > 39) return "longer than 39 bytes";
+  for (let i = 0; i < name.length; i++) {
+    const c = name.charCodeAt(i);
+    if (c < 0x20 || c > 0x7E) return "a character outside 0x20 to 0x7E at " + i;
+    if (NAME_FORBIDDEN.includes(name[i])) return "the character " + name[i] + " at " + i;
+  }
+  if (name.slice(-5).toLowerCase() !== ".pack") return "does not end in .pack";
+  if (name[0] === "." || name[0] === " ") return "begins with a dot or a space";
+  return null;
+}
+function nameBytes(name) {
+  const why = checkName(name);
+  if (why) throw new DoorError("name", "the name " + JSON.stringify(name) + " is not a pack file's: " + why);
+  return Array.from(name, (c) => c.charCodeAt(0));
+}
+// null when `path` names a file of a pack's folder as place and hash 02 take it (the protocol's 17.1), else why not:
+// its path under user/pf/, 3 to 39 bytes; 2 to 4 parts between single slashes (the folder, at most two folders inside
+// it, the file's name); each part 1 to 31 bytes of A-Z a-z 0-9, space, _ - and ., not beginning with a dot or a space
+// and not ending with either; the first part at most 15 bytes.
+function checkPath(path) {
+  if (typeof path !== "string") return "not a text";
+  if (path.length < 3) return "shorter than 3 bytes";
+  if (path.length > 39) return "longer than 39 bytes";
+  const parts = path.split("/");
+  if (parts.length < 2 || parts.length > 4) return "not 2 to 4 parts between slashes";
+  for (const part of parts) {
+    if (!part.length) return "an empty part";
+    if (part.length > 31) return "a part longer than 31 bytes";
+    if (!/^[A-Za-z0-9 _.-]+$/.test(part)) return "a character other than A-Z a-z 0-9 space _ - . in " + JSON.stringify(part);
+    if (/^[. ]|[. ]$/.test(part)) return "a part beginning or ending with a dot or a space";
+  }
+  if (parts[0].length > 15) return "its folder is longer than 15 bytes";
+  return null;
+}
+function pathBytes(path) {
+  const why = checkPath(path);
+  if (why) throw new DoorError("name", "the path " + JSON.stringify(path) + " is not a pack folder's file's: " + why);
+  return Array.from(path, (c) => c.charCodeAt(0));
+}
+// null when the page takes `name` as a log file's name, sends it back in logread and puts it into the .zip as it is,
+// else why not: 1 to 64 printable bytes, not beginning with a dot or a space, none of / \ : * ? " < > |.
+function checkLogName(name) {
+  if (typeof name !== "string") return "not a text";
+  if (name.length < 1) return "empty";
+  if (name.length > LOG_NAME_MAX) return "longer than " + LOG_NAME_MAX + " bytes";
+  for (let i = 0; i < name.length; i++) {
+    const c = name.charCodeAt(i);
+    if (c < 0x20 || c > 0x7E) return "a character outside 0x20 to 0x7E at " + i;
+    if (NAME_FORBIDDEN.includes(name[i])) return "the character " + name[i] + " at " + i;
+  }
+  if (name[0] === "." || name[0] === " ") return "begins with a dot or a space";
+  return null;
+}
+function logNameBytes(name) {
+  const why = checkLogName(name);
+  if (why) throw new DoorError("name", "the name " + JSON.stringify(name) + " is not a log file's: " + why);
+  return Array.from(name, (c) => c.charCodeAt(0));
+}
+
+// ---------- frames ----------
+
+function buildMessage(command, number, payload = []) {
+  if (!Number.isInteger(command) || command < 0 || command > 0x3F) throw new Error("command out of range");
+  if (!Number.isInteger(number) || number < 0 || number > 0x3F) throw new Error("number out of range");
+  const p = pack(payload);
+  const m = new Uint8Array(7 + p.length);
+  m.set(HEADER, 0);
+  m[4] = command;
+  m[5] = number;
+  m.set(p, 6);
+  m[m.length - 1] = 0xF7;
+  return m;
+}
+
+// null for a message that is not the door's (another device, an identity answer, a clock); else { command, number, status, payload, error }.
+function parseAnswer(bytes) {
+  if (!bytes || bytes.length < 4 || !startsWith(bytes, HEADER)) return null;
+  const n = bytes.length;
+  if (n < 8) return { error: "an answer shorter than 8 bytes" };
+  if (bytes[n - 1] !== 0xF7) return { error: "an answer that does not end with F7" };
+  for (let i = 1; i < n - 1; i++) if (bytes[i] >= 0x80) return { error: "an answer with a byte of 0x80 or more inside" };
+  if (bytes[4] < 0x60) return { error: "a message of the door's that is not an answer (command byte " + bytes[4] + ")" };
+  const u = unpack(bytes.subarray(7, n - 1));
+  return { command: bytes[4] - 0x40, number: bytes[5], status: bytes[6], payload: u.bytes, wireLength: n, error: u.error ? "the answer's packing is broken: " + u.error : null };
+}
+
+// The messages the page sends, each built from its payload (the client sends them through exchange()).
+const payloads = Object.freeze({
+  hello: (level = HELLO_TAIL) => [level],
+  // the third byte is bits (protocol section 14.1): 01 protocol 3's flags, 02 each entry's header (a door of build 5 or later)
+  list: (index, folder = 0, flags = false, header = false) => {
+    const bits = (flags ? 1 : 0) | (header ? 2 : 0);
+    return bits ? [index, folder, bits] : folder ? [index, folder] : [index];
+  },
+  hashStart: (name) => [0x00, ...nameBytes(name)],
+  hashNext: (done) => [0x01, ...u32(done)],
+  // hash 02: the SHA-256 of user/pf/<path> (a door of build 9)
+  hashPath: (path) => [0x02, ...pathBytes(path)],
+  begin: (size, sha256, name) => {
+    const n = nameBytes(name);
+    if (!Number.isInteger(size) || size < 1 || size > 0xFFFFFFFF) throw new Error("size out of range");
+    if (!sha256 || sha256.length !== 32) throw new Error("a SHA-256 is 32 bytes");
+    return [...u32(size), ...Array.from(sha256), ...n];
+  },
+  // place: begin's form with the path of a file of a pack's folder in place of the name (a door of build 9)
+  place: (size, sha256, path) => {
+    const n = pathBytes(path);
+    if (!Number.isInteger(size) || size < 1 || size > 0xFFFFFFFF) throw new Error("size out of range");
+    if (!sha256 || sha256.length !== 32) throw new Error("a SHA-256 is 32 bytes");
+    return [...u32(size), ...Array.from(sha256), ...n];
+  },
+  data: (offset, bytes) => { const p = new Uint8Array(4 + bytes.length); p.set(u32(offset), 0); p.set(bytes, 4); return p; },
+  endClose: () => [0],
+  endNext: (done) => [1, ...u32(done)],
+  removeNote: (name) => [0, ...nameBytes(name)],
+  removeTakeBack: (name) => [1, ...nameBytes(name)],
+  removeAll: () => [2],
+  abort: () => [],
+  abortAll: () => [1],
+  apply: () => [1],
+  status: (protocol) => (protocol >= 3 ? [3] : protocol >= 2 ? [2] : []),
+  // logs: how many of the newest names to skip; logread: the offset, how many bytes (1 to 2,048), the name
+  logs: (first) => {
+    if (!Number.isInteger(first) || first < 0 || first > 255) throw new Error("first out of range");
+    return [first];
+  },
+  logread: (offset, want, name) => {
+    if (!Number.isInteger(offset) || offset < 0 || offset > 0xFFFFFFFF) throw new Error("offset out of range");
+    if (!Number.isInteger(want) || want < 1 || want > LOG_PIECE) throw new Error("want out of range");
+    return [...u32(offset), ...u16(want), ...logNameBytes(name)];
+  },
+});
+
+function text(bytes) {
+  let end = bytes.length;
+  while (end > 0 && bytes[end - 1] === 0) end--;
+  return String.fromCharCode(...bytes.subarray(0, end));
+}
+
+// hello's answer: 44 bytes (protocol 1), 60 (protocol 2), 68 (protocol 3), or 76 (protocol 3 and the loader's record,
+// door build 7 to hello 04): [68] the loader's generation, [69] 0, [70..71] the most pack files, [72..75] the room's
+// bytes. Without the tail the loader is taken to be N1 (N1_LOADER). 84 (door build 9 to hello 05): [76..79] the largest
+// file place takes, [80] the most bytes of a path, [81] the most parts, [82..83] 0; only then canPlace. 92 (door build
+// 10 to hello 06, section 18.3): 84's and [84] the way the hello came (0 USB, 1 Bluetooth), [85] the most data messages
+// in flight on that way, [86..87] the longest answer on that way on the wire (0: section 2.4's), [88] the Bluetooth
+// connection's number, [89..91] 0.
+function parseHello(p) {
+  if (![44, 60, 68, 76, 84, 92].includes(p.length)) throw new DoorError("protocol", "hello's answer holds " + p.length + " bytes, not 44, 60, 68, 76, 84 or 92");
+  if (p.length === 60 && p[0] < 2) throw new DoorError("protocol", "hello's answer holds 60 bytes but says protocol " + p[0]);
+  if (p.length >= 68 && p[0] < 3) throw new DoorError("protocol", "hello's answer holds " + p.length + " bytes but says protocol " + p[0]);
+  const h = {
+    protocol: p[0], mark: p[1], baseVersion: rd16(p, 2), release: text(p.subarray(4, 20)), osId: rd32(p, 20),
+    maxMessage: rd32(p, 24), maxOther: rd32(p, 32), slice: rd32(p, 36), listEntries: p[40], state: p[41],
+  };
+  if (p.length >= 60) Object.assign(h, { piece: rd32(p, 44), maxFile: rd32(p, 48), margin: rd32(p, 52), maxWaiting: p[56], waiting: p[57], build: p[58] });
+  if (p.length >= 68) Object.assign(h, { maxRemovals: p[60], removalsNoted: p[61], restartMs: rd16(p, 62), startFound: p[64], applyOutcome: p[65] });
+  if (p.length >= 76) Object.assign(h, { loaderSaid: true, loaderGeneration: p[68], packsMost: rd16(p, 70), packRoom: rd32(p, 72) });
+  else Object.assign(h, { loaderSaid: false }, N1_LOADER);
+  h.canPlace = (p.length === 84 || p.length === 92) && h.protocol >= 3;
+  if (p.length >= 84) Object.assign(h, { placeMost: rd32(p, 76), pathMost: p[80], partsMost: p[81] });
+  if (p.length === 92) Object.assign(h, { waySaid: true, way: p[84], inFlight: p[85], answerMost: rd16(p, 86), connection: p[88] });
+  return h;
+}
+
+// list's answer. flags: the list was asked with its third byte 01, so an entry of the waiting folder carries two more bits.
+function parseList(p, options = {}) {
+  if (p.length < 4) throw new DoorError("protocol", "list's answer holds " + p.length + " bytes, fewer than 4");
+  const r = { total: p[0], beyond: p[1], first: p[2], count: p[3], entries: [] };
+  let o = 4;
+  for (let k = 0; k < r.count; k++) {
+    if (o + 6 > p.length) throw new DoorError("protocol", "list's answer ends inside entry " + k);
+    const flags = p[o], size = rd32(p, o + 1), L = p[o + 5];
+    if (L < 1 || L > 39 || o + 6 + L > p.length) throw new DoorError("protocol", "list's entry " + k + " has a name length of " + L);
+    const name = String.fromCharCode(...p.subarray(o + 6, o + 6 + L));
+    // bit 7 (a door of build 9, the waiting folder): a file for a pack's folder, its path as the name
+    const e = { flags, size, name, isPack: !!(flags & 1), sizeUnknown: !!(flags & 2), nameCut: !!(flags & 4), checked: !!(flags & 8), underWay: !!(flags & 16), forFolder: !!(flags & 128) };
+    if (options.flags) Object.assign(e, { unitRefuses: !!(flags & 32), replaces: !!(flags & 64) });
+    o += 6 + L;
+    if (options.header) {
+      // section 14.2: the pack's version, the firmware id it was made for, and its name, as its file's header says
+      if (o + 9 > p.length) throw new DoorError("protocol", "list's entry " + k + " ends inside its header's fields");
+      const version = rd32(p, o), osId = rd32(p, o + 4), N = p[o + 8];
+      if (N > 16 || o + 9 + N > p.length) throw new DoorError("protocol", "list's entry " + k + " has a pack name of " + N + " bytes");
+      const read = version !== 0xFFFFFFFF;
+      Object.assign(e, { headerRead: read, version: read ? version : null, osId: read ? osId : null, packName: read ? String.fromCharCode(...p.subarray(o + 9, o + 9 + N)) : null });
+      o += 9 + N;
+    }
+    r.entries.push(e);
+  }
+  if (o !== p.length) throw new DoorError("protocol", "list's answer holds " + (p.length - o) + " bytes after its entries");
+  return r;
+}
+
+function parseHash(status, p) {
+  if (status === STATUS.fileUnreadable) {
+    if (p.length !== 8) throw new DoorError("protocol", "hash's status 11 holds " + p.length + " bytes, not 8");
+    return { size: rd32(p, 0), done: rd32(p, 4) };
+  }
+  const want = status === STATUS.done ? 48 : 16;
+  if (p.length !== want) throw new DoorError("protocol", "hash's answer with status " + status + " holds " + p.length + " bytes, not " + want);
+  const r = { size: rd32(p, 0), done: rd32(p, 4) };
+  if (status === STATUS.done) r.digest = p.slice(16, 48);
+  return r;
+}
+
+// status's answer: 36 bytes; with 02, 56 and the transfer's name; with 03, those and 20 bytes and the apply's name.
+function parseStatus(p) {
+  const x = p.length >= 56 ? 56 + p[39] : -1;
+  const two = x > 0 && p.length === x;
+  const three = x > 0 && p.length >= x + 20 && p.length === x + 20 + p[x + 17];
+  if (p.length !== 36 && !two && !three) throw new DoorError("protocol", "status's answer holds " + p.length + " bytes, not 36, 56 and a name, or 76 and two names");
+  const s = { state: p[0], outcome: p[1], secondsLeft: rd16(p, 2), hashSize: rd32(p, 4), hashDone: rd32(p, 8) };
+  if (p.length >= 56) Object.assign(s, {
+    xState: p[36], xOutcome: p[37], waiting: p[38], xName: String.fromCharCode(...p.subarray(56, 56 + p[39])),
+    xSize: rd32(p, 40), xReceived: rd32(p, 44), xChecked: rd32(p, 48), freeKb: rd32(p, 52),
+  });
+  if (three) Object.assign(s, {
+    aState: p[x], aOutcome: p[x + 1], aToMove: p[x + 2], aCheckedFiles: p[x + 3], aRemovals: p[x + 4], aRemoved: p[x + 5], aMoved: p[x + 6],
+    startFound: p[x + 7], aBytes: rd32(p, x + 8), aBytesChecked: rd32(p, x + 12), removalsNoted: p[x + 16], aName: String.fromCharCode(...p.subarray(x + 20, x + 20 + p[x + 17])),
+  });
+  return s;
+}
+
+function parseAbort(p) {
+  if (p.length !== 1 && p.length !== 2) throw new DoorError("protocol", "abort's answer holds " + p.length + " bytes, not 1 or 2");
+  const f = p[0];
+  return { hashEnded: !!(f & 1), pageClosed: !!(f & 2), transferEnded: !!(f & 4), filesRemoved: !!(f & 8), more: !!(f & 16), removed: p.length === 2 ? p[1] : 0 };
+}
+function parseBegin(p) {
+  if (p.length !== 8) throw new DoorError("protocol", "begin's answer holds " + p.length + " bytes, not 8");
+  return { freeKb: rd32(p, 0), waiting: p[4], replaced: p[5] === 1 };
+}
+function parseData(p) {
+  if (p.length !== 12) throw new DoorError("protocol", "data's answer holds " + p.length + " bytes, not 12");
+  return { received: rd32(p, 0) };
+}
+function parseEnd(status, p) {
+  if (status === STATUS.fingerprintDiffers) {
+    const reason = p[0];
+    if (reason === 1 && p.length === 41) return { reason, size: rd32(p, 1), done: rd32(p, 5), digest: p.slice(9, 41) };
+    if ((reason === 2 || reason === 3) && p.length === 9) return { reason, size: rd32(p, 1), received: rd32(p, 5), done: rd32(p, 5) };
+    throw new DoorError("protocol", "end's status 6 holds " + p.length + " bytes with reason " + reason);
+  }
+  const want = status === STATUS.done ? 48 : 16;
+  if (p.length !== want) throw new DoorError("protocol", "end's answer with status " + status + " holds " + p.length + " bytes, not " + want);
+  const r = { size: rd32(p, 0), done: rd32(p, 4) };
+  if (status === STATUS.done) r.digest = p.slice(16, 48);
+  return r;
+}
+function parseRemove(p) {
+  if (p.length !== 4) throw new DoorError("protocol", "remove's answer holds " + p.length + " bytes, not 4");
+  return { noted: p[0], waiting: p[1], flag: p[2] };
+}
+// commit 01's answer: 8 bytes, or 12 from a door of build 9: [8] the files for packs' folders that come, [9] those of
+// them that replace a file there, [10..11] 0.
+function parseCommit(p) {
+  if (p.length !== 8 && p.length !== 12) throw new DoorError("protocol", "commit 01's answer holds " + p.length + " bytes, not 8 or 12");
+  return { newFiles: p[0], replacing: p[1], removing: p[2], baseComes: p[3] === 1, bytesToCheck: rd32(p, 4), filesComing: p.length === 12 ? p[8] : 0, filesReplacing: p.length === 12 ? p[9] : 0 };
+}
+// logs' answer: count (2), first, n (at most 8), then n entries newest first, each its size (4), its name's length and the name.
+function parseLogs(p) {
+  if (p.length < 4) throw new DoorError("protocol", "logs' answer holds " + p.length + " bytes, fewer than 4");
+  const r = { count: rd16(p, 0), first: p[2], n: p[3], entries: [] };
+  if (r.n > 8) throw new DoorError("protocol", "logs' answer gives " + r.n + " names, more than 8");
+  let o = 4;
+  for (let k = 0; k < r.n; k++) {
+    if (o + 5 > p.length) throw new DoorError("protocol", "logs' answer ends inside entry " + k);
+    const size = rd32(p, o), L = p[o + 4];
+    if (L < 1 || o + 5 + L > p.length) throw new DoorError("protocol", "logs' entry " + k + " has a name length of " + L);
+    r.entries.push({ size, name: String.fromCharCode(...p.subarray(o + 5, o + 5 + L)) });
+    o += 5 + L;
+  }
+  if (o !== p.length) throw new DoorError("protocol", "logs' answer holds " + (p.length - o) + " bytes after its entries");
+  return r;
+}
+// logread's answer: the file's size now (4), the offset (4), then the bytes from there.
+function parseLogRead(p) {
+  if (p.length < 8) throw new DoorError("protocol", "logread's answer holds " + p.length + " bytes, fewer than 8");
+  return { size: rd32(p, 0), offset: rd32(p, 4), bytes: p.slice(8) };
+}
+
+// ---------- the words a musician reads ----------
+
+const APPLY_OUTCOME_WORDS = Object.freeze([
+  "Nothing happened yet.",
+  "Done. Your OP-1 changed its packs and restarts by itself.",
+  "You pressed T2 on your OP-1, so nothing changed.",
+  "Nobody pressed T1 or T2 for a minute, so your OP-1 put the question away. Nothing changed.",
+  "You cancelled from this page. Nothing changed.",
+  "Your OP-1 couldn't show its question, so nothing changed.",
+  "Your OP-1 checked the files once more and one of them didn't hold up, so it stopped before changing anything.",
+  "Your OP-1 was being switched off, so it stopped before changing anything.",
+  "The tape kept moving for ten seconds, so your OP-1 stopped before changing anything.",
+  "Your OP-1 couldn't write its note, so it stopped before changing anything.",
+  "Your OP-1 couldn't finish the change. Switch it off and on again and it finishes the change as it starts.",
+  "Your OP-1 stopped part way and restarts. It finishes the change as it starts.",
+]);
+function applyOutcomeWords(o, name) {
+  const w = APPLY_OUTCOME_WORDS[o] ?? "Your OP-1 ended the change with a code this page doesn't know (" + o + ").";
+  return name && (o === 6 || o === 10) ? w + " The file was " + name + "." : w;
+}
+// After a change that ended with nothing changed, the files stay in the waiting folder until the unit next starts.
+const STILL_WAITING_WORDS = "The files you sent stay on your OP-1, in a waiting folder of their own, until it next starts. Press the button again to have another go.";
+const START_FOUND_WORDS = Object.freeze([
+  "",
+  "Your OP-1 found a change that had been cut short and finished it as it started.",
+  "Your OP-1 found a change that had been cut short, but it was already whole.",
+  "Your OP-1 found a note from another base and threw it away. Nothing changed.",
+  "Your OP-1 found a note it couldn't read and set it aside. Nothing changed.",
+  "Your OP-1 found a change that had been cut short and couldn't finish it.",
+]);
+function startFoundWords(f) { return START_FOUND_WORDS[f] ?? ""; }
+const UNIT_REFUSES_WORDS = Object.freeze({
+  1: "it isn't a pack file your OP-1 can use",
+  2: "it's made for another OS version than the one on your OP-1",
+  3: "its size isn't the one written inside it, so the file is damaged or cut short",
+  4: "its checksum doesn't hold, so the file is damaged",
+  5: "it calls itself the base but isn't named base.pack",
+  6: "it's named base.pack but isn't a base",
+  7: "its card or its lists wouldn't load",
+  8: "it clashes with the base, so the base would be left out at the start. Untick it, or bring the version that goes with the new base",
+  9: "a folder of that name is in the way in your OP-1's packs folder",
+  10: "that base is larger than the open-field on your OP-1 can check. Update open-field first, then try again",   // door build 6 (protocol notes, section 16)
+});
+// status 15 with 0B or 0C (door build 9, the protocol's 17.6): a file of a pack's folder that can't go where its path
+// says; the name is its path under user/pf/. Said with the file's name and its folder.
+const PLACE_REFUSES_WORDS = Object.freeze({
+  11: "a file on your OP-1 has the name of a folder on its way there. Take that file off in disk mode, then try again",
+  12: "a folder of that name is in its place on your OP-1. Take that folder off in disk mode, then try again",
+});
+// "felt.msb in the felt folder" for the path felt/felt.msb: the file's name and the folders before it.
+function pathWords(path) {
+  const parts = String(path).split("/");
+  return parts[parts.length - 1] + " in the " + parts.slice(0, -1).join("/") + " folder";
+}
+const SWITCH_OFF_AND_ON_WORDS = "Switch your OP-1 off and on, then try again. Nothing changed.";
+// status 13 with 03 (the protocol's 13.8): since it started, the unit got a message of Teenage Engineering's own MIDI service,
+// from another program or a Bluetooth MIDI device, and changes no pack until it restarts (the review of base 25, S-1)
+const OTHER_MIDI_WORDS = "Something else has talked to your OP-1 over MIDI since it started, another music program or a Bluetooth MIDI device, and after that it won't change its packs until it restarts. Close other music programs and disconnect Bluetooth MIDI, then switch your OP-1 off and on and try again. Nothing changed.";
+
+// Why commit 01 was refused, in the owner's words: { status, words, reason?, name? }. Nothing changed in every case.
+// packsMost: the most pack files the door said its loader takes (hello's tail; N1's 32 when it said none).
+function commitRefusal(status, payload, packsMost = N1_LOADER.packsMost) {
+  const p = Uint8Array.from(payload);
+  const r = { status, words: "" };
+  const said = (w) => Object.assign(r, { words: w });
+  switch (status) {
+    case STATUS.loaderRefuses:
+      Object.assign(r, { reason: p[0], name: String.fromCharCode(...p.subarray(1)) });
+      if (PLACE_REFUSES_WORDS[r.reason]) return said("Your OP-1 can't put " + pathWords(r.name) + ", because " + PLACE_REFUSES_WORDS[r.reason] + ". Nothing changed.");
+      return said("Your OP-1 won't use " + r.name + ", because " + (UNIT_REFUSES_WORDS[r.reason] ?? "of reason " + r.reason) + ". Nothing changed.");
+    case STATUS.noRoom:
+      if (p[0] === 6 && p.length === 2) { r.count = p[1]; return said("That would leave " + r.count + " pack files on your OP-1, and it takes " + packsMost + " at most. Untick a few. Nothing changed."); }
+      if (p[0] === 7 && p.length === 9) return said("Those packs together are too big for the room your OP-1 keeps for packs. Untick one or two. Nothing changed.");
+      if (p[0] === 1 && p.length === 5) return said("Your OP-1's disk is too full for this (" + rd32(p, 1).toLocaleString("en-US") + " kB free). Free some space first. Nothing changed.");
+      if (p[0] === 8) return said("Your OP-1's packs folder holds too many files. Take some off in disk mode first. Nothing changed.");
+      return said("Your OP-1 says there's no room (reason " + p[0] + "). Nothing changed.");
+    case STATUS.outOfOrder:
+      if (p[0] === 3) return said("There's nothing to change. No file is waiting and no pack is marked to come off.");
+      return said("Your OP-1 is in disk mode. Leave disk mode and try again. Nothing changed.");
+    case STATUS.tapeMoves: return said("The tape is moving. Stop it and try again. Nothing changed.");
+    case STATUS.folderNotReady:
+      if (p[0] === 3) return said(OTHER_MIDI_WORDS);
+      return said("Your OP-1 isn't ready yet. It has just started, or it's being switched off. Wait a moment and try again. Nothing changed.");
+    case STATUS.asking: return said("Your OP-1 is already asking something on its screen. Answer it there first. Nothing changed.");
+    case STATUS.applying: return said("Your OP-1 is already changing its packs.");
+    case STATUS.restarting: return said("Your OP-1 is restarting.");
+    case STATUS.unreadable: return said("Your OP-1 didn't understand the request. Its base is probably older than this page. Nothing changed.");
+    default: return said("Your OP-1 answered " + statusWords(status) + ". Nothing changed.");
+  }
+}
+
+function beginRefusalWords(status, p) {
+  switch (status) {
+    case STATUS.folderNotReady: return "your OP-1 isn't ready yet (it has just started, or it's being switched off)";
+    case STATUS.outOfOrder: return "your OP-1 is in disk mode";
+    case STATUS.tapeMoves: return "the tape is moving";
+    case STATUS.nameRefused: return "your OP-1 refused the name";
+    case STATUS.unreadable: return "the file is empty or bigger than your OP-1 takes";
+    case STATUS.asking: return "your OP-1 is asking something on its screen";
+    case STATUS.applying: return "your OP-1 is changing its packs";
+    case STATUS.noRoom:
+      if (p[0] === 1) return "your OP-1's disk is too full";
+      if (p[0] === 2) return "too many files are waiting on your OP-1 already";
+      if (p[0] === 3) return "your OP-1 couldn't open the file for writing";
+      return "there's no room (reason " + p[0] + ")";
+    default: return "begin answered " + statusWords(status);
+  }
+}
+
+function removeRefusalWords(status, p) {
+  switch (status) {
+    case STATUS.nameRefused: return p[0] === 1 ? "the base never comes off" : "your OP-1 refused the name";
+    case STATUS.outOfOrder: return p[0] === 2 ? "a file of that name is waiting to take its place" : "your OP-1 is in disk mode";
+    case STATUS.fileUnreadable: return "it isn't on your OP-1 any more";
+    case STATUS.noRoom: return "too many packs are marked to come off at once";
+    case STATUS.folderNotReady: return "your OP-1 isn't ready yet";
+    case STATUS.asking: return "your OP-1 is asking something on its screen";
+    case STATUS.applying: return "your OP-1 is changing its packs";
+    case STATUS.restarting: return "your OP-1 is restarting";
+    default: return "remove answered " + statusWords(status);
+  }
+}
+
+// What the unit is doing during a change, from status 03, in a line for the page.
+function applyProgressWords(s) {
+  if (!s || s.aState === undefined) return "";
+  switch (s.aState) {
+    case 1: return "Your OP-1 is asking on its screen. T1 applies the change and restarts it. T2 cancels.";
+    case 2:
+      if (!s.aToMove) return "Your OP-1 gets ready to change its packs.";
+      if (s.aCheckedFiles >= s.aToMove) return "Your OP-1 checked every file again.";
+      return "Checking " + (s.aCheckedFiles + 1) + " of " + s.aToMove + (s.aName ? ", " + s.aName : "");
+    case 3: {
+      const all = s.aRemovals + s.aToMove, made = s.aRemoved + s.aMoved;
+      return "Changing " + Math.min(all, made + 1) + " of " + all + (s.aName ? ", " + s.aName : "");
+    }
+    case 4: return "Done. Your OP-1 restarts.";
+    case 5: return "Stopped before any change.";
+    case 6: return "Not finished. Switch your OP-1 off and on.";
+    default: return "";
+  }
+}
+
+// ---------- the check every send goes through ----------
+
+// null when the message may be sent, else why it is refused.
+// context = { maxMessage (the unit's largest message; 64 before hello), maxOther (the largest of any command but data), protocol (the door's, from its hello),
+// place (the door answered hello 05 with 84 bytes) }.
+function checkMessage(bytes, context = {}) {
+  if (!(bytes instanceof Uint8Array) && !Array.isArray(bytes)) return "not a byte array";
+  const n = bytes.length;
+  if (n === 0) return "empty";
+  for (let i = 0; i < n; i++) {
+    const b = bytes[i];
+    if (!Number.isInteger(b) || b < 0 || b > 0xFF) return "not a byte at index " + i;
+  }
+  if (startsWith(bytes, REFUSED_PREFIX)) return "addressed to the maker's own service on the unit";
+  if (sameBytes(bytes, IDENTITY_REQUEST)) return null;
+  if (bytes[0] !== 0xF0) return "not SysEx: this page sends nothing else";
+  if (bytes[n - 1] !== 0xF7) return "does not end with F7";
+  for (let i = 1; i < n - 1; i++) if (bytes[i] >= 0x80) return "a byte of 0x80 or more inside, at index " + i;
+  if (!startsWith(bytes, HEADER)) return "neither the identity request nor the door's mark F0 7D 4F 46";
+  if (n < 7) return "shorter than the door's smallest message";
+  if (bytes[4] >= 0x40) return "command of 0x40 or more";
+  if (bytes[5] >= 0x40) return "number of 0x40 or more";
+  if (!SENDABLE.includes(bytes[4])) return "a command this page never sends (" + toHex([bytes[4]]) + ")";
+  if (WRITES.includes(bytes[4]) && !(context.protocol >= 3)) return "a command that changes something, sent only to a door that said it can apply a change";
+  if (n > PAGE_MAX_MESSAGE) return "longer than the page's cap of " + PAGE_MAX_MESSAGE + " bytes";
+  const maxMessage = Math.min(context.maxMessage ?? MAX_BEFORE_HELLO, PAGE_MAX_MESSAGE);
+  if (n > maxMessage) return "longer than the unit's largest message, " + maxMessage + " bytes";
+  const maxOther = Math.min(context.maxOther ?? MAX_BEFORE_HELLO, maxMessage);
+  if (bytes[4] !== CMD.data && n > maxOther) return "longer than " + maxOther + " bytes, the largest of any command but data";
+  const u = unpack(Uint8Array.from(bytes).subarray(6, n - 1));
+  if (u.error) return "broken packing: " + u.error;
+  const p = u.bytes;
+  // commit only as the apply, 01: a commit with no payload restarts the unit and applies nothing, and this page never asks for that
+  if (bytes[4] === CMD.commit && !(p.length === 1 && p[0] === 1)) return "commit with a payload other than 01: this page never sends it";
+  if (bytes[4] === CMD.abort && !(p.length === 0 || (p.length === 1 && p[0] === 1))) return "abort with a payload other than none or 01";
+  if (bytes[4] === CMD.status && !(p.length === 0 || (p.length === 1 && (p[0] === 2 || p[0] === 3)))) return "status with a payload other than none, 02 or 03";
+  if (bytes[4] === CMD.hello && p.length !== 1) return "hello with a payload other than one byte";
+  if (bytes[4] === CMD.logs && p.length !== 1) return "logs with a payload other than one byte";
+  if (bytes[4] === CMD.logread && !(p.length >= 7 && rd16(p, 4) >= 1 && rd16(p, 4) <= LOG_PIECE)) return "logread with no name, or asking for none or more than " + LOG_PIECE + " bytes";
+  // place and hash 02: only to a door that said with hello 05's 84 bytes that it places files, and only with a path of 17.1
+  const pathForm = bytes[4] === CMD.place || (bytes[4] === CMD.hash && p[0] === 2);
+  if (pathForm && !context.place) return "a file for a pack's folder, sent only to a door that said it can place one";
+  if (bytes[4] === CMD.place && !(p.length >= 39 && p.length <= 75 && checkPath(String.fromCharCode(...p.subarray(36))) === null)) return "place without a size, a SHA-256 and a path of a pack's folder";
+  if (bytes[4] === CMD.hash && p[0] === 2 && checkPath(String.fromCharCode(...p.subarray(1))) !== null) return "hash 02 without a path of a pack's folder";
+  return null;
+}
+
+// ---------- incoming messages ----------
+
+// A queue of incoming messages, each stamped with the clock when it arrived. clock = { now(), setTimer(fn, ms) -> handle, clearTimer(handle) }.
+class MessageQueue {
+  constructor(clock) { this.clock = clock; this.items = []; this.waiter = null; }
+  push(data) {
+    const item = { data: Uint8Array.from(data), at: this.clock.now() };
+    if (this.waiter) {
+      const w = this.waiter;
+      this.waiter = null;
+      this.clock.clearTimer(w.timer);
+      w.resolve(item);
+    } else {
+      this.items.push(item);
+      if (this.items.length > 256) this.items.shift();
+    }
+  }
+  next(timeoutMs) {
+    if (this.items.length) return Promise.resolve(this.items.shift());
+    if (this.waiter) return Promise.reject(new Error("one wait at a time"));
+    return new Promise((resolve) => {
+      const w = { resolve, timer: null };
+      w.timer = this.clock.setTimer(() => { if (this.waiter === w) { this.waiter = null; resolve(null); } }, Math.max(0, timeoutMs));
+      this.waiter = w;
+    });
+  }
+  clear() { this.items.length = 0; }
+  abort() {
+    if (this.waiter) {
+      const w = this.waiter;
+      this.waiter = null;
+      this.clock.clearTimer(w.timer);
+      w.resolve(null);
+    }
+  }
+}
+
+// ---------- the client: one exchange at a time ----------
+// io = { send(bytes), next(timeoutMs) -> Promise<{data, at}|null>, now(), sleep(ms) -> Promise, stopped() -> bool, release(), letGo(why) }
+// An io over Bluetooth also says how it travels: way "bluetooth", maxMessage (the longest message one of its packets
+// carries) and inFlight (the most messages it lets wait for their answers at once). An io without way is USB's.
+// release() closes the MIDI input and output; the client calls it at once on an answer that says the unit restarts.
+// letGo(why) then drops the page's MIDI access, its frame with it (MidiFrame, letGoOfMidi below), so that the browser
+// keeps nothing of the unit while it goes away and comes back, and the page follows the restart. why is "restart", or
+// "power" when the unit asks to be switched off and on.
+
+const DEFAULT_LIMITS = Object.freeze({ maxMessage: MAX_BEFORE_HELLO, maxOther: MAX_BEFORE_HELLO, slice: 16384, listEntries: 8, packsMost: N1_LOADER.packsMost, packRoom: N1_LOADER.packRoom, window: 1 });
+
+class DoorClient {
+  constructor(io, options = {}) {
+    this.io = io;
+    this.waitMs = options.waitMs ?? ANSWER_WAIT_MS;
+    this.paceMs = options.paceMs ?? ASK_PACE_MS;
+    this.onFault = options.onFault ?? (() => {});
+    this.tapeRetryMs = options.tapeRetryMs ?? 1000;
+    this.notReadyRetryMs = options.notReadyRetryMs ?? 1000;
+    this.notReadyTries = options.notReadyTries ?? NOT_READY_TRIES;
+    this.number = 0;
+    this.limits = Object.assign({}, DEFAULT_LIMITS);
+    this.hello = null;
+    this.protocol = 1;                 // the door's, from its hello: 3 only when it said so with its 68 bytes
+    this.asking = false;
+    this.restarting = false;
+    this.lettingGo = false;
+    this.lastSend = null;              // { at, answered } of the last message that waits for an answer
+    this.faults = [];
+    this.counts = { sent: 0, answered: 0, lostAnswers: 0, resent: 0, statusChecks: 0, lateIgnored: 0 };
+    this.sentCommands = [];            // the command byte of every door message sent, in order (for the tests)
+    this.kept = new Map();             // name -> SHA-256 (hex) of each file this client saw kept in the waiting folder since the unit's last start
+  }
+
+  statusForm() { return payloads.status(this.protocol); }
+  context() { return { maxMessage: this.limits.maxMessage, maxOther: this.limits.maxOther, protocol: this.protocol, place: this.canPlace() }; }
+  // whether the door places files in a pack's folder: it answered hello 05 with 84 bytes (build 9) or 06 with 92 (build
+  // 10), and speaks protocol 3
+  canPlace() { return this.protocol >= 3 && !!this.hello && this.hello.canPlace === true; }
+  // whether the io travels over Bluetooth (section 18); an io that does not say is USB's
+  bluetooth() { return !!this.io && this.io.way === "bluetooth"; }
+
+  fault(text) {
+    const f = { at: this.io.now(), text };
+    this.faults.push(f);
+    this.onFault(f);
+  }
+
+  takeNumber() { const n = this.number; this.number = (this.number + 1) & 0x3F; return n; }
+
+  // After a restart the port is back: the client starts again from the limits before hello.
+  resume() {
+    this.restarting = false;
+    this.asking = false;
+    this.lastSend = null;
+    this.hello = null;
+    this.limits = Object.assign({}, DEFAULT_LIMITS);
+    this.protocol = 1;
+    this.kept.clear();                 // every start empties the waiting folder
+    this.lettingGo = false;
+  }
+
+  beginRestart(why = "restart") {
+    if (this.restarting) return;
+    this.restarting = true;
+    this.asking = false;
+    try { this.io.release(); } catch (e) { this.fault("closing the ports: " + (e && e.message ? e.message : e)); }
+    this.letGo(why);
+  }
+
+  letGo(why) {
+    if (this.lettingGo || typeof this.io.letGo !== "function") return;
+    this.lettingGo = true;
+    try { this.io.letGo(why); } catch (e) { this.fault("letting go of MIDI: " + (e && e.message ? e.message : e)); }
+  }
+
+  // The only place that hands bytes to io.send: the pace first, then the check. inFlight: a data message sent among
+  // pieces in flight (sendPieces, a window above 1), which the window holds instead of the pace.
+  async send(bytes, waitsForAnswer, inFlight = false) {
+    if (this.restarting) throw new DoorError("restarting", "the unit is restarting: nothing is sent until it is back");
+    const held = inFlight && bytes[4] === CMD.data && this.limits.window > 1;
+    if (!held && this.lastSend && !this.lastSend.answered) {
+      const since = this.io.now() - this.lastSend.at;
+      if (since < this.waitMs) await this.io.sleep(Math.ceil(this.waitMs - since) + 1);
+    }
+    if (this.restarting) throw new DoorError("restarting", "the unit is restarting: nothing is sent until it is back");
+    const why = checkMessage(bytes, this.context());
+    if (why) throw new DoorError("refused", "message refused: " + why);
+    this.io.send(bytes);
+    const at = this.io.now();
+    if (waitsForAnswer) this.lastSend = { at, answered: false };
+    this.counts.sent++;
+    if (bytes[0] === 0xF0 && bytes[1] === 0x7D) this.sentCommands.push(bytes[4]);
+    return at;
+  }
+
+  // One message and its answer, or null after two seconds. An answer whose command or number is not the awaited one is ignored.
+  async exchange(command, payload) {
+    const number = this.takeNumber();
+    const bytes = buildMessage(command, number, payload);
+    const sentAt = await this.send(bytes, true);
+    const deadline = sentAt + this.waitMs;
+    for (;;) {
+      const left = deadline - this.io.now();
+      if (left <= 0) break;
+      const item = await this.io.next(left);
+      if (!item) break;
+      const a = parseAnswer(item.data);
+      if (!a) continue;
+      if (a.command !== command || a.number !== number) {
+        this.counts.lateIgnored++;
+        if (a.error) this.fault("a message of the door's that could not be read: " + a.error);
+        continue;
+      }
+      this.lastSend.answered = true;
+      this.counts.answered++;
+      this.noteAnswer(command, a);
+      return { answer: a, sentAt, at: item.at, number };
+    }
+    this.counts.lostAnswers++;
+    this.fault("no answer to " + COMMAND_NAMES[command] + " (number " + number + ") within " + this.waitMs / 1000 + " s");
+    return null;
+  }
+
+  noteAnswer(command, a) {
+    if (a.status === STATUS.restarting) { this.beginRestart(); return; }
+    if (command === CMD.status || command === CMD.hello) this.asking = a.status === STATUS.asking;
+    else if (command === CMD.commit) this.asking = a.status === STATUS.done || a.status === STATUS.asking;
+    else if (command === CMD.abort && a.status === STATUS.done) this.asking = false;
+    else if (a.status === STATUS.asking) this.asking = true;
+  }
+
+  // Up to three status messages, one at a time; the first answer is returned. alreadySilent counts a lost status before.
+  async statusCheck(alreadySilent = 0) {
+    let silent = alreadySilent;
+    while (silent < SILENT_STATUS_LIMIT) {
+      if (this.io.stopped()) throw new DoorError("stopped", "stopped");
+      this.counts.statusChecks++;
+      const r = await this.exchange(CMD.status, this.statusForm());
+      if (r) return r;
+      silent++;
+    }
+    throw new DoorError("silent", "the unit does not answer: " + SILENT_STATUS_LIMIT + " status messages in a row got no answer");
+  }
+
+  // One message under the retry rule: its answer; or, when two seconds pass with none, a status, and the message again
+  // (commit never: then the status's answer, with lost: true). resend(status fields) gives hash's next try.
+  async request(command, payload, resend) {
+    for (let tries = 1, startWaits = 0; ; tries++) {
+      const r = await this.exchange(command, payload);
+      if (r && r.answer.status === STATUS.folderNotReady && !r.answer.error && r.answer.payload.length === 0 && ASKED_AGAIN_ON_13.includes(command) && startWaits < START_WAIT_TRIES) {
+        startWaits++; tries--;         // the unit has just started: the same message again shortly
+        await this.io.sleep(this.paceMs);
+        continue;
+      }
+      if (r) return r;
+      if (command === CMD.status) return Object.assign({ lost: true }, await this.statusCheck(1));
+      const st = await this.statusCheck(0);
+      if (st.answer.status === STATUS.restarting || command === CMD.commit) return Object.assign({ lost: true }, st);
+      if (tries >= MAX_TRIES) throw new DoorError("protocol", "the unit answers status but not " + COMMAND_NAMES[command] + ", " + tries + " times");
+      if (command === CMD.hash) {
+        if (st.answer.error) throw new DoorError("protocol", st.answer.error);
+        payload = resend(parseStatus(st.answer.payload));
+      }
+      this.counts.resent++;
+    }
+  }
+
+  // The answer for the command asked, or a DoorError for what stands in the way.
+  expect(r, command, okStatuses) {
+    const a = r.answer;
+    if (a.status === STATUS.restarting) throw new DoorError("restarting", "the unit is restarting");
+    if (r.lost || a.command !== command) throw new DoorError("protocol", "no answer to " + COMMAND_NAMES[command]);
+    if (a.status === STATUS.asking && !okStatuses.includes(STATUS.asking)) throw new DoorError("asking", "the unit is asking its owner something: nothing else is done until it stops");
+    if (a.status === STATUS.applying && !okStatuses.includes(STATUS.applying)) throw new DoorError("applying", "the unit is changing its packs: nothing else is done until it has restarted");
+    if (a.error) throw new DoorError("protocol", a.error);
+    if (!okStatuses.includes(a.status)) throw new DoorError("status", COMMAND_NAMES[command] + " answered " + statusWords(a.status));
+    return a;
+  }
+
+  // The door's limits from its hello, held to the page's own and to the io's: an io that says its longest message (one
+  // Bluetooth packet's, section 18.2) holds every message to it, the piece shrinking with it (210 at the door's 252, 200
+  // at 241). The window: hello 06's field 85 and the io's inFlight, the smaller; 1 when either is missing or on USB.
+  // The piece for the next data message: the door's, held to what the io carries now. A Bluetooth io finds a smaller
+  // packet when the browser refuses a long one (ble.mjs), possibly in the middle of a file; on USB this is the piece.
+  pieceNow() {
+    let piece = this.limits.piece;
+    const ioMost = this.io && Number.isInteger(this.io.maxMessage) && this.io.maxMessage > 0 ? this.io.maxMessage : Infinity;
+    const most = Math.min(this.limits.maxMessage, ioMost);
+    while (piece > 1 && messageLength(4 + piece) > most) piece--;
+    return piece;
+  }
+
+  applyLimits(h) {
+    const ioMost = this.io && Number.isInteger(this.io.maxMessage) && this.io.maxMessage > 0 ? this.io.maxMessage : PAGE_MAX_MESSAGE;
+    const maxMessage = Math.min(Math.max(MAX_BEFORE_HELLO, Math.min(h.maxMessage, PAGE_MAX_MESSAGE)), ioMost);
+    this.limits = { maxMessage, maxOther: Math.min(h.maxOther, maxMessage), slice: h.slice, listEntries: h.listEntries || 8 };
+    this.protocol = h.protocol >= 3 && h.maxRemovals !== undefined ? 3 : h.protocol >= 2 && h.piece !== undefined ? 2 : 1;
+    if (h.piece !== undefined) {
+      let piece = h.piece;                                  // the largest piece whose data message stays within the page's largest message
+      while (piece > 1 && messageLength(4 + piece) > maxMessage) piece--;
+      Object.assign(this.limits, { piece, maxFile: h.maxFile, margin: h.margin, maxWaiting: h.maxWaiting });
+    }
+    if (this.protocol === 3) Object.assign(this.limits, { maxRemovals: h.maxRemovals, restartMs: h.restartMs });
+    // the loader's room, from hello's tail (N1's numbers when it has none)
+    Object.assign(this.limits, { packsMost: h.packsMost ?? N1_LOADER.packsMost, packRoom: h.packRoom ?? N1_LOADER.packRoom });
+    // what place takes (hello 05's 84 bytes): the largest file, never more than the page's own cap
+    if (h.canPlace) this.limits.placeMost = Math.min(h.placeMost, PLACE_MOST);
+    const ioFlight = this.io ? this.io.inFlight : undefined;
+    this.limits.window = this.bluetooth() && Number.isInteger(h.inFlight) && h.inFlight >= 1 && Number.isInteger(ioFlight) && ioFlight >= 1 ? Math.min(h.inFlight, ioFlight, WINDOW_MOST) : 1;
+  }
+
+  // hello: { status, hello } or { restarting: true }.
+  async sayHello() {
+    this.limits = Object.assign({}, DEFAULT_LIMITS);
+    this.protocol = 1;
+    const r = await this.request(CMD.hello, payloads.hello(this.bluetooth() ? HELLO_BLUETOOTH : HELLO_TAIL));
+    if (r.answer.status === STATUS.restarting) return { restarting: true };
+    const a = this.expect(r, CMD.hello, [STATUS.done, STATUS.asking, STATUS.cancelled, STATUS.applying]);
+    const h = parseHello(a.payload);
+    this.hello = h;
+    this.applyLimits(h);
+    this.asking = a.status === STATUS.asking || h.state === 2;
+    return { status: a.status, hello: h };
+  }
+
+  canLogs() { return this.protocol >= 3 && !!this.hello && (this.hello.build ?? 0) >= LOGS_BUILD; }
+
+  // The names, newest first, page after page until `enough` of them or the end; from 0 again (up to three times) when
+  // the count changes between pages (the unit started a new file meanwhile).
+  async listLogs(enough = Infinity) {
+    if (!this.canLogs()) throw new DoorError("protocol", "the door on this unit gives no logs: it is older than build " + LOGS_BUILD);
+    for (let round = 1; ; round++) {
+      let count = null, changed = false;
+      const entries = [];
+      for (let first = 0; ;) {
+        if (this.io.stopped()) throw new DoorError("stopped", "stopped");
+        const a = this.expect(await this.request(CMD.logs, payloads.logs(first)), CMD.logs, [STATUS.done, STATUS.folderNotReady]);
+        if (a.status === STATUS.folderNotReady) throw new DoorError("not ready", "your OP-1 isn't ready yet to give its logs: try again in a few seconds");
+        const L = parseLogs(a.payload);
+        if (L.first !== first) throw new DoorError("protocol", "logs: asked from " + first + ", answered from " + L.first);
+        if (count === null) count = L.count;
+        else if (L.count !== count) { changed = true; break; }
+        entries.push(...L.entries);
+        if (L.n === 0 || first + L.n >= count || entries.length >= enough) break;
+        first += L.n;
+        if (first > 255) break;
+      }
+      if (!changed) return { count, entries };
+      this.fault("the logs changed while they were listed; listing again from the start");
+      if (round >= 3) throw new DoorError("protocol", "the logs kept changing while they were listed");
+    }
+  }
+
+  // One piece of a log file: { size (the file's now), offset, bytes }.
+  async readLogPiece(name, offset, want) {
+    if (!this.canLogs()) throw new DoorError("protocol", "the door on this unit gives no logs: it is older than build " + LOGS_BUILD);
+    if (this.io.stopped()) throw new DoorError("stopped", "stopped");
+    const r = await this.request(CMD.logread, payloads.logread(offset, want, name));
+    const a = this.expect(r, CMD.logread, [STATUS.done, STATUS.nameRefused, STATUS.fileUnreadable, STATUS.folderNotReady]);
+    if (a.status === STATUS.nameRefused) throw new DoorError("name", "your OP-1 refused the log's name " + name);
+    if (a.status === STATUS.fileUnreadable) throw new DoorError("unreadable", "your OP-1 couldn't read its log " + name);
+    if (a.status === STATUS.folderNotReady) throw new DoorError("not ready", "your OP-1 isn't ready yet to give its logs: try again in a few seconds");
+    const p = parseLogRead(a.payload);
+    if (p.offset !== offset) throw new DoorError("protocol", "logread of " + name + ": asked from " + offset + ", answered from " + p.offset);
+    if (p.bytes.length > want) throw new DoorError("protocol", "logread of " + name + ": " + p.bytes.length + " bytes for " + want + " asked");
+    return p;
+  }
+
+  // One log file whole, byte for byte, in pieces of 2,048 bytes, to the size its first piece answered. A door may give
+  // fewer bytes than asked (over Bluetooth, section 18.2): the next piece is asked from where the last one stopped. Each
+  // piece brings at least one byte (none ends the read) and never more than the file has left, so the reads end. A file
+  // that ends sooner on the unit (no bytes before that size) is kept as far as it was read, and the client says so.
+  async readLog(name, onProgress = () => {}) {
+    const first = await this.readLogPiece(name, 0, LOG_PIECE);
+    const size = first.size;
+    if (size > LOG_MAX_SIZE) throw new DoorError("protocol", "the log " + name + " is " + size + " bytes, more than the page takes");
+    if (first.bytes.length > size) throw new DoorError("protocol", "logread of " + name + ": " + first.bytes.length + " bytes of a file of " + size);
+    const data = new Uint8Array(size);
+    data.set(first.bytes, 0);
+    let got = first.bytes.length;
+    onProgress({ name, size, got });
+    while (got < size) {
+      const p = await this.readLogPiece(name, got, Math.min(LOG_PIECE, size - got));
+      if (!p.bytes.length) break;
+      data.set(p.bytes, got);
+      got += p.bytes.length;
+      onProgress({ name, size, got });
+    }
+    if (got < size) this.fault("the log " + name + " ended at " + got + " of the " + size + " bytes its first piece said; kept as read");
+    return { name, size: got, data: got < size ? data.slice(0, got) : data, cut: got < size };
+  }
+
+}
+function logContinues(head) {
+  let end = head.length;
+  for (let i = 0; i < head.length; i++) if (head[i] === 10 || head[i] === 13) { end = i; break; }
+  const line = String.fromCharCode(...head.subarray(0, end));
+  return line.includes("disk_log") && line.includes("log file logs/");
+}
+
+// The date and time in a log's name (log_2026-11-24_12.32.13_0.txt), or null.
+function logNameTime(name) {
+  const m = /^log_(\d{4})-(\d{2})-(\d{2})_(\d{2})\.(\d{2})\.(\d{2})/.exec(String(name));
+  if (!m) return null;
+  const [year, month, day, hours, minutes, seconds] = m.slice(1, 7).map(Number);
+  if (year < 1980 || year > 2107 || month < 1 || month > 12 || day < 1 || day > 31 || hours > 23 || minutes > 59 || seconds > 59) return null;
+  return { year, month, day, hours, minutes, seconds, text: m[0].slice(4) };
+}
+function logsZipName(newest) {
+  const t = logNameTime(newest);
+  return "op1-field-logs" + (t ? "-" + t.text : "") + ".zip";
+}
+
+let crcTable = null;
+function crc32(bytes) {
+  if (!crcTable) {
+    crcTable = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      crcTable[n] = c >>> 0;
+    }
+  }
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+// A .zip of files [{ name, data }], each stored as it is (method 0), dated `time` ({ year, month, day, hours, minutes,
+// seconds }; 1980-01-01 when there is none). The names must be log names (checkLogName): plain ASCII, no folder.
+
+return {MessageQueue,DoorClient,CMD,STATUS,checkMessage,checkLogName,logContinues,isOp1PortName,crc32,LOG_MAX_FILES,LOG_MAX_SIZE};})();
+const titles=["Filtered analog", "Phase distortion", "Six operator A", "Six operator B", "Six operator C", "Wave terrain", "String machine", "Chiptune", "Virtual analog", "Waveshaping", "Two operator FM", "Granular formants", "Additive", "Wavetable", "Chords", "Speech", "Swarm", "Filtered noise", "Particles", "Inharmonic string", "Modal resonator", "Bass drum", "Snare drum", "Hi-hat"], macros=["Resonance", "Cutoff", "Shape", "Ratio", "Index", "Skew", "Patch", "Bright", "Speed", "Patch", "Bright", "Speed", "Patch", "Bright", "Speed", "Terrain", "Radius", "Offset", "Chord", "Tone+FX", "Register", "Chord", "Pattern", "Wave", "Detune", "Pulse", "Saw", "Shaper", "Fold", "Asymmetry", "Ratio", "Index", "Feedback", "Ratio", "Formant", "Shape", "Bumps", "Centroid", "Slope", "Bank", "Row", "Column", "Chord", "Inversion", "Wave", "Voice", "Register", "Sound", "Spread", "Density", "Length", "Mode", "Clock", "Resonance", "Spread", "Density", "Space / Q", "Material", "Bright", "Decay", "Structure", "Bright", "Decay", "Hit+Drive", "Tone", "Decay", "Snappy", "Tone", "Decay", "Noise", "Cutoff", "Decay"];
+// Accept only complete v10 through v12 summary lines. Never put unfiltered log text into
+// the page or the downloaded file. All output labels come from the build.
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US");
+const maximum = a => Math.max(...a);
+const show = (msg, warn=false) => {
+    el("status").textContent = msg;
+    el("status").classList.toggle("warn", warn);
+};
+const decode = bytes => new TextDecoder().decode(bytes);
+const badArchive = "Choose the original Open Field ZIP or the newest extracted log .txt file.";
+function missingLog(incomplete,mentioned,source) {
+    if(incomplete) return "Found Twine24 data, but no complete reading. Wait for the log to finish and collect again without restarting.";
+    if(mentioned) return "Twine24 appears in this session without a timing report. Check T1 for LOG next to the version number, then collect over USB.";
+    if(source==="file") return "No Twine24 entries in the last session in this file. Saved ZIPs can contain older sessions if the Field clock changed. Try Read OP–1 & save report over USB while the Field is still on.";
+    if(source==="active") return "The growing log has no Twine24 entries. Check the version on T1 and wait for LOG before collecting.";
+    return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
+}
+function parseRecord(line) {
+    const match = /\bTW(10|11|12)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
+    if (!match) return null;
+    const f = match[2].trim().split(/\s+/).map(Number);
+    if (f.some(n => n > 0xffffffff)) return null;
+    const [id,calls,starts,attack,held,release] = f;
+    const one = Math.max(attack, held, release), by = f.slice(13,19);
+    const [voices,onsets,tails] = f.slice(19,22);
+    const complete = f[29];
+    const single = f.slice(6,13), group = f.slice(22,29);
+    if (!id || id>24 || !calls || starts>calls || !one || complete>1) return null;
+    if ([single,group].some(c => c.some((v,i) => v > (i===5?48:100)))) return null;
+    if (complete && (!voices || voices>6 || onsets+tails>voices ||
+        by[voices-1]!==maximum(by) || !maximum(by))) return null;
+    const mask=match[1]!=="10"?Number(/\bM(\d{1,8}) $/.exec(line.slice(0,match.index))?.[1]||0):0;
+    if(mask && (mask>0xffffff || !(mask & (1<<(id-1)))))return null;
+    return {mask,version:match[1],id,calls,starts,attack,held,release,one,single,group,by,
+        voices,onsets,tails,complete,maxVoices:by.reduce((n,v,i)=>v?i+1:n,0)};
+}
+function readSession({parts,source,limited=false}) {
+    const current = new Map(), warnings = new Set();
+    let incomplete = 0, mentioned = false, version, expected=0, found=0;
+    for (const data of parts) {
+        for (const line of decode(data).split(/\r?\n/)) {
+            if (/twine24/i.test(line)) mentioned=true;
+            if (/\bTW1[012]\s/.test(line)) {
+                const row = parseRecord(line);
+                if (row) {
+                    if(version && version!==row.version) throw Error("This log contains two Twine24 versions. Choose a single session.");
+                    version=row.version;
+                    expected|=row.mask;
+                    found|=1<<(row.id-1);
+                    current.set(row.id,row);
+                }
+                else ++incomplete;
+            }
+            const trip = /guard: the sound ran past 90%.*?the most (\d+) cycles of (\d+)\): a part of 'twine24' switched off, (\d+) cycles a block in those blocks, (\d+) before/i.exec(line);
+            if (trip) warnings.add("Sound budget exceeded. Unit peak "+trip[1]+" of "+trip[2]+" cycles. Twine24 part averaged "+trip[3]+" in those blocks and "+trip[4]+" before.");
+            const slow = /engine: 'twine24' is switched off until the next start: (\d+) cycles in one voice/i.exec(line);
+            if (slow) warnings.add("One render exceeded the limit at "+slow[1]+" cycles.");
+            else if (/engine: 'twine24' is switched off|usage: 'twine24' is off/i.test(line)) warnings.add("Open Field reported Twine24 switched off.");
+        }
+    }
+    const rows = [...current.values()].sort((a,b)=>a.id-b.id);
+    if (!rows.length) throw Error(missingLog(incomplete,mentioned,source));
+    if (source==="unconfirmed") warnings.add("Log activity was not detected. This is the newest session by filename and could be older.");
+    if (expected && (expected & ~found)) {
+        const missing=titles.map((_,i)=>i+1).filter(id=>(expected & ~found) & (1<<(id-1)));
+        warnings.add("Missing models "+missing.join(", ")+". The pack repeats summaries every minute. Collect again without replaying.");
+    } else if (limited && !expected) warnings.add("Only the last part of this session was available. Earlier models may be missing.");
+    if (incomplete) warnings.add("Partial log lines ignored. Recollect after the tails fade for the latest readings.");
+    if (rows.some(r=>!r.complete)) warnings.add("Some block boundaries were unavailable. Only single-voice times are shown for those models.");
+    return {rows,warnings:[...warnings],version};
+}
+const legacyLabels={7:["Chord","Ensemble","Register"],10:["Shaper","Fold","Slope"],14:["Bank","X","Y"],
+    19:["Spread","Density","Diffusion"],21:["Structure","Bright","Damping"],22:["Drive","Tone","Decay"],24:["Noise","Tone","Decay"]};
+function settings(id,p,version) {
+    const names = [...(version==="10"&&legacyLabels[id]||macros.slice((id-1)*3,id*3)),"AUX","Width","Tune","Level"];
+    return names.map((name,i)=>name+" "+(p[i]-(i===5?24:0))).join(" / ");
+}
+function reportText({rows,warnings,version}) {
+    const lines = ["Twine24 v"+version+" | OP-1 Field | one session",
+        "Model peaks are independent. Times in cycles for Twine24 synthesis only.",
+        "Attack = note-on block. Held = subsequent gated blocks. Release = key-up and tails.",
+        "A dash means no observation. Total = sum for that model in one audio block.",
+        "No conclusion about whole-unit headroom or audible quality follows from these readings.",
+        ...warnings.map(w=>"Attention: "+w)];
+    for (const r of rows) {
+        lines.push("",r.id+"  "+titles[r.id-1],
+            "Starts "+r.starts+" / Voice renders "+r.calls,
+            "One voice peak "+r.one+" / Attack "+(r.attack||"-")+" / Held "+(r.held||"-")+" / Release "+(r.release||"-"),
+            "At one-voice peak  "+settings(r.id,r.single,version));
+        if (r.complete) lines.push(
+            "Maximum simultaneous voices "+r.maxVoices,
+            "Peak by voice count  "+r.by.map((x,i)=>(i+1)+"v "+(x||"-")).join(" / "),
+            "Total peak "+maximum(r.by)+" / Voices "+r.voices+" / Attacking "+r.onsets+" / Held "+(r.voices-r.onsets-r.tails)+" / Releasing "+r.tails,
+            "Controls of costliest voice at total peak  "+settings(r.id,r.group,version));
+        else lines.push("Block totals and voice counts unavailable.");
+    }
+    return lines.join("\n")+"\n";
+}
+// Official ZIPs store the logs oldest first. Follow continuation files
+// back only to the start of this boot. Never carry old maxima across boots.
+function fromFile(data,name) {
+    if (/\.txt$/i.test(name)) return {parts:[data],source:"file"};
+    const v=new DataView(data.buffer,data.byteOffset,data.byteLength), files=[];
+    const u16=i=>v.getUint16(i,true), u32=i=>v.getUint32(i,true);
+    let pos=0;
+    while (pos+30<=data.length && u32(pos)===0x04034b50) {
+        const size=u32(pos+18), start=pos+30+u16(pos+26)+u16(pos+28), end=start+size;
+        if (u16(pos+6)!==0 || u16(pos+8)!==0 || size!==u32(pos+22) || end>data.length ||
+            files.length>=D.LOG_MAX_FILES || size>D.LOG_MAX_SIZE) throw Error(badArchive);
+        const filename=decode(data.subarray(pos+30,pos+30+u16(pos+26)));
+        const piece=data.subarray(start,end);
+        if (D.checkLogName(filename) || D.crc32(piece)!==u32(pos+14)) throw Error(badArchive);
+        files.push(piece);
+        pos=end;
+    }
+    if (!files.length || pos+4>data.length || u32(pos)!==0x02014b50) throw Error(badArchive);
+    let start=files.length-1;
+    while (start>0 && D.logContinues(files[start].subarray(0,128))) --start;
+    return {parts:files.slice(start),source:"file",limited:D.logContinues(files[start].subarray(0,128))};
+}
+// The Field sorts names by its own calendar. An old file can sort
+// ahead of today's session after a clock correction. Compare two or
+// more directory snapshots, including pages beyond the ZIP's 12 files.
+// Read contents only for the selected session. Never mix boots.
+async function locateSession(client) {
+    show("Finding the active log…");
+    const list = async()=> (await client.listLogs(255)).entries;
+    let entries=await list();
+    if(!entries.length) throw Error("The Field hasn’t listed any logs yet. Keep it on and try again in a few seconds.");
+    const sizes=new Map(entries.map(e=>[e.name,e.size]));
+    for(const wait of [1200,1800,2400]){
+        await new Promise(resolve=>setTimeout(resolve,wait));
+        const next=await list();
+        if(!next.length) continue;
+        entries=next;
+        const grown=entries.filter(e=>e.size<=D.LOG_MAX_SIZE && e.size>(sizes.get(e.name)??0));
+        // At rollover, both the sealed file and the new log may change.
+        const live=grown.filter(e=>!sizes.has(e.name));
+        const selected=live.length===1 ? live[0] : grown.length===1 ? grown[0] : null;
+        if(selected) return {entries:entries.slice(entries.indexOf(selected)),source:"active"};
+    }
+    return {entries,source:"unconfirmed"};
+}
+async function usb() {
+    if (!navigator.requestMIDIAccess) throw Error("Web MIDI is unavailable here. Open this file in Chrome or use saved logs.");
+    const access=await navigator.requestMIDIAccess({sysex:true});
+    const ports = all=>[...all.values()].filter(p=>D.isOp1PortName(p.name) && p.state==="connected");
+    const ins=ports(access.inputs), outs=ports(access.outputs);
+    if (ins.length!==1 || outs.length!==1) throw Error("Connect exactly one OP–1 Field with a USB data cable in normal play mode.");
+    const input=ins[0], output=outs[0];
+    const clock={now:()=>performance.now(),setTimer:(f,t)=>setTimeout(f,t),clearTimer:t=>clearTimeout(t)};
+    const q=new D.MessageQueue(clock);
+    const allowed=new Set([D.CMD.hello,D.CMD.status,D.CMD.logs,D.CMD.logread]);
+    const client=new D.DoorClient({
+        now:clock.now,sleep:ms=>new Promise(r=>setTimeout(r,ms)),next:t=>q.next(t),
+        stopped:()=>input.state!=="connected" || output.state!=="connected",
+        send(bytes) {
+            if (!allowed.has(bytes[4]) || D.checkMessage(bytes,client.context()) ||
+                !D.isOp1PortName(output.name)) throw Error("Unexpected request blocked.");
+            output.send(bytes);
+        },
+        release:()=>q.abort()
+    });
+    try {
+        await input.open();
+        await output.open();
+        input.onmidimessage=e=>{ if(e.data[0]===0xf0 && e.data[1]===0x7d && e.data[2]===0x4f && e.data[3]===0x46) q.push(e.data); };
+        const h=await client.sayHello();
+        if (!h.hello || h.status!==D.STATUS.done || !client.canLogs()) throw Error("Wait until Open Field finishes starting or updating, then try again.");
+        const list=await locateSession(client);
+        const parts=[];
+        let expected=0, found=0, size=0;
+        for(const e of list.entries.slice(0,32)) {
+            if(size+e.size>16*1024*1024)break;
+            if (D.checkLogName(e.name)) throw Error("Unexpected log file name.");
+            const f=await client.readLog(e.name,({got,size})=>show("Reading one session · "+Math.ceil(got/1024)+" of "+Math.ceil(size/1024)+" KB"));
+            if(f.cut)throw Error("The log changed during the read. Please collect again.");
+            parts.unshift(f.data);
+            size+=f.data.length;
+            if(!D.logContinues(f.data.subarray(0,128)))break;
+            // With a v11 or v12 checkpoint, stop once every model is accounted
+            // for. v10 requires following the continuation chain.
+            for(const line of decode(f.data).split(/\r?\n/)){
+                if(!/\bTW1[12] /.test(line))continue;
+                const row=parseRecord(line);
+                if(row){expected|=row.mask;found|=1<<(row.id-1);}
+            }
+            if(expected && expected===found)break;
+        }
+        if(!parts.length) throw Error("No log files available.");
+        return {parts,source:list.source,limited:D.logContinues(parts[0].subarray(0,128))};
+    } finally {
+        input.onmidimessage=null;
+        q.abort();
+        await Promise.allSettled([input.close(),output.close()]);
+    }
+}
+function save() {
+    const link=document.createElement("a");
+    link.download=el("preview").dataset.filename;
+    link.href=URL.createObjectURL(new Blob([el("preview").textContent],{type:"text/plain;charset=utf-8"}));
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+}
+async function collect(file) {
+    if (el("read").disabled) return;
+    el("read").disabled=el("pick").disabled=true;
+    el("results").hidden=true;
+    el("preview").textContent="";
+    el("rows").replaceChildren();
+    show(file?"Reading saved log…":"Looking for the OP–1 Field…");
+    try {
+        if (file && file.size>64*1024*1024) throw Error(badArchive);
+        const data=readSession(file?fromFile(new Uint8Array(await file.arrayBuffer()),file.name):await usb());
+        for (const r of data.rows) {
+            const tr=el("rows").insertRow();
+            for (const label of [r.id+" · "+titles[r.id-1],fmt(r.starts),r.complete?r.maxVoices:"—",fmt(r.one),r.complete?fmt(maximum(r.by)):"—"])
+                tr.insertCell().textContent=label;
+        }
+        const n=data.rows.length;
+        el("count").textContent=n+" model"+(n===1?"":"s")+" played";
+        const filename="twine24-v"+data.version+"-results.txt";
+        el("preview").dataset.filename=filename;
+        el("preview").textContent=reportText(data);
+        el("results").hidden=false;
+        show("Report ready. Share "+filename+". "+data.warnings.join(" "),!!data.warnings.length);
+        save();
+    } catch(e) {
+        const msg=e.name==="NotAllowedError"||e.name==="SecurityError" ? "MIDI permission is unavailable. Use Open Field’s save logs button and drop the ZIP here." : e.message;
+        show(msg || "No reading. Try a saved Open Field ZIP.",true);
+    } finally {
+        el("read").disabled=el("pick").disabled=false;
+    }
+}
+el("read").onclick=()=>collect();
+el("pick").onclick=()=>el("file").click();
+el("file").onchange=e=>{const f=e.target.files[0];if(f)collect(f);e.target.value="";};
+el("save").onclick=save;
+document.ondragover=e=>{e.preventDefault();el("drop").classList.add("drag");};
+document.ondragleave=()=>el("drop").classList.remove("drag");
+document.ondrop=e=>{e.preventDefault();el("drop").classList.remove("drag");if(e.dataTransfer.files.length)collect(e.dataTransfer.files[0]);};
+
+</script></html>

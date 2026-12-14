@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "version": 12,
+      "date": "2026-12-13",
+      "items": [
+        "First public beta. Play 24 models with up to six voices, including three FM banks, strings, particles and drums.",
+        "In Synth, press Shift + a slot number and choose twine24. Load any of the 24 numbered sounds at neutral tuning.",
+        "Hold Shift on T1 for AUX mix, stereo width, tuning and level. The screen shows which values will change.",
+        "Play normally and collect one optional timing report after the session."
+      ]
+    }
+  ]
+}
