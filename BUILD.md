@@ -1,10 +1,10 @@
-# Build Twine24 v12
+# Build Twine24 v14
 
-The repository root holds the installable 461,940-byte pack. Its SHA-256 is `377c4dbb13d5bd70734bdd4ba64f8797fff67c49b2010c4b7f8428f1496f170c`. The root file stays in place during tests. Generated files go under `build/`.
+The repository root holds the installable 464,276-byte pack. Its SHA-256 is `648fb9217f0d40fd2e962b224482219fbf78f4e2bd3fbc33fa32ecb1be3487e0`. The root file stays in place during tests. Generated files go under `build/`.
 
 ## Building from source
 
-If you just want to play, [download the pack](https://github.com/klaut/twine24/releases/download/v12-beta/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
+If you just want to play, [download the pack](https://github.com/klaut/twine24/releases/download/v14-beta/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
 
 Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. I tested these steps on an Apple silicon Mac. The commands below select the versions used for the beta. No OP-1 firmware, device files or hardware connection are required.
 
@@ -26,6 +26,8 @@ node tests/catalog.mjs
 `python3 build.py` builds only the synth. It generates tables, parameter metadata, the model bank and engine recipe in a temporary build folder. It invokes the upstream card builder, verifies the released base 76 file against its manifest, checks required exports and registration, and rejects stock patch entries. The test script compares the result with the distributed pack and checks the report reader against a fresh build. It leaves a copy of the recipe and 24 sound files in `build/host/` for inspection.
 
 The pack uses level 10, 17,984 bytes of working memory per voice and a listening stage at the master output. That stage marks the block boundary for timing. It does not read or change the signal. The 40,000-cycle declaration is the SDK maximum. Individual synthesis calls can exceed it. See [Open Field timing rules](https://github.com/LaP0573/open-field/blob/4c3f408cb63a356295971354ff3aa857a8bae1c3/docs/level-9.md#the-cost-you-declare).
+
+For the optional Blackfin simulator comparison, see [Snare measurements](tests/SNARE.md). Use a full Git clone so the script can read the v13 reference source.
 
 ## Player guides
 

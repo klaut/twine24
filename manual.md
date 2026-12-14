@@ -450,13 +450,13 @@ Set Noise to 68 and Cutoff to 63. Tap four even notes with Decay at 15, then rep
 
 On **03, 04 and 05**, the name at the top right tells you which of the 32 FM sounds you’ve selected. Turn ochre to choose one, then play a new note to hear it. On these three models OUT and AUX sound the same.
 
-![Particles with v12 LOG in the top left corner](pictures/logged.png)
+![Particles with v14 LOG in the top left corner](pictures/logged.png)
 
 The small text at the top left is only useful if you want to send a test report. Let go of Shift to see it.
 
-- **v12** means you haven’t played this model yet.
-- **v12 ...** means the Field is still waiting for the latest reading.
-- **v12 LOG** means Twine24 has sent the reading to the Field. Give it a few seconds to save.
+- **v14** means you haven’t played this model yet.
+- **v14 ...** means the Field is still waiting for the latest reading.
+- **v14 LOG** means Twine24 has sent the reading to the Field. Give it a few seconds to save.
 
 **1V PK** on Particles and Snare shows the most processing time one voice has used since you switched on. You can ignore this number while playing.
 
@@ -474,9 +474,9 @@ The small text at the top left is only useful if you want to send a test report.
 
 [Send a short note](https://github.com/klaut/twine24/issues/new/choose) with the model number, what you played and what you heard. A sentence or two is enough.
 
-To include a timing report, let the last note fade and keep the Field on. Disconnect the installer tab but leave the USB cable in place. Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html) in Chrome, click **Read OP-1 & save report** and allow MIDI access if asked.
+To include a timing report, let the last note fade and keep the Field on. Disconnect the installer tab but leave the USB cable in place. Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v14-beta/Twine24-Report.html) in Chrome, click **Read OP-1 & save report** and allow MIDI access if asked.
 
-Check **twine24-v12-results.txt** before you share it. Keep the original device logs private.
+Check **twine24-v14-results.txt** before you share it. Keep the original device logs private.
 
 ## Credits
 

@@ -1,4 +1,4 @@
-twine24    /    v12 community beta    /    klaut
+twine24    /    v14 community beta    /    klaut
 A port of Mutable Instruments’ Plaits for the OP-1 Field
 OP-1 Field OS 1.7.3    /    Open Field 0.50
 
@@ -23,15 +23,15 @@ Install on a Field that already runs Open Field
      Tap a piano key to hear it. Try Shift on T1 to see the second row.
 
 The usual space check needs 44 free user preset slots to add the 24
-numbered sounds and leave 20 free. See page 31 for troubleshooting.
+numbered sounds and leave 20 free. See page 31 of Twine24.pdf for help.
 To skip all packs for one start, hold Help while powering on until the
 boot screen appears. You can remove Twine24 through the installer.
 Preset files can remain on disk.
 
 Optional feedback
-  Share what you heard at https://github.com/klaut/twine24/issues
+  Share what you heard at https://github.com/klaut/twine24/issues/new/choose
   For a timing report, open Twine24-Report.html from this download.
-  Check for v10–v12 in the top right. See TESTING.md for the steps.
+  Check for v10–v14 in the top right. See TESTING.md for the steps.
   Review the summary before sharing. Keep raw device logs private.
 
 Source, credits and terms

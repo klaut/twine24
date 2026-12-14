@@ -4,15 +4,17 @@
 
 **Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and gives you all 24 Plaits models, with up to six voices.
 
-**Already running Open Field** [Download twine24.pack](https://github.com/klaut/twine24/releases/download/v12-beta/twine24.pack) and add it with **Packs → +** in the [Open Field installer](https://lap0573.github.io/open-field/). That’s the only file you need.
+**[Download twine24.pack · v14 beta](https://github.com/klaut/twine24/releases/download/v14-beta/twine24.pack)**
+
+Tested on OP-1 Field OS 1.7.3 with Open Field 0.50. If you already use Open Field, add `twine24.pack` with **Packs → +** in the [installer](https://lap0573.github.io/open-field/). That’s the only file you need. You can update an earlier version in place.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
-[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [Original v12 beta ZIP](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-v12-beta.zip)
+[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v14 files in one ZIP](https://github.com/klaut/twine24/releases/download/v14-beta/Twine24-v14-beta.zip)
 
 ## How do the sounds compare to the original Plaits?
 
-Open [Twine24-Sounds.html](Twine24-Sounds.html) on GitHub, click **Download raw file** and open the saved file in your browser. Pick **19 Particles** and click **Play preset**, then **Play variation**. Listen for the gaps between the drops and the echoes that fill them. You can try all 24 sounds this way, even without a Field.
+Download [Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v14-beta/Twine24-Sounds.html) and open it in your browser. Pick **19 Particles** and click **Play preset**, then **Play variation**. Listen for the gaps between the drops and the echoes that fill them. You can try all 24 sounds this way, even without a Field.
 
 | T1 · Shaping the drops | Hold Shift · Mixing the outputs |
 |---|---|
@@ -90,10 +92,9 @@ The sound guide uses the same synthesis code on a computer, with a short fade ad
 
 How does the volume compare with your other synths? Can you play a chord with your favourite effect on? [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose) and which preset you used. A sentence or two is enough.
 
-If you’d like to include a report, use the [v12 reader](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html). Check for **v10–v12** in the top right. Older readers can miss a v12 session. [See the test results and how to save a report](TESTING.md).
+If you’d like to include a timing report, download the [v14 report reader](https://github.com/klaut/twine24/releases/download/v14-beta/Twine24-Report.html). It works with v10–v14. [See what we’ve tested and how to save a report](TESTING.md).
 
 ## For contributors
-
 
 [Build and verify](BUILD.md) · [Catalog entry for review](docs/twine24.json) · [Release notes](changes.json) · [MIT license](LICENSE) · [Third-party notices](NOTICES.md)
 

@@ -1,36 +1,35 @@
-# Try Twine24 on your Field
+# Try Twine24 v14 on your Field
 
-Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. If something cuts out, there’s no need to make it happen again.
+Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
 
 ## A few things to listen for
 
-- Load a preset with **Synth → Shift + 1–8**. Release Shift, choose **twine24** with blue and a preset with ochre. Tap a piano key. How does the volume compare with your usual synth?
-- On **21 Modal resonator**, leave AUX mix and Width at 0. Play a note with Decay at 15, then play it again at 88. Hold the key both times and listen for the longer ring. If the sound cuts off too soon, check the sustain on T2.
-- Try a chord with a favourite effect. If you hear a click or the sound cuts out, mention the effect and what you were doing at the time.
+- Load a preset with **Synth → Shift + 1–8**. Let go of Shift, choose **twine24** with blue and a preset with ochre. Tap a piano key. How does the volume compare with your usual synth?
+- Try a chord with your favourite effect. Do the notes ring out cleanly? Mention the effect and the model number if you hear a click or a gap.
+- On **23 Snare drum**, turn orange up for a long decay. Play a few notes close together. As the last one rings, hold **Shift** and turn **blue** up from zero. Listen for the second drum blending in smoothly.
+- If you play a Plaits, I’d love to know which knobs or sounds feel different. The [model map](https://github.com/klaut/twine24#plaits-to-twine24) will help you find the same sound.
+
+If the sound cuts out, there’s no need to make it happen again. If the Field still responds, leave it on while you save a report.
 
 ## Save a report if you like
 
-Let the last note fade, release Shift and look at the top left of T1. When you see **v12 LOG**, give the Field about five seconds to save. Leave it on. If it shows a warning and still responds, try to save the report before restarting.
+1. Let the last note fade. Release Shift on T1 and look for **v14 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
+2. Keep the Field connected by USB in play mode. Click **disconnect** in the Open Field installer.
+3. Download [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v14-beta/Twine24-Report.html) or use the copy from the v14 ZIP. Open it in desktop Chrome. Check for **v10–v14** in the top right.
+4. Click **Read OP-1 & save report**. Allow MIDI and SysEx access if asked. It can take about a minute if the Field just started a new log file.
 
-Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html) in desktop Chrome. Look for **v10–v12** in the top right. If a message asks for “v10 LOG or v11 LOG”, you have the old reader. It ignores v12 readings. You can use the same session or saved ZIP in the new reader.
+If you already saved a ZIP with Open Field’s **save logs** button, drop it onto the reader. If it shows an older session or a model is missing, try the USB button while the Field is still on. You don’t need to play again.
 
-- **If you saved the logs already**, drop the original Open Field ZIP onto the reader. You can also click **Open saved logs** and choose the ZIP.
-- **If the Field is connected by USB**, disconnect the installer tab and keep the Field in play mode. Click **Read OP-1 & save report**. Allow MIDI and SysEx if asked.
-
-The reader saves **twine24-v12-results.txt** on your computer. If a model is missing, wait a minute and try again over USB without playing anything else. Twine24 repeats the readings while the Field stays on.
-
-Read the text file before sharing it. It lists the models, peak processing times, knob settings and any warnings the reader recognised. Nothing is uploaded. Keep the original ZIP and device logs private.
+The reader saves **twine24-v14-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
 
 ## What the numbers mean
 
-The report counts voices that are still ringing after you release the keys. Six voices can be a chord, several overlapping notes or both. The busiest moment for a single voice and the busiest moment for the whole chord can happen at different times.
-
-The readings cover Twine24’s synthesis only. They can’t tell us how much room is left for effects, how loud the preset was or whether you heard a click.
+The voice count includes notes still ringing after you release the keys. The busiest moment for a single voice and the busiest moment for a whole chord can happen at different times. The readings cover Twine24’s synthesis only. They can’t tell us how much room is left for effects, how loud a preset was or whether you heard a click.
 
 ## What we’ve tested
 
-On an OP-1 Field, models **01–13** sounded clean in a v12 session. All 13 reached six voices, including notes fading out. An earlier v11 session covered **09–22** and also sounded clean. Neither report showed a shutdown warning. We still want to hear how the other models play in v12, especially **23 Snare drum** and **24 Hi-hat**.
+On an OP-1 Field running OS 1.7.3 and Open Field 0.50, **v14 Snare** played 354 notes and reached six voices. The player heard clean audio through the chords and the AUX sweep. The report showed no shutdown warning. Earlier builds could switch off during overlapping Snare notes. This is one successful session, and we’d like to hear how v14 plays with other effects and setups.
 
-- On the desktop, all 24 embedded presets were decoded from the built pack, checked for neutral tuning and rendered at C1, C4 and A4. Tests also covered 96 FM patches, 144,000 changing blocks, simultaneous voices, release tails, screen bounds and report parsing. USB tests used a simulated device.
-- At matching controls, the v12 synthesis output matched the v11 desktop baseline across 123,904 stereo blocks. Blackfin simulator results matched the v11 timing runs. A simulator cannot predict the remaining real-time audio budget of a loaded Field.
-- On v8, Particles and Snare could switch off under load. The code has changed since then. The v12 pack uses the same synthesis code as v11 and adds the numbered presets. More testing with different effects, settings and other packs will help us understand where the limits are.
+The [Snare tests](https://github.com/klaut/twine24/blob/v14-beta/tests/SNARE.md) show the largest CPU saving when AUX mix and Width are both at zero. Turning either up brings the second drum back in. The tests measure the synth on its own.
+
+Earlier hardware sessions covered models 01–13 in v12 and 09–22 in v11. On the computer, we tested all 24 v14 presets at C1, C4 and A4, all 96 FM patches, six overlapping voices and 144,000 blocks with changing controls. We still welcome listening reports on all 24 models in v14.

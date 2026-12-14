@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 out = root / "dist"
 out.mkdir(exist_ok=True)
-name = "Twine24-v12-beta"
+name = "Twine24-v14-beta"
 files = [
     "START HERE.txt",
     "twine24.pack",
@@ -26,7 +26,7 @@ def digest(p):
 
 assert (
     digest(root / "twine24.pack")
-    == "377c4dbb13d5bd70734bdd4ba64f8797fff67c49b2010c4b7f8428f1496f170c"
+    == "648fb9217f0d40fd2e962b224482219fbf78f4e2bd3fbc33fa32ecb1be3487e0"
 )
 
 

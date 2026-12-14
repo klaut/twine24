@@ -40,5 +40,5 @@ groups.forEach(({rows},i)=>{
 assert(blocks.length<400);
 await of.downloadPicture(entry,get);
 const changes=await of.downloadChanges(entry,get);
-assert.equal(changes[0].version,12);
+assert.equal(changes[0].version,entry.version);
 console.log('Twine24',facts.version,selected.size,selected.sha256,manual.cards.length,'cards,',blocks.length,'blocks,',manual.pictures.length,'plates. Changes and transparent thumbnail accepted.');

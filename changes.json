@@ -1,6 +1,16 @@
 {
   "changes": [
     {
+      "version": 14,
+      "date": "2026-12-13",
+      "items": [
+        "23 Snare drum uses less processing power when AUX mix and Width are at zero. All six voices can still ring out.",
+        "Turn up AUX mix or Width while a snare rings to blend in the second drum without striking it again.",
+        "The report reader now finds more sessions over USB when the Field starts a new log file. It reads Twine24 versions 10 through 14.",
+        "The illustrated guide shows the Shift controls and gives you a short playing example for each of the 24 models."
+      ]
+    },
+    {
       "version": 12,
       "date": "2026-12-13",
       "items": [

@@ -1,7 +1,7 @@
 """Compare Snare on a Blackfin simulator against v13. Run after test.sh.
 
 Pass a path to the GNU bfin-elf simulator. The reference commit is the
-local v13 test. Capture raw PCM from both simulator builds and from
+v13 test build. Capture raw PCM from both simulator builds and from
 the desktop implementation. No hardware data or device connection needed.
 """
 

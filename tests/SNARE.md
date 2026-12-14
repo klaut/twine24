@@ -1,6 +1,6 @@
-# Twine24 v14 · Local Snare test
+# Twine24 v14 · Snare measurements
 
-The public beta remains v12. Run `./test.sh` for the test pack and its matching report reader under `build/v14`. Use the reader marked **v10–v14** for this build. The files at the root still belong to the public beta.
+Run `./test.sh` to rebuild the v14 pack and reader and compare them with the release files. See [BUILD.md](../BUILD.md) for the toolchain and [TESTING.md](../TESTING.md) for what we’ve tried on the Field.
 
 ## What changed
 
@@ -12,7 +12,7 @@ After a shutdown the engine repeats its summaries every ten seconds. The USB rea
 
 ## Six voices in the Blackfin simulator
 
-Run `python3 tests/snare_load.py /path/to/bfin-elf-run` after the build. This uses the v13 test commit in local Git history. The first two cases use Snappy 50, Tone 40, Decay 100, AUX mix 0, Width 0, Tune 0 and Level 88. The pitches and rhythms are examples. The paired notes are spaced so two start while two are held and two are releasing. The chord repeats every 32 blocks.
+Run `python3 tests/snare_load.py /path/to/bfin-elf-run` after the build. This uses the v13 test commit from Git history. Run it in a full clone. The first two cases use Snappy 50, Tone 40, Decay 100, AUX mix 0, Width 0, Tune 0 and Level 88. The pitches and rhythms are examples. The paired notes are spaced so two start while two are held and two are releasing. The chord repeats every 32 blocks.
 
 | Snare test | v13 peak | v14 peak | Change |
 |---|---:|---:|---:|
@@ -23,13 +23,13 @@ Run `python3 tests/snare_load.py /path/to/bfin-elf-run` after the build. This us
 | Staggered notes with AUX mix 49 | 184,052 | 184,820 | +0.4% |
 | Full stereo width | 189,010 | 189,778 | +0.4% |
 
-The figures are cycles per audio block for the voices and meter only. Using AUX or Width still costs about as much as in v13. The simulator excludes the Field's own processing. A hardware test is still needed to see whether the six-voice shutdown is resolved.
+The figures are cycles per audio block for the voices and meter only. Using AUX or Width still costs about as much as in v13. The simulator excludes the Field's own processing. The v14 hardware test reached six voices and sounded clean. The settings at the peak differed from the earlier v13 session, so the figures above are from controlled simulator runs.
 
 Across ten tests, 2,111,232 stereo frames matched v13 sample for sample. Two additional tests bring AUX or Width up mid-note. Including those tests, each Blackfin build matched its own desktop reference across 2,553,600 stereo frames. The desktop tests check both fade blocks, the following block, phase and envelope continuity and a new hit after a muted note. Run `node tests/reader.mjs` with the browser setup in BUILD.md to test report collection.
 
 ## Previous v13 comparison
 
-These earlier results can be reproduced on the local branch `codex/snare-v13`.
+These earlier results can be reproduced at [the v13 test commit](https://github.com/klaut/twine24/tree/f50f37570328f924bb133467b12bd0c9b12c37cd).
 
 ### What changed in v13
 
@@ -40,7 +40,7 @@ These earlier results can be reproduced on the local branch `codex/snare-v13`.
 
 ### Reproduce the v12 and v13 comparison
 
-After `./test.sh`, run `python3 tests/snare_load.py /path/to/bfin-elf-run` with a GNU Blackfin simulator. The script checks the original v12 source from Git history. Run the reader checks with `node tests/reader.mjs` using the browser setup in BUILD.md.
+In a checkout of that v13 commit, after `./test.sh`, run `python3 tests/snare_load.py /path/to/bfin-elf-run` with a GNU Blackfin simulator. The script checks the original v12 source from Git history. Run the reader checks with `node tests/reader.mjs` using the browser setup in BUILD.md.
 
 The overlap case sets Snappy 50, Tone 40, Decay 100, AUX mix 49, Width 0, Tune 0 and Level 94. It starts six voices seven blocks apart and releases the first four after 42 blocks each. Two notes remain held. It restrikes one voice on block 160. The pitches and timing are examples because Twine24 does not log the notes you play.
 
@@ -54,4 +54,4 @@ The overlap case sets Snappy 50, Tone 40, Decay 100, AUX mix 49, Width 0, Tune 0
 | Turning Tone during release | 195,779 | 171,996 | 204,228 | 184,014 |
 | Rapid parameter changes | 206,012 | 195,887 | 233,874 | 227,256 |
 
-The figures are cycles per audio block for rendering and the meter callback. The average starts at block 64. Peaks include every block. Both Blackfin builds matched the v12 desktop output across all 1,467,648 stereo frames. These timings exclude the rest of the instrument. Only a test on the Field can tell us whether the shutdown still happens.
+The figures are cycles per audio block for rendering and the meter callback. The average starts at block 64. Peaks include every block. Both Blackfin builds matched the v12 desktop output across all 1,467,648 stereo frames. These timings exclude the rest of the instrument. The v13 hardware test still exceeded the Field’s audio budget with overlapping notes.

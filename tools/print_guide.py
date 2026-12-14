@@ -81,7 +81,7 @@ for name, source in [
 c = canvas.Canvas(str(book), pagesize=(W, H), invariant=1, pageCompression=1)
 c.setAuthor("klaut")
 c.setTitle("Twine24  /  A guide to Plaits on the OP-1 Field")
-c.setSubject("Open Field 0.50 • OP-1 Field • Community beta v12")
+c.setSubject("Open Field 0.50 • OP-1 Field • Community beta v14")
 
 
 def rect(x, y, w, h, fill):
@@ -147,7 +147,7 @@ def base(key, title, n, section="PLAYER’S GUIDE", colour=blue):
         dot(31 + j * 11, 625, col, 3.15)
     text(83, 628, "MODEL INDEX", 9, mono, blue)
     link("index", 20, 610, 149, 37)
-    text(428, 628, f"BETA 12    /    {n:02}     ", 9, mono, grey, True)
+    text(428, 628, f"BETA 14    /    {n:02}     ", 9, mono, grey, True)
     if n > 1:
         link("page" + str(n - 1), 235, 611, 89, 34)
     if n < 32:
@@ -178,7 +178,7 @@ rect(0, 0, W, H, paper)
 c.bookmarkPage("page1")
 c.addOutlineEntry("Twine24", "page1")
 text(28, 31, "KLAUT     /     OPEN FIELD", 10, mono, blue)
-text(428, 31, "BETA 12", 10, mono, grey, True)
+text(428, 31, "BETA 14", 10, mono, grey, True)
 line(45)
 text(21, 149, "twine24", 101, bold)
 text(28, 182, "A guide to Plaits on the OP-1 Field", 19, sans)
@@ -232,8 +232,10 @@ section(
     "Switch models or reset the sound",
     "Turn blue on T1 to change models and keep the other knob settings. To start over, load the numbered preset again. To keep another synth’s envelope, volume and effects, press Shift + T1 and choose twine24.",
 )
-text(28, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
-web(site, 24, 561, 145, 26)
+text(28, 577, "GET TWINE24.PACK", 10, mono, blue)
+web(home + "/releases/download/v14-beta/twine24.pack", 24, 561, 104, 26)
+text(153, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
+web(site, 148, 561, 130, 26)
 text(428, 577, "MISSING PRESETS?  /  31", 10, mono, blue, True)
 link("help", 280, 561, 154, 26)
 end()
@@ -405,11 +407,11 @@ para(
 for k, (mode, title, body) in enumerate(
     [
         ("04-try", "Choosing an FM sound", "On 03, 04 and 05, turn ochre to pick a patch, then play a new note. Here 04 is set to E.PIANO 1."),
-        ("19-normal", "v12", "You haven’t played this model yet. Tap a key to get the first reading."),
-        ("19-pending", "v12 ...", "The latest reading is still pending. Let the note fade and wait a moment."),
+        ("19-normal", "v14", "You haven’t played this model yet. Tap a key to get the first reading."),
+        ("19-pending", "v14 ...", "The latest reading is still pending. Let the note fade and wait a moment."),
         (
             "19-logged",
-            "v12 LOG",
+            "v14 LOG",
             "The Field has a new reading. Give it a few seconds to save before you open the reader.",
         ),
     ]
@@ -484,19 +486,20 @@ section(
 section(
     284,
     "02",
-    "Optional timing report",
+    "Download the optional report reader",
     "Keep the Field on and connected by USB. Disconnect the installer tab. Open Twine24-Report.html in Chrome and click Read OP-1 & save report. Allow MIDI access if asked. You can also drop a saved log ZIP onto the reader.",
 )
 section(
     400,
     "03",
     "Review before sharing",
-    "Read twine24-v12-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps you heard. Those won’t show up in the report.",
+    "Read twine24-v14-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps you heard. Those won’t show up in the report.",
 )
 text(
     28, 504, "SEND FEEDBACK    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
 )
 web(home + "/issues/new/choose", 26, 486, 405, 24)
+web(home + "/releases/download/v14-beta/Twine24-Report.html", 64, 268, 265, 23)
 line(527)
 para(
     28,
