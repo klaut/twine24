@@ -27,9 +27,12 @@ examples = [
     [encode(OUT / f"19-{key}.png"), label]
     for key, label in [
         ("normal", "v12 · No reading yet. Tap a note."),
-        ("pending", "v12 ... · The measured time has changed."),
-        ("logged", "v12 LOG · A timing report reached the logger."),
-        ("over", "Switched off · Collect a report if the Field responds."),
+        ("pending", "v12 ... · The latest reading is waiting to be saved."),
+        ("logged", "v12 LOG · Give the Field a few seconds to save your reading."),
+        (
+            "over",
+            "Switched off · If the Field still responds, save a report before restarting.",
+        ),
         ("room", "No room · Check available pack memory."),
     ]
 ]

@@ -59,18 +59,18 @@ summary{cursor:pointer;color:var(--blue);font-size:13px}
 <section>
 <select id="pick" aria-label="Choose a model"></select>
 <div class="row"><div class="controls"><span class="tag" id="number"></span><button class="arrow" id="back" aria-label="Previous model">←</button><button class="arrow" id="next" aria-label="Next model">→</button></div><div class="choice"><button id="t1">T1</button><button id="shift">Shift</button><button id="demo">Try this</button></div></div>
-<h1 id="name"></h1><p class="sub" id="sound"></p>
+<h1 id="name"></h1><p class="sub" id="sound"></p><small id="led"></small>
 <div class="show">
 <img id="screen" class="screen" width="480" height="170" alt="">
 <div class="play"><small id="pitch"></small><button id="preset">Play preset</button><button id="variation">Play variation</button><span class="mono">Start with volume low.</span></div></div>
 <p role="alert" id="issue"></p>
 <div id="list"></div>
 <div id="try"><div class="row"><div class="tag" id="prompt"></div><span id="target" class="dots mono"></span></div><p id="listen"></p></div>
-<details><summary>How do I find these sounds?</summary><p>On a Field with Twine24 installed, enter Synth and press Shift + a spare key from 1 to 8. Release Shift. Choose twine24 with blue and the numbered sound with ochre. Play a fresh key to audition. Load the preset again to return to the original settings.</p><p>On T1, turn blue to move between models without resetting the other controls. Hold Shift for the output controls. If a patch is quiet, check listening volume, then Shift + orange on T2 for patch Volume.</p><p>The three coloured numbers follow the knobs from left to right. The second clip uses those three settings with the same key and output as the first. For a step-by-step tour, open the included PDF.</p></details>
-<details><summary>What do the status messages mean?</summary><div id="states"></div><p>Illustrative readings only. 1V PK shows peak cycles for one voice since boot on Particles and Snare. If sound stops, save a report before restarting when possible. Hold Help while powering on to start once without packs.</p></details>
+<details><summary>How do I find these sounds?</summary><p>Press Synth and press Shift + a spare key from 1 to 8. Release Shift. Choose twine24 with blue and the numbered sound with ochre. Tap a piano key to hear each sound. Load the preset again to return to the original settings.</p><p>On T1, turn blue to move between models without resetting the other controls. Hold Shift and turn blue to blend the main sound (OUT) with the second sound (AUX). On 20 you can go from a ringing string to just the pluck. If the preset sounds too quiet, check the main volume, then hold Shift on T2 and turn orange.</p><p>Ochre, grey and orange correspond to Harmonics, Timbre and Morph on Plaits. The second clip uses those three settings with the same key and output as the first. For a step-by-step tour, open the included PDF.</p></details>
+<details><summary>What do the status messages mean?</summary><div id="states"></div><p>These numbers are examples. On Particles and Snare, 1V PK shows how many processor cycles the busiest single voice used in one block of sound. If sound stops, save a report before restarting when possible. Hold Help while powering on to start once without packs.</p></details>
 </section>
 </main>
-<div class="foot"><p>Independent adaptation by klaut, based on Emilie Gillet’s Plaits. Clips use Twine24’s desktop synthesis with a short fade. They omit the Field mixer, T2, FX and LFO. Screens are rendered from the pack’s display code.</p><a href="https://github.com/klaut/twine24/issues/new/choose">Share a test result ↗</a></div>
+<div class="foot"><p>Twine24 by klaut is a port of Mutable Instruments’ Plaits for the OP-1 Field. Clips use Twine24’s desktop synthesis with a short fade. They omit the Field mixer, T2, FX and LFO. Screens are rendered from the pack’s display code.</p><a href="https://github.com/klaut/twine24/issues/new/choose">Share a test result ↗</a></div>
 <script>
 const data=DATA_HERE,examples=STATES_HERE;
 const $=k=>document.getElementById(k);
@@ -84,12 +84,13 @@ function view(state){
  for(const id of ['t1','shift','demo'])$(id).setAttribute('aria-pressed',id===state);
  $('screen').src=d[state];$('screen').alt=d.n+' '+d.name+' '+(shift?'Shift controls':state==='demo'?'variation':'preset');
  let labels=shift?['AUX mix','Width','Tune','Level']:d.labels;
- let desc=shift?['0 plays OUT. Turn to 100 for the alternate output.','0 plays the blend on both sides. At 100, OUT goes left and AUX right.','Transpose by up to two octaves in either direction. 0 keeps the keyboard pitch.','Sets engine level before T2. The presets start at 95.']:d.knobs;
+ let desc=shift?['At 0 you hear the main sound (OUT). Turn to 100 for AUX.','0 plays the blend on both sides. At 100, OUT goes left and AUX right.','Transpose by up to two octaves in either direction. 0 keeps the keyboard pitch.','Sets engine level before T2. The presets start at 95.']:d.knobs;
  $('list').innerHTML=labels.map((l,j)=>'<div class="knob"><i style="background:var(--'+colours[j+(shift?0:1)]+')"></i><b>'+l+'</b><span>'+desc[j]+'</span></div>').join('')+'<div class="knob"><i></i><b>AUX</b><span>'+d.aux+'</span></div>';
 }
 function select(i){
  stop();current=(i+24)%24;const d=data[current];$('pick').value=current;
  [...$('nav').querySelectorAll('button')].forEach((e,n)=>e.setAttribute('aria-current',n===current));
+ $('led').textContent='Plaits LED · '+['Yellow','Green','Red'][Math.floor(current/8)]+' '+(current%8+1);
  $('number').textContent=d.n+' / 24';for(let k of ['name','sound','listen'])$(k).textContent=d[k];
  $('pitch').textContent='Listen   /   '+d.note;$('prompt').textContent='Try this   /   '+d.note;
  $('target').innerHTML=d.target.map((v,j)=>'<i style="background:var(--'+colours[j+1]+')"></i>'+v).join('');

@@ -2,9 +2,11 @@
 
 The repository root holds the installable 461,940-byte pack. Its SHA-256 is `377c4dbb13d5bd70734bdd4ba64f8797fff67c49b2010c4b7f8428f1496f170c`. The root file stays in place during tests. Generated files go under `build/`.
 
-## Dependencies
+## Building from source
 
-Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. The pack build was tested on an Apple silicon Mac. They use the original pinned source trees. No OP-1 firmware, device files or hardware connection are required.
+If you just want to play, [download the pack](https://github.com/klaut/twine24/releases/download/v12-beta/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
+
+Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. I tested these steps on an Apple silicon Mac. The commands below select the versions used for the beta. No OP-1 firmware, device files or hardware connection are required.
 
 ```sh
 mkdir -p vendor
@@ -51,4 +53,8 @@ cp docs/twine24.json build/catalog-test/packs/
 python3 -I vendor/open-field/tools/catalog_check.py --catalog build/catalog-test --before vendor/open-field/catalog --files .
 ```
 
-The upstream project's full build is independent of the pack build. On macOS arm64, the local rebuild of upstream base 76 was 596,445 bytes versus the published 596,421, with matching recorded source inputs. This produced three upstream comparison failures with the unmodified upstream checkout. The cause is unconfirmed. The other 17 upstream artifacts matched. Twine24 uses the verified published base for interface checks and ships no base.
+## A note for anyone rebuilding Open Field
+
+You can build Twine24 without rebuilding Open Field. The build script checks the published `base.pack` from the Open Field checkout and uses it to verify that the functions Twine24 calls are available. The base stays in that checkout.
+
+When I separately rebuilt Open Field on an Apple silicon Mac, my copy of base 76 was 24 bytes larger than the release (596,445 versus 596,421 bytes). Three upstream tests caught that difference. The recorded inputs and the other 17 build outputs matched. I haven’t found the cause. The Twine24 build produced the exact file in the release.

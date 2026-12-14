@@ -1,10 +1,14 @@
 twine24    /    v12 community beta    /    klaut
+A port of Mutable Instruments’ Plaits for the OP-1 Field
 OP-1 Field OS 1.7.3    /    Open Field 0.50
 
 Listen first
   Open Twine24-Sounds.html in your browser and start with low volume.
   Play a preset and a variation. Use the arrows to move between sounds.
   No device connection is needed. Twine24.pdf has a linked model index.
+
+New to Open Field? Start at https://github.com/LaP0573/open-field
+Its installer takes care of the base pack.
 
 Install on a Field that already runs Open Field
   1  Back up important work. Only install packs from authors you trust.
@@ -26,7 +30,8 @@ Preset files can remain on disk.
 
 Optional feedback
   Share what you heard at https://github.com/klaut/twine24/issues
-  See TESTING.md for the optional Twine24-Report.html timing reader.
+  For a timing report, open Twine24-Report.html from this download.
+  Check for v10–v12 in the top right. See TESTING.md for the steps.
   Review the summary before sharing. Keep raw device logs private.
 
 Source, credits and terms

@@ -1,28 +1,36 @@
-# Try the beta
+# Try Twine24 on your Field
 
-A short listening report is useful. Play at a comfortable volume and choose the sounds you are curious about. There is no need to stress the instrument or recreate a crash.
+Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. If something cuts out, there’s no need to make it happen again.
 
-## One session
+## A few things to listen for
 
-- Pick a numbered sound from **Synth → Shift + 1 to 8 → twine24**. Try 01 to 08, 23 or 24 if you want to cover gaps in earlier testing. Check the name, level and pitch against a familiar sound.
-- Hold Shift on T1. Check that the four large controls become AUX mix, Width, Tune and Level. At Tune 0, each preset passes the keyboard pitch to the model. Chords, percussion and noise have their own pitch behaviour.
-- On 21, leave AUX mix and Width at zero. Play a fresh key with Decay at 15, then at 88. Hold it long enough to hear the ring. Give the Field envelope enough sustain.
-- Play your usual chords or patterns. If you add effects, mention which ones. If you hear a click, a dropout or a sudden loss of sound, stop and note what you heard.
+- Load a preset with **Synth → Shift + 1–8**. Release Shift, choose **twine24** with blue and a preset with ochre. Tap a piano key. How does the volume compare with your usual synth?
+- On **21 Modal resonator**, leave AUX mix and Width at 0. Play a note with Decay at 15, then play it again at 88. Hold the key both times and listen for the longer ring. If the sound cuts off too soon, check the sustain on T2.
+- Try a chord with a favourite effect. If you hear a click or the sound cuts out, mention the effect and what you were doing at the time.
 
-## One optional report
+## Save a report if you like
 
-Leave the Field on. Release the keys and let the tails fade. Wait about five seconds. T1 shows **v12 LOG** after the current timing reaches the logger. If the unit shows a warning and still responds, collect before restarting.
+Let the last note fade, release Shift and look at the top left of T1. When you see **v12 LOG**, give the Field about five seconds to save. Leave it on. If it shows a warning and still responds, try to save the report before restarting.
 
-1. Disconnect the installer tab. Open the downloaded **Twine24-Report.html** in desktop Chrome with the Field connected in play mode.
-2. Select **Read OP-1 & save report** and allow MIDI and SysEx. Alternatively, use **save logs** in Open Field and drop the original ZIP into the reader locally. If a summary is incomplete, wait a minute and try again without replaying.
-3. Review the text summary. The offline reader keeps model timings, control settings and relevant warnings. It does not upload anything. Keep the original ZIP, raw logs and device identifiers private.
-4. [Share a finding](https://github.com/klaut/twine24/issues/new/choose). Mention what you heard even if the numbers look fine.
+Open [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v12-beta/Twine24-Report.html) in desktop Chrome. Look for **v10–v12** in the top right. If a message asks for “v10 LOG or v11 LOG”, you have the old reader. It ignores v12 readings. You can use the same session or saved ZIP in the new reader.
 
-The reader cannot measure audible quality, T2 Volume or whole-device headroom. A six-voice reading can include voices still ringing after release. Individual peaks and combined peaks can occur at different times.
+- **If you saved the logs already**, drop the original Open Field ZIP onto the reader. You can also click **Open saved logs** and choose the ZIP.
+- **If the Field is connected by USB**, disconnect the installer tab and keep the Field in play mode. Click **Read OP-1 & save report**. Allow MIDI and SysEx if asked.
 
-## Evidence for this version
+The reader saves **twine24-v12-results.txt** on your computer. If a model is missing, wait a minute and try again over USB without playing anything else. Twine24 repeats the readings while the Field stays on.
+
+Read the text file before sharing it. It lists the models, peak processing times, knob settings and any warnings the reader recognised. Nothing is uploaded. Keep the original ZIP and device logs private.
+
+## What the numbers mean
+
+The report counts voices that are still ringing after you release the keys. Six voices can be a chord, several overlapping notes or both. The busiest moment for a single voice and the busiest moment for the whole chord can happen at different times.
+
+The readings cover Twine24’s synthesis only. They can’t tell us how much room is left for effects, how loud the preset was or whether you heard a click.
+
+## What we’ve tested
+
+On an OP-1 Field, models **01–13** sounded clean in a v12 session. All 13 reached six voices, including notes fading out. An earlier v11 session covered **09–22** and also sounded clean. Neither report showed a shutdown warning. We still want to hear how the other models play in v12, especially **23 Snare drum** and **24 Hi-hat**.
 
 - On the desktop, all 24 embedded presets were decoded from the built pack, checked for neutral tuning and rendered at C1, C4 and A4. Tests also covered 96 FM patches, 144,000 changing blocks, simultaneous voices, release tails, screen bounds and report parsing. USB tests used a simulated device.
 - At matching controls, the v12 synthesis output matched the v11 desktop baseline across 123,904 stereo blocks. Blackfin simulator results matched the v11 timing runs. A simulator cannot predict the remaining real-time audio budget of a loaded Field.
-- On hardware, **v8** previously switched off under load on Particles and Snare. Later versions changed the implementation. In **v11**, models 09 through 22 were heard cleanly in a session with 905 note starts. Twelve models reached six voices, including release tails. The report had no shutdown warning. The largest combined synthesis reading was 233,555 cycles on model 20. One session cannot certify every model or configuration.
-- **v12** carries the same synthesis code with new preset defaults. Please help confirm preset installation, loudness, live control response, polyphony and use with effects. No final stability claim is made.
+- On v8, Particles and Snare could switch off under load. The code has changed since then. The v12 pack uses the same synthesis code as v11 and adds the numbered presets. More testing with different effects, settings and other packs will help us understand where the limits are.
