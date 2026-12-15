@@ -1,8 +1,15 @@
 # Twine24 controls
 
-On T1, blue selects the model. Ochre, grey and orange correspond to Harmonics, Timbre and Morph on Plaits.
+On **T1**, turn **blue** to select a model. The tables show the label and function of each knob.
 
-[Back to the Plaits model map](../README.md#plaits-to-twine24)
+| | Blue | Ochre | Grey | Orange |
+|---|---|---|---|---|
+| T1 | Model | Harmonics | Timbre | Morph |
+| Hold Shift | AUX mix | Width | Tune | Level |
+
+With **Width** at 0, set **AUX mix** to 0 for OUT or 100 for AUX.
+
+[Find a model](../README.md#plaits-to-twine24) · [Shift controls](../manual.md#hold-shift-on-t1)
 
 ![Models 01-03 on T1](../pictures/01-03.png)
 
@@ -10,9 +17,10 @@ On T1, blue selects the model. Ochre, grey and orange correspond to Harmonics, T
 
 Plaits · Yellow 1 · Analog waves with a filter
 
-- **Ochre · Resonance** Sets filter resonance and slope.
-- **Grey · Cutoff** Sets the filter cutoff frequency.
-- **Orange · Shape** Selects the waveform and adds a sub-octave at either end.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Resonance** | **Cutoff** | **Shape** |
+| Sets filter resonance and slope. | Sets the filter cutoff frequency. | Selects the waveform and adds a sub-octave at either end. |
 
 **AUX** · High-pass filter output.
 
@@ -20,9 +28,10 @@ Plaits · Yellow 1 · Analog waves with a filter
 
 Plaits · Yellow 2 · Phase distortion and modulation
 
-- **Ochre · Ratio** Sets the frequency ratio of the two oscillators.
-- **Grey · Index** Sets the amount of phase modulation.
-- **Orange · Skew** Adjusts the shape of the phase distortion.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Ratio** | **Index** | **Skew** |
+| Sets the frequency ratio of the two oscillators. | Sets the amount of phase modulation. | Adjusts the shape of the phase distortion. |
 
 **AUX** · The two oscillators without sync.
 
@@ -30,9 +39,10 @@ Plaits · Yellow 2 · Phase distortion and modulation
 
 Plaits · Yellow 3 · 6-operator FM · basses and synths
 
-- **Ochre · Patch** Selects one of 32 patches for the next note.
-- **Grey · Bright** Adjusts FM brightness.
-- **Orange · Speed** Higher settings lengthen attack and decay.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Patch** | **Bright** | **Speed** |
+| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -42,9 +52,10 @@ Plaits · Yellow 3 · 6-operator FM · basses and synths
 
 Plaits · Yellow 4 · 6-operator FM · keys, plucks and percussion
 
-- **Ochre · Patch** Selects one of 32 patches for the next note.
-- **Grey · Bright** Adjusts FM brightness.
-- **Orange · Speed** Higher settings lengthen attack and decay.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Patch** | **Bright** | **Speed** |
+| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -52,9 +63,10 @@ Plaits · Yellow 4 · 6-operator FM · keys, plucks and percussion
 
 Plaits · Yellow 5 · 6-operator FM · organs, pads, strings and brass
 
-- **Ochre · Patch** Selects one of 32 patches for the next note.
-- **Grey · Bright** Adjusts FM brightness.
-- **Orange · Speed** Higher settings lengthen attack and decay.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Patch** | **Bright** | **Speed** |
+| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -62,9 +74,10 @@ Plaits · Yellow 5 · 6-operator FM · organs, pads, strings and brass
 
 Plaits · Yellow 6 · Wave terrain
 
-- **Ochre · Terrain** Selects the wave terrain.
-- **Grey · Radius** Sets the radius of the scan.
-- **Orange · Offset** Moves the centre of the scan.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Terrain** | **Radius** | **Offset** |
+| Selects the wave terrain. | Sets the radius of the scan. | Moves the centre of the scan. |
 
 **AUX** · Sine wave modulated by the terrain.
 
@@ -74,9 +87,10 @@ Plaits · Yellow 6 · Wave terrain
 
 Plaits · Yellow 7 · String machine
 
-- **Ochre · Chord** Selects the chord.
-- **Grey · Tone+FX** Adjusts brightness and chorus. Chorus is lowest at 50.
-- **Orange · Register** Sets the balance between octaves.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Chord** | **Tone+FX** | **Register** |
+| Selects the chord. | Adjusts brightness and chorus. Chorus is lowest at 50. | Sets the balance between octaves. |
 
 **AUX** · Second channel of the string ensemble.
 
@@ -84,9 +98,10 @@ Plaits · Yellow 7 · String machine
 
 Plaits · Yellow 8 · Square waves and arpeggios
 
-- **Ochre · Chord** Selects the chord for the arpeggio.
-- **Grey · Pattern** Sets note order and octave range.
-- **Orange · Wave** Changes the pulse waveform.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Chord** | **Pattern** | **Wave** |
+| Selects the chord for the arpeggio. | Sets note order and octave range. | Changes the pulse waveform. |
 
 **AUX** · Triangle-wave bass.
 
@@ -94,9 +109,10 @@ Plaits · Yellow 8 · Square waves and arpeggios
 
 Plaits · Green 1 · Classic analog waves
 
-- **Ochre · Detune** Tunes the second oscillator. At 50, both are in unison.
-- **Grey · Pulse** Adjusts pulse width and oscillator sync.
-- **Orange · Saw** Changes the sawtooth waveform.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Detune** | **Pulse** | **Saw** |
+| Tunes the second oscillator. At 50, both are in unison. | Adjusts pulse width and oscillator sync. | Changes the sawtooth waveform. |
 
 **AUX** · Difference between the two oscillators.
 
@@ -106,9 +122,10 @@ Plaits · Green 1 · Classic analog waves
 
 Plaits · Green 2 · Waveshaping and wavefolding
 
-- **Ochre · Shaper** Selects the waveform before folding.
-- **Grey · Fold** Sets the amount of wavefolding.
-- **Orange · Asymmetry** Adjusts waveform symmetry.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Shaper** | **Fold** | **Asymmetry** |
+| Selects the waveform before folding. | Sets the amount of wavefolding. | Adjusts waveform symmetry. |
 
 **AUX** · Alternate wavefolder.
 
@@ -116,9 +133,10 @@ Plaits · Green 2 · Waveshaping and wavefolding
 
 Plaits · Green 3 · 2-operator FM
 
-- **Ochre · Ratio** Sets the frequency ratio of the two operators.
-- **Grey · Index** Sets the amount of FM.
-- **Orange · Feedback** Selects the feedback path and amount. At 50 it’s off.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Ratio** | **Index** | **Feedback** |
+| Sets the frequency ratio of the two operators. | Sets the amount of FM. | Selects the feedback path and amount. At 50 it’s off. |
 
 **AUX** · Sub-oscillator one octave down.
 
@@ -126,9 +144,10 @@ Plaits · Green 3 · 2-operator FM
 
 Plaits · Green 4 · Granular formant synthesis
 
-- **Ochre · Ratio** Sets the frequency ratio between the formants.
-- **Grey · Formant** Shifts both formant frequencies together.
-- **Orange · Shape** Sets the shape of each grain.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Ratio** | **Formant** | **Shape** |
+| Sets the frequency ratio between the formants. | Shifts both formant frequencies together. | Sets the shape of each grain. |
 
 **AUX** · Second voice synced to the note.
 
@@ -138,9 +157,10 @@ Plaits · Green 4 · Granular formant synthesis
 
 Plaits · Green 5 · Harmonic oscillator
 
-- **Ochre · Bumps** Groups the harmonics into more or fewer peaks.
-- **Grey · Centroid** Selects which harmonics to emphasise.
-- **Orange · Slope** Sets the width of each group.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Bumps** | **Centroid** | **Slope** |
+| Groups the harmonics into more or fewer peaks. | Selects which harmonics to emphasise. | Sets the width of each group. |
 
 **AUX** · Organ output with eight harmonics.
 
@@ -148,9 +168,10 @@ Plaits · Green 5 · Harmonic oscillator
 
 Plaits · Green 6 · Wavetable synthesis
 
-- **Ochre · Bank** Selects the bank and sets the blend between waves.
-- **Grey · Row** Selects the row in the wavetable.
-- **Orange · Column** Selects the column in the wavetable.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Bank** | **Row** | **Column** |
+| Selects the bank and sets the blend between waves. | Selects the row in the wavetable. | Selects the column in the wavetable. |
 
 **AUX** · Reduced-resolution wavetable output.
 
@@ -158,9 +179,10 @@ Plaits · Green 6 · Wavetable synthesis
 
 Plaits · Green 7 · Four-note chords
 
-- **Ochre · Chord** Selects the chord.
-- **Grey · Inversion** Sets chord inversion and octave.
-- **Orange · Wave** Selects the waveform for the chord.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Chord** | **Inversion** | **Wave** |
+| Selects the chord. | Sets chord inversion and octave. | Selects the waveform for the chord. |
 
 **AUX** · Root note only.
 
@@ -170,9 +192,10 @@ Plaits · Green 7 · Four-note chords
 
 Plaits · Green 8 · Speech synthesis
 
-- **Ochre · Voice** Selects the voice or word bank.
-- **Grey · Register** Shifts the formant frequencies.
-- **Orange · Sound** Selects a vowel or a word.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Voice** | **Register** | **Sound** |
+| Selects the voice or word bank. | Shifts the formant frequencies. | Selects a vowel or a word. |
 
 **AUX** · Voice excitation signal.
 
@@ -180,9 +203,10 @@ Plaits · Green 8 · Speech synthesis
 
 Plaits · Red 1 · Swarm of sawtooth waves
 
-- **Ochre · Spread** Sets the pitch range of the oscillators.
-- **Grey · Density** Sets how often a new note starts.
-- **Orange · Length** Sets the duration of each note.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Spread** | **Density** | **Length** |
+| Sets the pitch range of the oscillators. | Sets how often a new note starts. | Sets the duration of each note. |
 
 **AUX** · Sine waves at the same pitches.
 
@@ -190,9 +214,10 @@ Plaits · Red 1 · Swarm of sawtooth waves
 
 Plaits · Red 2 · Filtered noise
 
-- **Ochre · Mode** Selects the filter type.
-- **Grey · Clock** Sets the noise generator’s clock rate.
-- **Orange · Resonance** Sets filter resonance.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Mode** | **Clock** | **Resonance** |
+| Selects the filter type. | Sets the noise generator’s clock rate. | Sets filter resonance. |
 
 **AUX** · Two band-pass filters in parallel.
 
@@ -202,9 +227,10 @@ Plaits · Red 2 · Filtered noise
 
 Plaits · Red 3 · Dust passing through filters
 
-- **Ochre · Spread** Sets the pitch range of the particles.
-- **Grey · Density** Sets the rate at which particles are generated.
-- **Orange · Space / Q** Controls reverb below 50 and filter resonance above 50.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Spread** | **Density** | **Space / Q** |
+| Sets the pitch range of the particles. | Sets the rate at which particles are generated. | Controls reverb below 50 and filter resonance above 50. |
 
 **AUX** · Unfiltered impulses.
 
@@ -212,9 +238,10 @@ Plaits · Red 3 · Dust passing through filters
 
 Plaits · Red 4 · Inharmonic string modelling
 
-- **Ochre · Material** Adjusts the spacing of the string’s overtones.
-- **Grey · Bright** Adjusts the brightness of the pluck.
-- **Orange · Decay** Sets the decay time of the string.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Material** | **Bright** | **Decay** |
+| Adjusts the spacing of the string’s overtones. | Adjusts the brightness of the pluck. | Sets the decay time of the string. |
 
 **AUX** · The pluck before it excites the string.
 
@@ -222,9 +249,10 @@ Plaits · Red 4 · Inharmonic string modelling
 
 Plaits · Red 5 · Modal resonator
 
-- **Ochre · Structure** Sets the spacing of the resonant frequencies.
-- **Grey · Bright** Adjusts the brightness of the strike.
-- **Orange · Decay** Sets the decay time of the resonator.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Structure** | **Bright** | **Decay** |
+| Sets the spacing of the resonant frequencies. | Adjusts the brightness of the strike. | Sets the decay time of the resonator. |
 
 **AUX** · The strike before it enters the resonator.
 
@@ -234,9 +262,10 @@ Plaits · Red 5 · Modal resonator
 
 Plaits · Red 6 · Analog bass drum
 
-- **Ochre · Hit+Drive** Adjusts attack below 50 and overdrive above 50.
-- **Grey · Tone** Sets the brightness of the attack.
-- **Orange · Decay** Sets the drum’s decay time.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Hit+Drive** | **Tone** | **Decay** |
+| Adjusts attack below 50 and overdrive above 50. | Sets the brightness of the attack. | Sets the drum’s decay time. |
 
 **AUX** · Alternate kick with a pitch envelope.
 
@@ -244,9 +273,10 @@ Plaits · Red 6 · Analog bass drum
 
 Plaits · Red 7 · Analog snare drum
 
-- **Ochre · Snappy** Sets the balance between the drum shell and the snare wires.
-- **Grey · Tone** Adjusts the tone of the shell.
-- **Orange · Decay** Sets the decay time of the snare.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Snappy** | **Tone** | **Decay** |
+| Sets the balance between the drum shell and the snare wires. | Adjusts the tone of the shell. | Sets the decay time of the snare. |
 
 **AUX** · Alternate snare with two oscillators and noise.
 
@@ -254,8 +284,9 @@ Plaits · Red 7 · Analog snare drum
 
 Plaits · Red 8 · Analog hi-hat
 
-- **Ochre · Noise** Sets the balance between the oscillators and noise.
-- **Grey · Cutoff** Sets the high-pass filter cutoff.
-- **Orange · Decay** Sets the decay time of the hi-hat.
+| Ochre | Grey | Orange |
+|---|---|---|
+| **Noise** | **Cutoff** | **Decay** |
+| Sets the balance between the oscillators and noise. | Sets the high-pass filter cutoff. | Sets the decay time of the hi-hat. |
 
 **AUX** · Alternate hi-hat oscillator.

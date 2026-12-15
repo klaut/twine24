@@ -27,7 +27,7 @@ presets = [
 models = []
 for i, (
     (_, name, *labels),
-    (n, sound, a, b, c, aux, note, target, listen),
+    (n, _original, sound, a, b, c, aux, note, target, listen),
 ) in enumerate(zip(rows, entries), 1):
     assert int(n) == i and presets[i - 1] == [i, 50, 50, 50, 0, 0, 24, 95]
     models.append(
@@ -47,20 +47,9 @@ states = ["normal", "shift", "pending", "logged", "over", "room"]
 
 
 def plaits_map():
-    """Match each Plaits LED and name in the README with the Field's controls."""
-    mapping = []
-    for line in (ROOT / "README.md").read_text().splitlines():
-        if not line.startswith(("| Yellow ", "| Green ", "| Red ")):
-            continue
-        led, name, preset, *controls = [c.strip() for c in line.split("|")[1:-1]]
-        bank, row = divmod(len(mapping), 8)
-        model = models[len(mapping)]
-        assert led == ("Yellow", "Green", "Red")[bank] + f" {row + 1}"
-        assert preset.startswith(f"[{model['n']} {model['name'].lower()}]")
-        assert controls == list(model["labels"]), (led, controls, model["labels"])
-        mapping.append((led, name))
-    assert len(mapping) == 24
-    return mapping
+    """Pair the Plaits panel LEDs with the models in firmware order."""
+    colours = ("Yellow", "Green", "Red")
+    return [(f"{colours[i // 8]} {i % 8 + 1}", row[1]) for i, row in enumerate(entries)]
 
 
 def make():

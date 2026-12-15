@@ -31,31 +31,37 @@ const blocks=manual.cards.flatMap(x=>x.blocks);
 const legends=blocks.filter(b=>b.kind==="knobs");
 assert.equal(legends.length,2);
 for(const {rows} of legends) assert.deepEqual(rows.map(r=>r.knob),["blue","ochre","grey","orange"]);
-// A model map is a table, not a separate control legend. Check the
-// exact rows after parsing, since oversize manuals can be truncated.
-const tables=manual.cards.filter(c=>c.blocks.some(b=>b.kind==="table"));
-const names=readFileSync("docs/sounds.md","utf8").split("\n")
-    .filter(line=>line.startsWith("## ")).map(line=>line.slice(3));
-const map=readFileSync("README.md","utf8").split("\n")
+// The installer drops columns after the fourth. Check each rendered cell,
+// including Orange, against the model definitions used by the pack.
+const tables=blocks.filter(b=>b.kind==="table");
+const reference=readFileSync("docs/sounds.md","utf8").split("\n## ").slice(1);
+const readme=readFileSync("README.md","utf8").split("\n")
     .filter(line=>/^\| (Yellow|Green|Red) /.test(line))
     .map(line=>line.split("|").slice(1,-1).map(cell=>cell.trim()));
-assert.equal(names.length,24);
-assert.equal(map.length,24);
+const models=readFileSync("plaits_data.py","utf8").match(/MODELS = """([^"]+)"""/)[1]
+    .split("\n").map(line=>line.split("|").slice(1));
+const words=cell=>cell.map(r=>r.text).join("")
+    .replace(/[\u00ad\u200b]/g,"").replaceAll("\u00a0"," ");
+assert.equal(models.length,24);
+assert.equal(reference.length,24);
+assert.equal(readme.length,24);
 assert.equal(tables.length,3);
-tables.forEach((card,bank)=>{
-    assert(card.title.startsWith(["Yellow","Green","Red"][bank]));
-    const {head,rows}=card.blocks.find(b=>b.kind==="table");
-    assert.equal(head.length,3);
+for(const [bank,{head,rows}] of tables.entries()){
+    assert.deepEqual(head.map(words),["Twine24","Ochre","Grey","Orange"]);
     assert.equal(rows.length,8);
-    rows.forEach(([light,model,controls],i)=>{
-        assert.equal(light[0].text,String(i+1));
-        assert.equal(model[0].text,names[bank*8+i]);
-        const [led,original,,...labels]=map[bank*8+i];
-        assert.equal(led,card.title.split(" ")[0]+" "+(i+1));
-        assert.equal(light.slice(1).map(r=>r.text).join("")," · "+original);
-        assert.equal(controls.map(r=>r.text).join(""),labels.join(" · "));
+    rows.forEach((row,i)=>{
+        const index=bank*8+i;
+        const led=["Yellow","Green","Red"][bank]+" "+(i+1);
+        const [name,...labels]=models[index];
+        const title=String(index+1).padStart(2,"0")+" "+name;
+        const anchor=title.toLowerCase().replaceAll(" ","-");
+        assert.deepEqual(row.map(words),[title+" ("+led+")",...labels]);
+        assert.deepEqual(readme[index],[led,`[${title}](docs/sounds.md#${anchor})`,...labels]);
+        assert(reference[index].startsWith(title+"\n"));
+        assert(reference[index].includes("| Ochre | Grey | Orange |"));
+        assert(reference[index].includes("| **"+labels.join("** | **")+"** |"));
     });
-});
+}
 assert.equal(manual.cards.at(-1).title,"Presets and volume");
 assert(blocks.length<400);
 await of.downloadPicture(entry,get);

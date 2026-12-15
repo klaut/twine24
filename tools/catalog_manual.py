@@ -1,94 +1,130 @@
-"""Build the Open Field manual and the detailed control reference."""
+"""Build the Open Field manual, README table and detailed control reference."""
 
 from guide_data import ROOT, models, plaits_map
 
-# Open Field renders the four-colour lists as knob legends.
+mapping = plaits_map()
+colours = ("Ochre", "Grey", "Orange")
+
+# Open Field displays four columns at most. Keep the LED with the model
+# in the first cell so Orange is visible on every row.
+# Soft hyphens let narrow screens wrap long labels without changing
+# their spelling or shortening them in the desktop view.
+wraps = {
+    "Resonance": "Reso\u00adnance", "Tone+FX": "Tone+\u200bFX",
+    "Register": "Regis\u00adter", "Asymmetry": "Asym\u00admetry",
+    "Feedback": "Feed\u00adback", "Centroid": "Cen\u00adtroid",
+    "Inversion": "Inver\u00adsion", "Structure": "Struc\u00adture",
+    "Hit+Drive": "Hit+\u200bDrive", "Material": "Mate\u00adrial",
+}
 s = """# Twine24
 
-Twine24 is a six-voice port of Mutable Instruments’ Plaits for the OP-1 Field. Each of the 24 models has its own preset.
+Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. You can play up to six notes at once. Each model has its own preset.
 
 ## Load a preset
 
 1. In **Synth**, press **Shift + 1–8** to choose a slot. Release Shift.
-2. Select **twine24** with `blue` and a preset with `ochre`.
+2. Turn `blue` to **twine24**. Turn `ochre` to the preset you want.
 3. Press **T1** to edit the sound.
 
-Each preset starts with Harmonics, Timbre and Morph at **50** and Tune at **0**.
+Each preset starts with the three sound controls at **50** and Tune at **0**. The effect and LFO are off by default.
 
-## T1 · Plaits controls
+## T1 controls
 
-- `blue` **Model** changes the model without resetting the other controls.
+Turn `blue` to change models and keep your settings. The other three knobs correspond to Harmonics, Timbre and Morph on Plaits.
+
+T1 shows the control names for the selected model. On **19 Particles**, these are **Spread**, **Density** and **Space / Q**.
+
+- `blue` **Model**
 - `ochre` **Harmonics**
 - `grey` **Timbre**
 - `orange` **Morph**
-
-T1 shows what each Plaits control does for the selected model.
-
-On **19 Particles**, **Spread** sets the pitch range, **Density** sets the particle rate and **Space / Q** adjusts reverb below 50 and filter resonance above 50.
 
 ![T1 on 19 Particles](pictures/playing.png)
 
 ## Hold Shift on T1
 
-Hold **Shift** to adjust the output and tuning. Release it to return to the model controls.
+Hold **Shift** to adjust the mix, tuning and volume. Release Shift to return to the model controls.
 
-- `blue` **AUX mix** blends the two Plaits outputs. With Width at 0, AUX mix 0 selects OUT and 100 selects AUX.
-- `ochre` **Width** sets stereo separation. At 0 both channels use the same mix. At 100 OUT goes left and AUX goes right.
+- `blue` **AUX mix** blends the main output (OUT) and the second output (AUX).
+- `ochre` **Width** sets the stereo separation.
 - `grey` **Tune** transposes by up to 24 semitones in either direction.
 - `orange` **Level** sets the synth volume.
+
+With **Width** at 0, both channels use the same mix. Set **AUX mix** to 0 for OUT, 50 for an equal mix or 100 for AUX.
+
+With **Width** at 100, OUT goes to the left channel and AUX to the right.
 
 ![Shift controls on 19 Particles](pictures/shift.png)
 
 ## Plaits to Twine24
 
-Count the LEDs on Plaits from the top. The third red LED is **19 Particles**. The original 16 models start at **09 Virtual analog**. Models **01–08** were added in Plaits 1.2.
+Twine24 includes all 24 Plaits models. Models **01–08** were introduced in Plaits 1.2. Models **09–24** are the original 16.
 
-The last column lists the T1 controls in knob order, `ochre`, `grey`, then `orange`.
+On **T1**, turn `blue` to select a model. The tables below show what each of the other three knobs controls.
+
+If you use Plaits, the first column also shows the LED colour and position, counting from the top.
 
 """
-
-mapping = plaits_map()
-for bank, colour in enumerate(("Yellow", "Green", "Red")):
-    offset = bank * 8
-    s += f"## {colour} LEDs · {offset + 1:02} to {offset + 8:02}\n\n"
-    if bank == 0:
-        s += "Models **03–05** each have 32 FM patches. Select a patch with `ochre`. The change takes effect on the next note.\n\n"
-    s += "| Plaits | Twine24 | T1 controls |\n|---|---|---|\n"
-    for j in range(8):
-        i = offset + j
+for start in range(0, 24, 8):
+    s += f"## Models {start + 1:02}–{start + 8:02}\n\n"
+    s += "| Twine24 | Ochre | Grey | Orange |\n|---|---|---|---|\n"
+    for i in range(start, start + 8):
         m = models[i]
-        controls = " · ".join(m["labels"])
-        s += f"| **{j+1}** · {mapping[i][1]} | **{m['n']} {m['name']}** | {controls} |\n"
+        led = mapping[i][0].replace(" ", "\u00a0")
+        cells = [wraps.get(label, label) for label in m["labels"]]
+        s += f"| **{m['n']} {m['name']}** ({led}) | " + " | ".join(cells) + " |\n"
     s += "\n"
+    if start == 0:
+        s += "On models **03–05**, `ochre` selects one of 32 FM patches. The new patch applies to the next note you play.\n\n"
 
-s += """## What changes on the Field?
+s += """## Using Twine24 on the Field
 
-The keyboard sets pitch and triggers notes. Use **T2** for the envelope, **T3** for effects and **T4** for the LFO.
+Use **T2** for the envelope, **T3** for effects and **T4** for the LFO. To keep the envelope and effects from another synth, press **Shift + T1** and select **twine24**.
 
-Twine24 uses the Field’s modulation controls in place of CV inputs. It doesn’t support drone mode or loading custom Plaits data.
+The keyboard controls pitch and triggers notes. Twine24 uses the Field’s modulation controls in place of CV inputs. It doesn’t support drone mode or custom Plaits data.
 
 ## Presets and volume
 
-**Keep the current envelope and effects** by selecting **twine24** with **Shift + T1**. To reset the controls, reload a numbered preset with **Shift + 1–8**.
+**Missing presets?** After installation, give the Field a few seconds to save the presets, then restart it.
 
-**Missing presets?** After installation, give the Field a few seconds to save them, then restart it.
+To **reset a model**, press **Shift + 1–8** in Synth and reload its numbered preset.
 
-**Preset volume** is separate from Level. On T2, hold Shift and turn `orange` to adjust Volume.
+**Preset volume** is separate from Level on T1. To adjust it, hold Shift on T2 and turn `orange`.
 
 [Controls for each model](https://github.com/klaut/twine24/blob/main/docs/sounds.md) · [PDF manual](https://github.com/klaut/twine24/blob/main/Twine24.pdf) · [Report a problem](https://github.com/klaut/twine24/issues/new/choose)
 """
 (ROOT / "manual.md").write_text(s)
 
-details = ["# Twine24 controls",
-           "On T1, blue selects the model. Ochre, grey and orange correspond to Harmonics, Timbre and Morph on Plaits.",
-           "[Back to the Plaits model map](../README.md#plaits-to-twine24)"]
+# Keep the README table in the same order as the pack's model selector.
+readme = ROOT / "README.md"
+text = readme.read_text()
+start = text.index("| Plaits LED |")
+end = text.index("\n\n", start)
+table = ["| Plaits LED | Twine24 | Ochre | Grey | Orange |", "|---|---|---|---|---|"]
+for (led, _), model in zip(mapping, models):
+    name = f"{model['n']} {model['name']}"
+    anchor = name.lower().replace(" ", "-")
+    link = f"[{name}](docs/sounds.md#{anchor})"
+    table.append("| " + " | ".join([led, link, *model["labels"]]) + " |")
+readme.write_text(text[:start] + "\n".join(table) + text[end:])
+
+details = [
+    "# Twine24 controls",
+    "On **T1**, turn **blue** to select a model. The tables show the label and function of each knob.",
+    "| | Blue | Ochre | Grey | Orange |\n|---|---|---|---|---|\n"
+    "| T1 | Model | Harmonics | Timbre | Morph |\n"
+    "| Hold Shift | AUX mix | Width | Tune | Level |",
+    "With **Width** at 0, set **AUX mix** to 0 for OUT or 100 for AUX.",
+    "[Find a model](../README.md#plaits-to-twine24) · [Shift controls](../manual.md#hold-shift-on-t1)",
+]
 for i, m in enumerate(models):
     if i % 3 == 0:
         span = f"{m['n']}-{models[i+2]['n']}"
         details.append(f"![Models {span} on T1](../pictures/{span}.png)")
     led, name = mapping[i]
     details.extend([f"## {m['n']} {m['name']}", f"Plaits · {led} · {name}"])
-    details.append("\n".join(f"- **{colour} · {label}** {desc}"
-                             for colour, label, desc in zip(["Ochre", "Grey", "Orange"], m["labels"], m["knobs"])))
+    cells = [f"**{label}**" for label in m["labels"]]
+    details.append("| " + " | ".join(colours) + " |\n|---|---|---|\n"
+                   "| " + " | ".join(cells) + " |\n| " + " | ".join(m["knobs"]) + " |")
     details.append("**AUX** · " + m["aux"] + ".")
 (ROOT / "docs/sounds.md").write_text("\n\n".join(details) + "\n")

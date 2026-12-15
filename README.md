@@ -2,13 +2,13 @@
 
 # Twine24
 
-**Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and gives you all 24 Plaits models, with up to six voices.
+**Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and includes all 24 models. You can play up to six notes at once.
 
 **[Download twine24.pack · v15 beta](https://github.com/klaut/twine24/releases/download/v15-beta/twine24.pack)**
 
 On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs → Beta](https://lap0573.github.io/open-field/#beta/twine24). You can update an earlier version in place.
 
-**What’s new in v15?** Chords on **09 Virtual Analog** take less processing power. If you switch to an FM bank while a note fades, the bank waits for the next key press before starting a new note.
+**What’s new in v15?** **09 Virtual analog** uses less CPU when you play chords. Switching to **03–05** while a note fades no longer triggers a new note.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
@@ -28,58 +28,64 @@ On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Pack
 2. Plug the Field into your computer by USB. Click **connect** in the [installer](https://lap0573.github.io/open-field/), then open **Packs → Beta** and add **Twine24**. If you downloaded the file, use **Add your own** and select `twine24.pack` instead.
 3. Check the list of changes, send them and follow the prompts on the Field. Wait for the installer to verify the transfer.
 4. Once the Field has started, give it a few seconds to save the presets. Turn it off and on once more.
-5. Press **Synth**. Hold **Shift** and press any sound key from **1 to 8**. Choose a slot you’re happy to change. Let go of Shift, turn **blue** to **twine24** and use **ochre** to pick a sound. Tap a piano key to hear it.
+5. In **Synth**, press **Shift + 1–8** to choose a slot. Release Shift. Turn **blue** to **twine24** and **ochre** to the preset you want. Press **T1** to edit it.
 
 ## Plaits to Twine24
 
-Find the colour and position of the lit LED on Plaits, counting from the top. For example, the third red LED is **19 particles**. Select a preset name for its controls and AUX output.
+Twine24 includes all 24 Plaits models. Models **01–08** were introduced in [Plaits 1.2](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/firmware/). Models **09–24** are the [original 16](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/#synthesis-models).
 
-The eight models added in [Plaits 1.2](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/firmware/) come first. If you know the [original 16 models](https://pichenettes.github.io/mutable-instruments-documentation/modules/plaits/manual/#synthesis-models), start at **09 virtual analog**.
+On **T1**, turn **blue** to select a model. The table shows what the other three knobs control. Select a model name for the full list of controls and its AUX output.
 
-On T1, **blue** selects the model. **Ochre**, **grey** and **orange** correspond to **Harmonics**, **Timbre** and **Morph** on Plaits. The last three columns show the labels on the Field.
+If you use Plaits, the first column gives the colour and position of the LED, counting from the top.
 
-Hold **Shift** on T1 and turn **blue** to blend the main sound with AUX, **ochre** to adjust stereo width, **grey** to transpose in semitones or **orange** to set the synth’s level.
+| Plaits LED | Twine24 | Ochre | Grey | Orange |
+|---|---|---|---|---|
+| Yellow 1 | [01 Filtered analog](docs/sounds.md#01-filtered-analog) | Resonance | Cutoff | Shape |
+| Yellow 2 | [02 Phase distortion](docs/sounds.md#02-phase-distortion) | Ratio | Index | Skew |
+| Yellow 3 | [03 Six operator A](docs/sounds.md#03-six-operator-a) | Patch | Bright | Speed |
+| Yellow 4 | [04 Six operator B](docs/sounds.md#04-six-operator-b) | Patch | Bright | Speed |
+| Yellow 5 | [05 Six operator C](docs/sounds.md#05-six-operator-c) | Patch | Bright | Speed |
+| Yellow 6 | [06 Wave terrain](docs/sounds.md#06-wave-terrain) | Terrain | Radius | Offset |
+| Yellow 7 | [07 String machine](docs/sounds.md#07-string-machine) | Chord | Tone+FX | Register |
+| Yellow 8 | [08 Chiptune](docs/sounds.md#08-chiptune) | Chord | Pattern | Wave |
+| Green 1 | [09 Virtual analog](docs/sounds.md#09-virtual-analog) | Detune | Pulse | Saw |
+| Green 2 | [10 Waveshaping](docs/sounds.md#10-waveshaping) | Shaper | Fold | Asymmetry |
+| Green 3 | [11 Two operator FM](docs/sounds.md#11-two-operator-fm) | Ratio | Index | Feedback |
+| Green 4 | [12 Granular formants](docs/sounds.md#12-granular-formants) | Ratio | Formant | Shape |
+| Green 5 | [13 Additive](docs/sounds.md#13-additive) | Bumps | Centroid | Slope |
+| Green 6 | [14 Wavetable](docs/sounds.md#14-wavetable) | Bank | Row | Column |
+| Green 7 | [15 Chords](docs/sounds.md#15-chords) | Chord | Inversion | Wave |
+| Green 8 | [16 Speech](docs/sounds.md#16-speech) | Voice | Register | Sound |
+| Red 1 | [17 Swarm](docs/sounds.md#17-swarm) | Spread | Density | Length |
+| Red 2 | [18 Filtered noise](docs/sounds.md#18-filtered-noise) | Mode | Clock | Resonance |
+| Red 3 | [19 Particles](docs/sounds.md#19-particles) | Spread | Density | Space / Q |
+| Red 4 | [20 Inharmonic string](docs/sounds.md#20-inharmonic-string) | Material | Bright | Decay |
+| Red 5 | [21 Modal resonator](docs/sounds.md#21-modal-resonator) | Structure | Bright | Decay |
+| Red 6 | [22 Bass drum](docs/sounds.md#22-bass-drum) | Hit+Drive | Tone | Decay |
+| Red 7 | [23 Snare drum](docs/sounds.md#23-snare-drum) | Snappy | Tone | Decay |
+| Red 8 | [24 Hi-hat](docs/sounds.md#24-hi-hat) | Noise | Cutoff | Decay |
 
-| Plaits LED | Plaits sound | Twine24 preset | Ochre | Grey | Orange |
-|---|---|---|---|---|---|
-| Yellow 1 | Analog waves with a filter | [01 filtered analog](docs/sounds.md#01-filtered-analog) | Resonance | Cutoff | Shape |
-| Yellow 2 | Phase distortion and modulation | [02 phase distortion](docs/sounds.md#02-phase-distortion) | Ratio | Index | Skew |
-| Yellow 3 | 6-operator FM · basses and synths | [03 six operator a](docs/sounds.md#03-six-operator-a) | Patch | Bright | Speed |
-| Yellow 4 | 6-operator FM · keys, plucks and percussion | [04 six operator b](docs/sounds.md#04-six-operator-b) | Patch | Bright | Speed |
-| Yellow 5 | 6-operator FM · organs, pads, strings and brass | [05 six operator c](docs/sounds.md#05-six-operator-c) | Patch | Bright | Speed |
-| Yellow 6 | Wave terrain | [06 wave terrain](docs/sounds.md#06-wave-terrain) | Terrain | Radius | Offset |
-| Yellow 7 | String machine | [07 string machine](docs/sounds.md#07-string-machine) | Chord | Tone+FX | Register |
-| Yellow 8 | Square waves and arpeggios | [08 chiptune](docs/sounds.md#08-chiptune) | Chord | Pattern | Wave |
-| Green 1 | Classic analog waves | [09 virtual analog](docs/sounds.md#09-virtual-analog) | Detune | Pulse | Saw |
-| Green 2 | Waveshaping and wavefolding | [10 waveshaping](docs/sounds.md#10-waveshaping) | Shaper | Fold | Asymmetry |
-| Green 3 | 2-operator FM | [11 two operator fm](docs/sounds.md#11-two-operator-fm) | Ratio | Index | Feedback |
-| Green 4 | Granular formant synthesis | [12 granular formants](docs/sounds.md#12-granular-formants) | Ratio | Formant | Shape |
-| Green 5 | Harmonic oscillator | [13 additive](docs/sounds.md#13-additive) | Bumps | Centroid | Slope |
-| Green 6 | Wavetable synthesis | [14 wavetable](docs/sounds.md#14-wavetable) | Bank | Row | Column |
-| Green 7 | Four-note chords | [15 chords](docs/sounds.md#15-chords) | Chord | Inversion | Wave |
-| Green 8 | Speech synthesis | [16 speech](docs/sounds.md#16-speech) | Voice | Register | Sound |
-| Red 1 | Swarm of sawtooth waves | [17 swarm](docs/sounds.md#17-swarm) | Spread | Density | Length |
-| Red 2 | Filtered noise | [18 filtered noise](docs/sounds.md#18-filtered-noise) | Mode | Clock | Resonance |
-| Red 3 | Dust passing through filters | [19 particles](docs/sounds.md#19-particles) | Spread | Density | Space / Q |
-| Red 4 | Inharmonic string modelling | [20 inharmonic string](docs/sounds.md#20-inharmonic-string) | Material | Bright | Decay |
-| Red 5 | Modal resonator | [21 modal resonator](docs/sounds.md#21-modal-resonator) | Structure | Bright | Decay |
-| Red 6 | Analog bass drum | [22 bass drum](docs/sounds.md#22-bass-drum) | Hit+Drive | Tone | Decay |
-| Red 7 | Analog snare drum | [23 snare drum](docs/sounds.md#23-snare-drum) | Snappy | Tone | Decay |
-| Red 8 | Analog hi-hat | [24 hi-hat](docs/sounds.md#24-hi-hat) | Noise | Cutoff | Decay |
+On models **03–05**, **ochre** selects one of 32 FM patches. The new patch applies to the next note you play.
 
-Each of the three six-operator FM models has 32 patches. Select a patch with **ochre**. It takes effect on the next note.
+## Changing models and presets
 
-## Two ways to change sounds
+- Turn **blue** on T1 to change models and keep your settings.
+- Load a preset with **Shift + 1–8** to start with all three sound controls at 50 and Tune at 0. FX and LFO are off by default.
+- To use Twine24 with another synth’s envelope and effects, press **Shift + T1** and select **twine24**.
 
-- **Start fresh.** Press **Shift + 1–8** in Synth and load a numbered preset. All three sound knobs start at 50, Tune is 0, and effects and the LFO are off.
-- **Keep your settings.** Turn **blue** on T1 to change the model and leave the other knobs where they are. If you’re coming from a different synth, **Shift + T1** lets you choose Twine24 and keep the slot’s envelope, volume and effects.
+## T1 controls
 
-Hold **Shift** on T1 to see **AUX mix**, **Width**, **Tune** and **Level**. At Width 0, AUX mix selects OUT at 0, AUX at 100 and a blend in between.
+| | Blue | Ochre | Grey | Orange |
+|---|---|---|---|---|
+| T1 | Model | Harmonics | Timbre | Morph |
+| Hold Shift | AUX mix | Width | Tune | Level |
 
-## If something seems wrong
+**AUX mix** blends the two Plaits outputs. **Width** sets their stereo separation. **Tune** transposes in semitones. **Level** sets the synth volume. [More on the Shift controls](manual.md#hold-shift-on-t1)
+
+## Troubleshooting
 
 - **Too quiet?** Check the main volume. Then go to T2, hold Shift and turn orange to raise the preset’s Volume.
-- **Engine there but no presets?** If you see Twine24 under Shift + T1, try the extra restart in step 4. Open Field normally needs 44 free user preset slots to add 24 sounds and leave 20 free. A custom preset limit can change that. Open Field leaves existing files alone and skips a twine24 folder you made yourself.
+- **Engine there but no presets?** If Twine24 appears under Shift + T1, restart the Field once more. Open Field normally needs 44 free user preset slots to add 24 sounds and leave 20 free. A custom preset limit can change that. Open Field leaves existing files alone and skips a twine24 folder you made yourself.
 - **Need to start without packs?** Hold Help while switching on until the startup screen appears. This skips packs for one start. You can remove Twine24 in the installer. Its presets can stay on disk.
 
 ## How close is it to Plaits?

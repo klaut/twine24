@@ -45,7 +45,7 @@ python3 tools/catalog_manual.py
 node tests/catalog.mjs
 ```
 
-Edit [the control descriptions and audio examples](docs/models.txt) and run the commands above to update the guides. The installer uses the short [manual](manual.md), generated from the README map and T1 labels. The [control reference](docs/sounds.md) and PDF share the same control descriptions. The screen generator uses Twine24 and Open Field's public paint routines, with simulated timing values in the status examples. The audition driver generates the paired clips on a desktop from the real voice code. It uses a short fade and the same gain for all clips.
+Edit [the control descriptions and audio examples](docs/models.txt) and run the commands above to update the guides. The installer uses the short [manual](manual.md). Open Field displays up to four columns, so the Plaits LED shares a column with the Twine24 model. The script also updates the README table and the [control reference](docs/sounds.md). Both guides and the PDF use the T1 labels from the pack. The screen generator uses Twine24 and Open Field's public paint routines, with simulated timing values in the status examples. The audition driver generates the paired clips on a desktop from the real voice code. It uses a short fade and the same gain for all clips.
 
 To run the two browser tests, install Playwright Core and set CHROME to the absolute path of a Chromium-family executable. Run `node tests/player.mjs` and `node tests/reader.mjs`. The tests require no physical MIDI device.
 
