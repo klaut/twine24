@@ -1,5 +1,5 @@
 #pragma once
-// Twine24 v14. Aggregate counters only. No audio, pitches, note lists or
+// Twine24 v15. Aggregate counters only. No audio, pitches, note lists or
 // buffer addresses are kept. All storage is static and zeroed by the loader.
 namespace twine_meter {
 using Word = unsigned;
@@ -135,8 +135,8 @@ static void emit(Word model, const Summary &s, bool complete) {
     for (int i = 0; i < 24; ++i)
         if (sums[i].calls)
             models |= 1u << i;
-    op1f_log(3, "../src/twine24.cpp", 14,
-             "M%u TW14 %u %u %u %u %u %u %u %u %u %u %u %u %u "
+    op1f_log(3, "../src/twine24.cpp", 15,
+             "M%u TW15 %u %u %u %u %u %u %u %u %u %u %u %u %u "
              "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u END",
              models, model, s.calls, s.starts, s.phase[0], s.phase[1], s.phase[2],
              a & 255, (a >> 8) & 255, (a >> 16) & 255, a >> 24,
@@ -154,8 +154,8 @@ static Word cursor;
 static const char *status(int model) {
     Word i = model - 1;
     if (!sums[i].calls)
-        return "v14";
-    return timers[i].logged == sums[i].calls ? "v14 LOG" : "v14 ...";
+        return "v15";
+    return timers[i].logged == sums[i].calls ? "v15 LOG" : "v15 ...";
 }
 // Poll from the card frame, including when a different screen is up. Emit
 // at most one line per frame. A model gets a first checkpoint, at most one

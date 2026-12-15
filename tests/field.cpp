@@ -33,7 +33,7 @@ int op1f_stage(const Op1fCard *, unsigned index) {
 }
 __attribute__((format(printf,4,5)))
 void op1f_log(int level, const char *file, int line, const char *format, ...) {
-    assert(level == 3 && strstr(file,"twine24.cpp") && line == 14);
+    assert(level == 3 && strstr(file,"twine24.cpp") && line == 15);
     char log[220];
     va_list args;
     va_start(args, format);
@@ -188,6 +188,28 @@ int main() {
         meter_end(nullptr);
         assert(slot.voice.gate);
     }
+    // The Field can keep a released voice alive across a model switch.
+    // None of the seven FM envelopes may see that as a new press.
+    for (int next : {3, 4, 5}) {
+        values[0] = 9;
+        b.events = OP1F_VOICE_BEGINS | OP1F_VOICE_ENDS;
+        render(&b);
+        meter_end(nullptr);
+        assert(!slot.voice.gate && slot.awake == 2);
+        values[0] = next;
+        b.events = 0;
+        render(&b);
+        meter_end(nullptr);
+        assert(!slot.voice.gate && slot.awake == 2);
+        for (int j = 0; j < 7; ++j)
+            assert(slot.voice.s.v[j] == 3);
+        b.events = OP1F_VOICE_BEGINS;
+        render(&b);
+        meter_end(nullptr);
+        assert(slot.voice.gate && slot.awake == 1);
+        assert(slot.voice.s.v[0] != 3);
+    }
+    puts("Switching released voices to all three FM banks keeps the gate closed until retrigger.");
     // The two peaks are independent of the selected model and survive
     // the engine being disabled. No text may overlap the base's notice.
     auto recordPeak = [](int id, unsigned begin, unsigned end) {

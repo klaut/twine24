@@ -4,7 +4,7 @@
   "status": "listed",
   "stage": "beta",
   "categories": ["synths"],
-  "description": "Play 24 Plaits models with six voices. Turn three knobs to shape FM keys, vocal tones, plucked strings, rain-like particles and drums.",
+  "description": "A six-voice port of Mutable Instruments' Plaits with all 24 models.",
   "repository": "https://github.com/klaut/twine24",
   "follow": "main",
   "path": "twine24.pack",

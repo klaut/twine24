@@ -1,6 +1,15 @@
 {
   "changes": [
     {
+      "version": 15,
+      "date": "2026-12-15",
+      "items": [
+        "09 Virtual Analog uses less processing power when several notes ring out together. You still have all six voices.",
+        "Switching to FM models 03, 04 or 05 while a note fades no longer starts a new note.",
+        "Find all 24 sounds in the manual by the colour and position of the light on Plaits. The report reader now covers v10 through v15."
+      ]
+    },
+    {
       "version": 14,
       "date": "2026-12-13",
       "items": [

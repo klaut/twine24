@@ -75,38 +75,54 @@ __attribute__((noinline)) void analog() {
     // The upper half of Morph shares a ramp and a flat notch.
     const short *ramp = m < 48 ? variable_saw + 257 * m : saw_ramp;
     int edge = m < 48 ? 257 : saw_edge[m - 48];
-    for (int i = 0; i < N; i++) {
-        u32 p = s.ph[0] += f, q = s.ph[1] += second;
-        s.ph[2] += i1;
-        s.ph[3] += i2;
-        s.ph[4] += sqf;
-        if (p < f) {
-            s.ph[2] = scale(p, sync_ratio[t]);
-            s.ph[4] = scale(p, syncRatio);
-        }
-        // Plaits starts AUX's second sync master a quarter cycle ahead.
-        // Without the offset, centre detune nulls the two oscillators.
-        u32 other = q + 0x40000000u;
-        if (other < second)
-            s.ph[3] = scale(other, sync_ratio[t]);
-        int pulseWave = int(s.ph[4] >> 17) < pw ? -32767 : 32767;
-        int k = q >> 24;
-        int v = m < 48 ? interp(ramp, k, (q >> 9) & 32767)
-                       : mix(k < edge ? ramp[k] : 19114,
-                             k == 255       ? ramp[0]
-                             : k + 1 < edge ? ramp[k + 1]
-                                            : 19114,
-                             (q >> 9) & 32767);
-        a[i] = mul(pulseWave, mul(g1, 9830)) + mul(v, g2);
-        int u[2];
-        for (int j = 0; j < 2; j++) {
-            u32 phase = s.ph[2 + j];
-            u[j] = shape < 16384 ? mix(tri(phase), saw(phase), 2 * shape)
-                                 : mix(saw(phase), int(phase >> 17) < widths[j] ? -32767 : 32767,
-                                       2 * shape - 32768);
-        }
-        b[i] = (u[1] - u[0]) >> 1;
+    // Both sync masters advance independently. Keep the running phases
+    // local, so the inner loops need no voice-state loads or stores.
+    const u32 step = f, ratio = sync_ratio[t];
+    const int pulseGain = mul(g1, 9830);
+    const int low = mul(-32767, pulseGain), high = mul(32767, pulseGain);
+    u32 p = s.ph[0], q = s.ph[1], pulse = s.ph[4];
+    for (int i = 0; i < N; ++i) {
+        p += step;
+        q += second;
+        pulse += sqf;
+        if (p < step)
+            pulse = scale(p, syncRatio);
+        const int k = q >> 24, frac = (q >> 9) & 32767;
+        // Below 48 the table already includes the wrapped endpoint.
+        int v = k + 1 < edge ? interp(ramp, k, frac)
+                             : mix(k < edge ? ramp[k] : 19114, k == 255 ? ramp[0] : 19114, frac);
+        a[i] = (int(pulse >> 17) < pw ? low : high) + mul(v, g2);
     }
+    s.ph[4] = pulse;
+    p = s.ph[0];
+    // AUX's second sync master is a quarter cycle ahead.
+    q = s.ph[1] + 0x40000000u;
+    u32 x = s.ph[2], y = s.ph[3];
+    const int blend = 2 * shape & 32767;
+    const int w0 = widths[0], w1 = widths[1];
+    for (int i = 0; i < N; ++i) {
+        p += step;
+        q += second;
+        x += i1;
+        y += i2;
+        if (p < step)
+            x = scale(p, ratio);
+        if (q < second)
+            y = scale(q, ratio);
+        int u, v;
+        if (shape < 16384) {
+            u = mix(tri(x), saw(x), blend);
+            v = mix(tri(y), saw(y), blend);
+        } else {
+            u = mix(saw(x), int(x >> 17) < w0 ? -32767 : 32767, blend);
+            v = mix(saw(y), int(y >> 17) < w1 ? -32767 : 32767, blend);
+        }
+        b[i] = (v - u) >> 1;
+    }
+    s.ph[0] = p;
+    s.ph[1] = q - 0x40000000u;
+    s.ph[2] = x;
+    s.ph[3] = y;
 }
 __attribute__((noinline)) void shaping() {
     int slopeQ = 3072 + ((mag(M - 16384) * 5) >> 5);

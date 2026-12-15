@@ -1,4 +1,4 @@
-// Accept only complete v10 through v14 summary lines. Never put unfiltered log text into
+// Accept only complete v10 through v15 summary lines. Never put unfiltered log text into
 // the page or the downloaded file. All output labels come from the build.
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
@@ -16,8 +16,11 @@ function missingLog(incomplete,mentioned,source) {
     if(source==="active") return "No Twine24 measurements arrived. If the engine is off, check the red Twine24 row in PERFS. You don’t need to play again.";
     return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
 }
+// Scanning, waiting for the next checkpoint and decoding must agree.
+const recordPrefix = /\bTW(1[0-5])\s+/;
+const recordPattern = new RegExp(recordPrefix.source + "((?:\\d{1,10}[ \\t]+){30})END\\s*$");
 function parseRecord(line) {
-    const match = /\bTW(10|11|12|13|14)\s+((?:\d{1,10}[ \t]+){30})END\s*$/.exec(line);
+    const match = recordPattern.exec(line);
     if (!match) return null;
     const f = match[2].trim().split(/\s+/).map(Number);
     if (f.some(n => n > 0xffffffff)) return null;
@@ -44,7 +47,7 @@ function readSession({parts,source,limited=false}) {
     for (const data of parts) {
         for (const line of decode(data).split(/\r?\n/)) {
             if (/twine24/i.test(line)) mentioned=true;
-            if (/\bTW1[01234]\s/.test(line)) {
+            if (recordPrefix.test(line)) {
                 const row = parseRecord(line);
                 if (row) {
                     if(version && version!==row.version) throw Error("This log contains two Twine24 versions. Choose a single session.");
@@ -164,7 +167,7 @@ const shutdownLine=/engine: 'twine24' is switched off|usage: 'twine24' is off|gu
 function hasReading(bytes) {
     return decode(bytes).split(/\r?\n/).some(line=>
         shutdownLine.test(line)
-        || (/\bTW1[01234]\s/.test(line) && parseRecord(line)));
+        || parseRecord(line));
 }
 async function waitForReading(client,list,parts,sleep) {
     const names=list.names;
@@ -248,9 +251,9 @@ async function usb() {
             // v10 needs the entire continuation chain.
             for(const line of decode(f.data).split(/\r?\n/)){
                 if (shutdownLine.test(line)) sawReason=true;
-                if(!/\bTW1[1234] /.test(line))continue;
+                if(!recordPrefix.test(line))continue;
                 const row=parseRecord(line);
-                if(row){sawOff ||= row.off;expected|=row.mask;found|=1<<(row.id-1);}
+                if(row && row.version!=="10"){sawOff ||= row.off;expected|=row.mask;found|=1<<(row.id-1);}
             }
             if(expected && expected===found && (!sawOff || sawReason))break;
         }

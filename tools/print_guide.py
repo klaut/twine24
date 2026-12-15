@@ -3,7 +3,7 @@
 import math
 
 import pymupdf
-from guide_data import OUT, ROOT, models
+from guide_data import OUT, ROOT, models, plaits_map
 from PIL import Image
 from pypdf import PdfReader
 from reportlab.lib.colors import HexColor
@@ -81,7 +81,7 @@ for name, source in [
 c = canvas.Canvas(str(book), pagesize=(W, H), invariant=1, pageCompression=1)
 c.setAuthor("klaut")
 c.setTitle("Twine24  /  A guide to Plaits on the OP-1 Field")
-c.setSubject("Open Field 0.50 • OP-1 Field • Community beta v14")
+c.setSubject("Open Field 0.50 / 0.51 • OP-1 Field • Community beta v15")
 
 
 def rect(x, y, w, h, fill):
@@ -147,7 +147,7 @@ def base(key, title, n, section="PLAYER’S GUIDE", colour=blue):
         dot(31 + j * 11, 625, col, 3.15)
     text(83, 628, "MODEL INDEX", 9, mono, blue)
     link("index", 20, 610, 149, 37)
-    text(428, 628, f"BETA 14    /    {n:02}     ", 9, mono, grey, True)
+    text(428, 628, f"BETA 15    /    {n:02}     ", 9, mono, grey, True)
     if n > 1:
         link("page" + str(n - 1), 235, 611, 89, 34)
     if n < 32:
@@ -178,14 +178,14 @@ rect(0, 0, W, H, paper)
 c.bookmarkPage("page1")
 c.addOutlineEntry("Twine24", "page1")
 text(28, 31, "KLAUT     /     OPEN FIELD", 10, mono, blue)
-text(428, 31, "BETA 14", 10, mono, grey, True)
+text(428, 31, "BETA 15", 10, mono, grey, True)
 line(45)
 text(21, 149, "twine24", 101, bold)
 text(28, 182, "A guide to Plaits on the OP-1 Field", 19, sans)
 braid(c, 44, H - 335, 368)
 line(472)
 text(28, 496, "OP-1 FIELD", 10, mono, blue)
-text(428, 496, "OS 1.7.3    /    OPEN FIELD 0.50", 10, mono, grey, True)
+text(428, 496, "OS 1.7.3    /    OPEN FIELD 0.50 / 0.51", 10, mono, grey, True)
 for x, num, label, key in [
     (28, "02", "Start here", "install"),
     (174, "04", "Find a sound", "index"),
@@ -212,7 +212,7 @@ section(
     175,
     "01",
     "Add the pack",
-    "With Open Field 0.50 installed, connect the Field by USB. Open the installer below and click Connect. In Packs, click + and choose twine24.pack. Check the changes, send them and press T1 to confirm. Wait for the installer to finish.",
+    "Connect your Field by USB. Open the Open Field installer and click Connect. Under Packs, open Beta and add Twine24. If you have the file, use Add your own instead. Check the changes, send them and follow the prompts on the Field.",
 )
 section(
     281,
@@ -224,16 +224,16 @@ section(
     371,
     "03",
     "Play your first note",
-    "Press Synth. Hold Shift and press a sound key from 1 to 8. Let go of Shift. Turn blue to twine24 and ochre to 09 virtual analog. Tap a piano key to hear it.",
+    "In Synth, press Shift + 1–8 to choose a slot. Release Shift. Select twine24 with blue and a preset with ochre. Press T1 to edit the sound.",
 )
 section(
     471,
     "04",
     "Switch models or reset the sound",
-    "Turn blue on T1 to change models and keep the other knob settings. To start over, load the numbered preset again. To keep another synth’s envelope, volume and effects, press Shift + T1 and choose twine24.",
+    "Blue changes the model without resetting the other controls. Reload a numbered preset to reset them. To keep your current envelope and effects, press Shift + T1 and select twine24.",
 )
 text(28, 577, "GET TWINE24.PACK", 10, mono, blue)
-web(home + "/releases/download/v14-beta/twine24.pack", 24, 561, 104, 26)
+web(home + "/releases/download/v15-beta/twine24.pack", 24, 561, 104, 26)
 text(153, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
 web(site, 148, 561, 130, 26)
 text(428, 577, "MISSING PRESETS?  /  31", 10, mono, blue, True)
@@ -245,7 +245,7 @@ shot("19-normal", 28, 107, 400)
 para(
     28,
     272,
-    "Turn blue to 19 Particles. Hold a key. Ochre spreads the drops apart in pitch, grey sets how often you hear them and orange adds echoes below 50. The large labels show what each knob does.",
+    "Blue selects the model. Ochre, grey and orange control Harmonics, Timbre and Morph. On 19, these are Spread, Density and Space / Q.",
     398,
     11.5,
     15,
@@ -255,7 +255,7 @@ link("live", 28, 323, 400, 210)
 para(
     28,
     489,
-    "Hold Shift on T1. Blue blends the two sounds, ochre sets stereo width, grey changes the pitch and orange sets the level. Release Shift and grey controls Density again. See page 29 for the four Shift controls.",
+    "Hold Shift on T1. Blue sets AUX mix, ochre sets Width, grey sets Tune and orange sets Level. Release Shift to return to the model controls.",
     398,
     11.5,
     15,
@@ -264,7 +264,7 @@ line(544)
 para(
     28,
     566,
-    "Try the examples on pages 5 to 28 with Shift released. Start with the numbered preset. C4 is middle C and C3 is the C one octave below it.",
+    "Pages 5–28 list the controls and AUX output for each model. Page 29 covers the four Shift controls.",
     397,
     11.3,
     15,
@@ -277,7 +277,7 @@ h1("Find a sound")
 para(
     28,
     113,
-    "Tap a name to go to its controls and playing example. If you use Plaits, count the coloured lights from the top. The third red light is 19 Particles.",
+    "Select a model to see its controls. Count the LEDs on Plaits from the top. The third red LED corresponds to 19 Particles.",
     392,
     11,
     14,
@@ -326,6 +326,7 @@ for j, d in enumerate(models):
     text(426, y, f"{j + 5:02}", 10, mono, blue, True)
     link("model" + d["n"], 28, y - 13, 400, 18)
 end()
+mapping = plaits_map()
 for j, d in enumerate(models):
     n = d["n"]
     col = ["#996118", "#28745A", "#C13E2B"][j // 8]
@@ -334,7 +335,8 @@ for j, d in enumerate(models):
     )
     text(28, 83, n, 21, mono, col)
     text(75, 84, d["name"], 28, bold, limit=355)
-    text(28, 108, d["sound"], 11.8, sans, grey, limit=406)
+    led, original = mapping[j]
+    text(28, 108, f"Plaits  /  {led}  /  {original}", 11.5, sans, grey, limit=406)
     shot(n + "-normal", 28, 124, 400)
     for k, (label, words) in enumerate(zip(d["labels"], d["knobs"])):
         y = 289 + k * 23
@@ -353,13 +355,17 @@ for j, d in enumerate(models):
         dot(303, 407 + k * 15, palette[k], 3.3)
         text(315, 410 + k * 15, label, 10, mono, grey)
     line(485)
-    text(28, 507, "TRY THIS   /   " + d["note"], 10, mono, col)
-    for pos, (name, v) in enumerate(zip(["Ochre", "Grey", "Orange"], d["target"])):
-        x = 172 + 85 * pos
-        dot(x, 503, palette[pos + 1], 3.6)
-        text(x + 9, 507, name, 10.5, bold)
-        text(x + 48, 507, str(v), 11, mono, ink)
-    assert para(28, 533, d["listen"], 398, 12.2, 16) < 600
+    text(28, 508, "PLAITS", 10, mono, col)
+    text(172, 508, "T1", 10, mono, col)
+    text(279, 508, "TWINE24", 10, mono, col)
+    for k, (knob, colour, label) in enumerate(zip(
+        ("Harmonics", "Timbre", "Morph"), ("Ochre", "Grey", "Orange"), d["labels"]
+    )):
+        y = 531 + k * 23
+        text(28, y, knob, 11.5, bold)
+        dot(177, y - 4, palette[k + 1], 4)
+        text(189, y, colour, 11.5)
+        text(279, y, label, 11.5, bold)
     end()
 base("live", "Shift controls", 29)
 h1("Hold Shift on T1")
@@ -368,19 +374,19 @@ for j, (label, s) in enumerate(
     [
         (
             "Blue    /    AUX mix",
-            "Try 20 Inharmonic string with Width at 0. Set AUX mix to 0 to hear the ringing string (OUT), 100 for just the pluck (AUX) or 50 for a blend of both.",
+            "Blends the two Plaits outputs. With Width at 0, AUX mix selects OUT at 0, AUX at 100 and an equal mix at 50.",
         ),
         (
             "Ochre    /    Width",
-            "At 0 you hear the same blend in both ears. At 100 you hear OUT on the left and AUX on the right. Try this on 07 String machine with headphones.",
+            "Controls stereo separation. At 0, both channels carry the same mix. At 100, OUT goes to the left channel and AUX to the right.",
         ),
         (
             "Grey    /    Tune",
-            "Leave Tune at 0 for normal pitch. Turn grey up to 12 to play an octave higher. Each step is one semitone, up to two octaves either way.",
+            "Transposes by up to 24 semitones in either direction. The default is 0.",
         ),
         (
             "Orange    /    Level",
-            "Level sets how loud Twine24 plays. Presets start at 95. If the whole preset is quiet, check the main volume, then hold Shift on T2 and turn orange to raise Volume.",
+            "Sets the synth level. The default is 95. To adjust the preset volume separately, hold Shift on T2 and turn orange.",
         ),
     ]
 ):
@@ -407,11 +413,11 @@ para(
 for k, (mode, title, body) in enumerate(
     [
         ("04-try", "Choosing an FM sound", "On 03, 04 and 05, turn ochre to pick a patch, then play a new note. Here 04 is set to E.PIANO 1."),
-        ("19-normal", "v14", "You haven’t played this model yet. Tap a key to get the first reading."),
-        ("19-pending", "v14 ...", "The latest reading is still pending. Let the note fade and wait a moment."),
+        ("19-normal", "v15", "You haven’t played this model yet. Tap a key to get the first reading."),
+        ("19-pending", "v15 ...", "The latest reading is still pending. Let the note fade and wait a moment."),
         (
             "19-logged",
-            "v14 LOG",
+            "v15 LOG",
             "The Field has a new reading. Give it a few seconds to save before you open the reader.",
         ),
     ]
@@ -468,7 +474,7 @@ text(28, 586, "OPEN FIELD USER GUIDE", 9.8, mono, blue)
 web("https://github.com/LaP0573/open-field/blob/main/docs/guide.md", 28, 569, 232, 25)
 end()
 base("test", "Share a test", 32)
-h1("Tell me what you hear")
+h1("Report a problem")
 para(
     28,
     115,
@@ -480,8 +486,8 @@ para(
 section(
     182,
     "01",
-    "Describe the sound",
-    "What did you play? A useful example might be “On 21, I held middle C. Changing Decay from 15 to 88 made the bell ring much longer.” Mention any effects you used.",
+    "List your settings",
+    "Include the model number, the settings you changed and any effects or sequencer you used.",
 )
 section(
     284,
@@ -493,13 +499,13 @@ section(
     400,
     "03",
     "Review before sharing",
-    "Read twine24-v14-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps you heard. Those won’t show up in the report.",
+    "Read twine24-v15-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps you heard. Those won’t show up in the report.",
 )
 text(
     28, 504, "SEND FEEDBACK    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
 )
 web(home + "/issues/new/choose", 26, 486, 405, 24)
-web(home + "/releases/download/v14-beta/Twine24-Report.html", 64, 268, 265, 23)
+web(home + "/releases/download/v15-beta/Twine24-Report.html", 64, 268, 265, 23)
 line(527)
 para(
     28,

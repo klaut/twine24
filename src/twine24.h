@@ -209,7 +209,10 @@ struct Voice {
             // stream across retriggers so repeated strikes vary naturally.
             if (fresh || change || !(next == 7 || next == 17 || next == 18 || next == 19 || next == 22))
                 s.random = 0xa53121f7u ^ step;
-            gate = true;
+            // A model change resets its DSP but does not press the key again.
+            // Keep the gate closed for a voice already in the Field release.
+            if (start || fresh)
+                gate = true;
             velocity = limit(vel, 0, 127);
         }
         if (end)
@@ -344,7 +347,7 @@ struct Voice {
                 b[i] = mix(a[i], b[i], (k + i) << 8);
             s.v[snareFade] -= N;
         }
-        if (!mainOnly && change)
+        if (change)
             stereo<false, true>(out, l, r, level);
         else
             stereo<mainOnly, false>(out, l, r, level);
@@ -377,13 +380,30 @@ struct Voice {
             return;
         }
 #endif
+        // With Width and AUX down both channels are identical after the
+        // first interpolated sample. Preserve the previous stereo pair for
+        // that one sample, even when the controls just went back to mono.
+        if (mainOnly) {
+            int prev = mul(a[0], level);
+            out[0] = (left + prev) * 32768;
+            out[1] = (right + prev) * 32768;
+            out[2] = out[3] = prev * 65536;
+            for (int i = 1; i < N; ++i) {
+                int u = mul(a[i], level);
+                out[4 * i] = out[4 * i + 1] = (prev + u) * 32768;
+                out[4 * i + 2] = out[4 * i + 3] = u * 65536;
+                prev = u;
+            }
+            left = right = prev;
+            return;
+        }
         const int l0 = left, r0 = right;
         int prevL = left, prevR = right;
         for (int i = 0; i < N; i++) {
             int x = a[i], y = b[i];
-            int u = mul(mainOnly ? x : mix(x, y, l), level);
-            int v = mainOnly ? u : mul(mix(x, y, r), level);
-            if (!mainOnly && change && i < 32) {
+            int u = mul(mix(x, y, l), level);
+            int v = mul(mix(x, y, r), level);
+            if (change && i < 32) {
                 u = mix(l0, u, i * 1024);
                 v = mix(r0, v, i * 1024);
             }

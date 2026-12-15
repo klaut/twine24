@@ -46,6 +46,23 @@ for i, (
 states = ["normal", "shift", "pending", "logged", "over", "room"]
 
 
+def plaits_map():
+    """Match each Plaits LED and name in the README with the Field's controls."""
+    mapping = []
+    for line in (ROOT / "README.md").read_text().splitlines():
+        if not line.startswith(("| Yellow ", "| Green ", "| Red ")):
+            continue
+        led, name, preset, *controls = [c.strip() for c in line.split("|")[1:-1]]
+        bank, row = divmod(len(mapping), 8)
+        model = models[len(mapping)]
+        assert led == ("Yellow", "Green", "Red")[bank] + f" {row + 1}"
+        assert preset.startswith(f"[{model['n']} {model['name'].lower()}]")
+        assert controls == list(model["labels"]), (led, controls, model["labels"])
+        mapping.append((led, name))
+    assert len(mapping) == 24
+    return mapping
+
+
 def make():
     from PIL import Image
 
