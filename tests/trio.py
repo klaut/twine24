@@ -1,4 +1,4 @@
-"""Compare 24 models and measure six 09 voices against the v14 assembly. No Field mixer or stock synths."""
+"""Compare 24 models and measure six 09 voices against the v15 assembly. No Field mixer or stock synths."""
 
 from pathlib import Path
 import sys
@@ -73,11 +73,11 @@ for driver, expected in [
         "14f5f99dc09259736b5cc194fc38e52487410b820ba9da0c71bdfa7eb91c2673",
     ),
 ]:
-    a = run(baseline, "v14", driver)
-    assert hashlib.sha256(a).hexdigest() == expected, "unexpected v14 audio"
+    a = run(baseline, "v15", driver)
+    assert hashlib.sha256(a).hexdigest() == expected, "unexpected v15 audio"
     b = run(root / "build/twine24.s", "candidate", driver)
     assert a == b, driver
     print(
-        f"{driver}: {len(b) // 8:,} stereo frames match v14. SHA-256 {expected}",
+        f"{driver}: {len(b) // 8:,} stereo frames match v15. SHA-256 {expected}",
         flush=True,
     )

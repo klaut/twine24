@@ -16,7 +16,14 @@ ROOT = Path(__file__).resolve().parent
 OF = Path(os.environ.get("OPEN_FIELD", ROOT / "vendor/open-field")).resolve()
 MI = ROOT / "vendor/eurorack"
 OUT = ROOT / "build"
-OFREV = "4c3f408cb63a356295971354ff3aa857a8bae1c3"
+SDK_RELEASES = {
+    "4c3f408cb63a356295971354ff3aa857a8bae1c3": (76, "0.50"),
+    "a5d46203dd5187777137c0f19181d7e1fa56fecb": (77, "0.51"),
+    "789ebd1231be9c07b0d95767aa5393101bf393ae": (79, "0.52"),
+    "8d344622a32afdff0f9839d565d50fd87c120534": (81, "0.53"),
+    # The updated installer and pack tools use the same released base.
+    "fe8798b72abfe8eb54187adfa84e8b64581f657d": (81, "0.53"),
+}
 MI_REV = "f4cfa7697095a28d292bff758beb51deb49b5a86"
 ST_REV = "e3bd7c9cc00e4364166f9905c0509b6ffd0535ec"
 XY_REV = "f10f6bdc397b2766bb02ee68041687fcc478bdd1"
@@ -220,7 +227,7 @@ static const struct Knob {{const char* label; int top, start;}} knobs[] = {{{spe
 ''')
     data = {
         "name": name,
-        "version": 15,
+        "version": 16,
         "interface": 1,
         "build": "build_mi_" + name,
         "sources": [str(src), str(asm)],
@@ -233,8 +240,11 @@ static const struct Knob {{const char* label; int top, start;}} knobs[] = {{{spe
 
 
 def build():
+    sdk = sp.check_output(["git", "rev-parse", "HEAD"], cwd=OF, text=True).strip()
+    if sdk not in SDK_RELEASES:
+        raise RuntimeError("Select a pinned Open Field SDK from SDK_RELEASES")
     for repo, rev in [
-        (OF, OFREV),
+        (OF, sdk),
         (OF / "open-xy", XY_REV),
         (MI, MI_REV),
         (MI / "stmlib", ST_REV),
@@ -246,11 +256,11 @@ def build():
     base = (OF / "builder/base.pack").read_bytes()
     manifest = json.loads((OF / "builder/base-pack.json").read_text())
     if (
-        manifest["version"] != 76
-        or manifest["release"] != "0.50"
+        (manifest["version"], manifest["release"]) != SDK_RELEASES[sdk]
+        or len(base) != manifest["bytes"]
         or hashlib.sha256(base).hexdigest() != manifest["sha256"]
     ):
-        raise RuntimeError("Expected 0.50 base 76")
+        raise RuntimeError("The base must match the pinned SDK release")
     header = pack_build.parse(base)[0]
     exports = dict(header["lists"]["exports"])
     OUT.mkdir(exist_ok=True)

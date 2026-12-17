@@ -1,4 +1,4 @@
-"""Make a small tester download using only the explicitly listed release files."""
+"""Make the optional release download using only the explicitly listed release files."""
 
 from hashlib import sha256
 from pathlib import Path
@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 out = root / "dist"
 out.mkdir(exist_ok=True)
-name = "Twine24-v15-beta"
+name = "Twine24-v16"
 files = [
     "START HERE.txt",
     "twine24.pack",
@@ -26,7 +26,7 @@ def digest(p):
 
 assert (
     digest(root / "twine24.pack")
-    == "a0fe5675c0f3869e50141962d1a267428006c8e503bd072ac9cd0198ef83bffd"
+    == "11419acb9d02d70ecd3f9f715d1d5ea6c04a03c3e7d21b9e6c73a6a5d05b33be"
 )
 
 
@@ -39,7 +39,7 @@ files.append("SHA256SUMS")
 archive = out / (name + ".zip")
 with ZipFile(archive, "w") as z:
     for f in files:
-        item = ZipInfo(name + "/" + f, (2026, 12, 15, 0, 0, 0))
+        item = ZipInfo(name + "/" + f, (2026, 12, 16, 0, 0, 0))
         item.external_attr = 0o100644 << 16
         item.compress_type = ZIP_DEFLATED
         z.writestr(item, (root / f).read_bytes())

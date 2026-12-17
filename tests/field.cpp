@@ -33,7 +33,7 @@ int op1f_stage(const Op1fCard *, unsigned index) {
 }
 __attribute__((format(printf,4,5)))
 void op1f_log(int level, const char *file, int line, const char *format, ...) {
-    assert(level == 3 && strstr(file,"twine24.cpp") && line == 15);
+    assert(level == 3 && strstr(file,"twine24.cpp") && line == 16);
     char log[220];
     va_list args;
     va_start(args, format);

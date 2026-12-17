@@ -1,4 +1,4 @@
-# Try Twine24 v15 on your Field
+# Try Twine24 v16 on your Field
 
 Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
 
@@ -15,14 +15,14 @@ If the sound cuts out, there’s no need to make it happen again. If the Field s
 
 ## Save a report if you like
 
-1. Let the last note fade. Release Shift on T1 and look for **v15 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
+1. Let the last note fade. Release Shift on T1 and look for **v16 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
 2. Keep the Field connected by USB in play mode. Click **disconnect** in the Open Field installer.
-3. Download [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v15-beta/Twine24-Report.html) or use the copy from the v15 ZIP. Open it in desktop Chrome. Check for **v10–v15** in the top right.
+3. Download [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v16/Twine24-Report.html) or use the copy from the v16 ZIP. Open it in desktop Chrome. Check for **v10–v16** in the top right.
 4. Click **Read OP-1 & save report**. Allow MIDI and SysEx access if asked. It can take about a minute if the Field just started a new log file.
 
 If you already saved a ZIP with Open Field’s **save logs** button, drop it onto the reader. If it shows an older session or a model is missing, try the USB button while the Field is still on. You don’t need to play again.
 
-The reader saves **twine24-v15-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
+The reader saves **twine24-v16-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
 
 ## What the numbers mean
 
@@ -30,11 +30,12 @@ The voice count includes notes still ringing after you release the keys. The bus
 
 ## What we’ve tested
 
-We compared v15 with v14 in the Blackfin simulator. The 24-model comparison matched sample for sample across 1,523,712 stereo frames. Four more tests on **09 Virtual Analog** matched for another 294,912 frames. With six voices playing the preset, peak processing time fell from 133,289 to 100,494 cycles. That measures Twine24 alone. Your kit, effects and other sounds also use the Field’s processor.
+We compared v16 with v15 in the Blackfin simulator. All 24 models matched sample for sample across 1,523,712 stereo frames. Four tests on **09 Virtual analog** matched for another 294,912 frames. The six-voice preset peaked at 100,494 cycles in both builds. That figure covers the synth alone.
 
-We tested all three FM banks with simulated key releases, model changes and new key presses. We also checked the pack with the Open Field 0.50 and 0.51 installers. We’d like to hear how v15 plays on your Field.
+The desktop tests cover the 24 presets, FM bank changes after key release, the installer and the report reader. This v16 build still needs a check on the Field.
 
 ### Earlier hardware tests
+
 
 
 On an OP-1 Field running OS 1.7.3 and Open Field 0.50, **v14 Snare** played 354 notes and reached six voices. The player heard clean audio through the chords and the AUX sweep. The report showed no shutdown warning. Earlier builds could switch off during overlapping Snare notes. This is one successful session, with that particular setup.

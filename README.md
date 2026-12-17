@@ -4,19 +4,19 @@
 
 **Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and includes all 24 models. You can play up to six notes at once.
 
-**[Download twine24.pack · v15 beta](https://github.com/klaut/twine24/releases/download/v15-beta/twine24.pack)**
+**[Download twine24.pack · v16](https://github.com/klaut/twine24/releases/download/v16/twine24.pack)**
 
-On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs → Beta](https://lap0573.github.io/open-field/#beta/twine24). You can update an earlier version in place.
+On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs](https://lap0573.github.io/open-field/).
 
-**What’s new in v15?** **09 Virtual analog** uses less CPU when you play chords. Switching to **03–05** while a note fades no longer triggers a new note.
+**Updating from v15?** All 24 models keep the same sound, controls and tuning. You can install v16 over the beta.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
-[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v15 files in one ZIP](https://github.com/klaut/twine24/releases/download/v15-beta/Twine24-v15-beta.zip)
+[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v16 files in one ZIP](https://github.com/klaut/twine24/releases/download/v16/Twine24-v16.zip)
 
 ## Hear the sounds before you install
 
-[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v15-beta/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
+[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v16/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
 
 | T1 · Model controls | Hold Shift on T1 |
 |---|---|
@@ -24,8 +24,8 @@ On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Pack
 
 ## Install and play
 
-1. Twine24 is a community beta. Back up your work first and only install packs you trust.
-2. Plug the Field into your computer by USB. Click **connect** in the [installer](https://lap0573.github.io/open-field/), then open **Packs → Beta** and add **Twine24**. If you downloaded the file, use **Add your own** and select `twine24.pack` instead.
+1. Twine24 is a community pack. Back up your work first and only install packs you trust.
+2. Plug the Field into your computer by USB. Click **connect** in the [installer](https://lap0573.github.io/open-field/), then open **Packs** and add **Twine24**. If you downloaded the file, use **Add your own** and select `twine24.pack` instead.
 3. Check the list of changes, send them and follow the prompts on the Field. Wait for the installer to verify the transfer.
 4. Once the Field has started, give it a few seconds to save the presets. Turn it off and on once more.
 5. In **Synth**, press **Shift + 1–8** to choose a slot. Release Shift. Turn **blue** to **twine24** and **ochre** to the preset you want. Press **T1** to edit it.
@@ -94,11 +94,11 @@ Twine24 follows the [Plaits model order](https://github.com/pichenettes/eurorack
 
 The sound guide uses the same synthesis code on a computer, with a short fade added to each clip. The clips exclude the Field’s envelope, mixer and effects. The screens in the guide come from the pack’s display code.
 
-## Help test the beta
+## Report a problem
 
 How does the volume compare with your other synths? Can you play a chord with your favourite effect on? [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose) and which preset you used. A sentence or two is enough.
 
-If you’d like to include a timing report, download the [v15 report reader](https://github.com/klaut/twine24/releases/download/v15-beta/Twine24-Report.html). It works with v10–v15. [See what we’ve tested and how to save a report](TESTING.md).
+If you’d like to include a timing report, download the [v16 report reader](https://github.com/klaut/twine24/releases/download/v16/Twine24-Report.html). It works with v10–v16. [See what we’ve tested and how to save a report](TESTING.md).
 
 ## For contributors
 

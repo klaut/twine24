@@ -1,16 +1,19 @@
 // Exercise the same pack and manual parsers as the install page.
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-import * as of from "../vendor/open-field/builder/catalog.mjs";
+import {resolve} from "node:path";
+import {pathToFileURL} from "node:url";
+const sdk=resolve(process.env.OPEN_FIELD || "vendor/open-field");
+const of=await import(pathToFileURL(resolve(sdk,"builder/catalog.mjs")));
 const entry=JSON.parse(readFileSync('docs/twine24.json'));
-const base=JSON.parse(readFileSync('vendor/open-field/catalog/packs/base.json'));
+const base=JSON.parse(readFileSync(resolve(sdk,"catalog/packs/base.json")));
 const level=base.offers_level;
 const pack=readFileSync(entry.path);
 const selected=await of.checkPickedFile(pack,entry.firmware,level);
 const facts=of.checkFollowed(entry,pack,level);
 // Open Field follows main. The catalog version is the minimum it accepts.
 assert(facts.version >= entry.version);
-assert.equal(facts.version,15);
+assert.equal(facts.version,16);
 assert.equal(facts.level,10);
 assert.equal(facts.places,0);
 const get=async url=>{
@@ -65,12 +68,16 @@ for(const [bank,{head,rows}] of tables.entries()){
 assert.equal(manual.cards.at(-1).title,"Presets and volume");
 assert(blocks.length<400);
 await of.downloadPicture(entry,get);
-// Resolve the minimum version and release notes together, as the Beta tab does.
+// Stable entries fetch the notes on demand. The beta tab preloads them.
+assert.ok(!entry.stage && !entry.beta && !entry.report);
 const {data,problems}=await of.resolveFollowed({packs:[base,entry]},entry.firmware,get);
 assert.deepEqual(problems,[]);
 const followed=data.packs.find(e=>e.id===entry.id);
 assert.equal(followed.followed,true);
 assert.equal(followed.version,facts.version);
 assert.equal(followed.sha256,selected.sha256);
-assert.equal(followed.notes[0].version,facts.version);
+const notes=await of.downloadChanges(followed,get);
+assert.equal(notes[0].version,facts.version);
+assert.equal(notes[1].version,15);
+assert.deepEqual(of.changesSince(notes,15,facts.version).map(n=>n.version),[16]);
 console.log('Twine24',facts.version,selected.size,selected.sha256,manual.cards.length,'cards,',blocks.length,'blocks,',manual.pictures.length,'plates. Changes and transparent thumbnail accepted.');

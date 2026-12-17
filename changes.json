@@ -1,6 +1,14 @@
 {
   "changes": [
     {
+      "version": 16,
+      "date": "2026-12-16",
+      "items": [
+        "First stable release. All 24 Plaits models, six voices and the same sounds and controls as v15.",
+        "You can update from the beta in place. The report reader now accepts v10 through v16."
+      ]
+    },
+    {
       "version": 15,
       "date": "2026-12-15",
       "items": [

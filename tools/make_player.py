@@ -26,9 +26,9 @@ for d in models:
 examples = [
     [encode(OUT / f"19-{key}.png"), label]
     for key, label in [
-        ("normal", "v15 · No reading yet. Tap a note."),
-        ("pending", "v15 ... · The latest reading is waiting to be saved."),
-        ("logged", "v15 LOG · Give the Field a few seconds to save your reading."),
+        ("normal", "v16 · No reading yet. Tap a note."),
+        ("pending", "v16 ... · The latest reading is waiting to be saved."),
+        ("logged", "v16 LOG · Give the Field a few seconds to save your reading."),
     ]
 ]
 page = (
