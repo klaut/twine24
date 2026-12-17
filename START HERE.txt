@@ -1,4 +1,4 @@
-Twine24 v16  /  OP-1 Field OS 1.7.3  /  Open Field 0.50 to 0.53
+Twine24 v17  /  OP-1 Field OS 1.7.3  /  Open Field 0.50 to 0.53
 
 Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.
 Each of the 24 models has its own preset. You can play up to six notes

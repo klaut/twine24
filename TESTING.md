@@ -1,28 +1,28 @@
-# Try Twine24 v16 on your Field
+# Try Twine24 v17 on your Field
 
 Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
 
 ## A few things to listen for
 
-- On **09 Virtual Analog**, let a chord ring out. Try it again with AUX mix and Width halfway up. How does it sound with your usual sequencer or effect?
+- On **09 Virtual Analog**, play a chord and release the keys. Hold Shift and turn blue to 50, then ochre to 50. Release Shift and play the chord again. How does it sound with your usual sequencer or effect?
 - Let go of the keys and turn blue to **03**, **04** or **05** while the chord fades. Listen for a fresh attack. You should only hear one when you play another note.
 - Load a preset with **Synth → Shift + 1–8**. Let go of Shift, choose **twine24** with blue and a preset with ochre. Tap a piano key. How does the volume compare with your usual synth?
 - Try a chord with your favourite effect. Do the notes ring out cleanly? Mention the effect and the model number if you hear a click or a gap.
-- On **23 Snare drum**, turn orange up for a long decay. Play a few notes close together. As the last one rings, hold **Shift** and turn **blue** up from zero. Listen for the second drum blending in smoothly.
+- On **23 Snare drum**, turn orange up for a long decay. Play a few notes close together. Lift your fingers, hold **Shift** and turn **blue** from 0 to 50. Release Shift and play again.
 - If you play a Plaits, I’d love to know which knobs or sounds feel different. The [model map](https://github.com/klaut/twine24#plaits-to-twine24) will help you find the same sound.
 
 If the sound cuts out, there’s no need to make it happen again. If the Field still responds, leave it on while you save a report.
 
 ## Save a report if you like
 
-1. Let the last note fade. Release Shift on T1 and look for **v16 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
+1. Let the last note fade. Release Shift on T1 and look for **v17 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
 2. Keep the Field connected by USB in play mode. Click **disconnect** in the Open Field installer.
-3. Download [Twine24-Report.html](https://github.com/klaut/twine24/releases/download/v16/Twine24-Report.html) or use the copy from the v16 ZIP. Open it in desktop Chrome. Check for **v10–v16** in the top right.
+3. Open the [v17 report reader](https://github.com/klaut/twine24/releases/download/v17/Twine24-Report.html) in desktop Chrome. Check for **v10–v17** in the top right.
 4. Click **Read OP-1 & save report**. Allow MIDI and SysEx access if asked. It can take about a minute if the Field just started a new log file.
 
 If you already saved a ZIP with Open Field’s **save logs** button, drop it onto the reader. If it shows an older session or a model is missing, try the USB button while the Field is still on. You don’t need to play again.
 
-The reader saves **twine24-v16-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
+The reader saves **twine24-v17-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
 
 ## What the numbers mean
 
@@ -30,13 +30,13 @@ The voice count includes notes still ringing after you release the keys. The bus
 
 ## What we’ve tested
 
-We compared v16 with v15 in the Blackfin simulator. All 24 models matched sample for sample across 1,523,712 stereo frames. Four tests on **09 Virtual analog** matched for another 294,912 frames. The six-voice preset peaked at 100,494 cycles in both builds. That figure covers the synth alone.
+We compared v17 with v16 in the Blackfin simulator. All 24 models matched sample for sample across 1,523,712 stereo frames. Four tests on **09 Virtual analog** matched for another 294,912 frames.
 
-The desktop tests cover the 24 presets, FM bank changes after key release, the installer and the report reader. This v16 build still needs a check on the Field.
+With six voices playing and AUX and Width at zero, each block took 1,878 fewer cycles on 23 models and 1,512 fewer on Snare. The Virtual analog preset peaked at 98,616 cycles, down from 100,494. With AUX or Width turned up, the biggest change in the 24-model test was an increase of 155 cycles on Hi-hat, under 0.1%. These timings cover Twine24 alone.
+
+In a desktop test we asked for a timing report before the last chord had been counted. The reader could get an earlier peak. This build waits until the count is ready. We also tested old reports from v10 through v16 and the warning that appears if Open Field switches off the pack. On the OP-1 Field, all seven models we tried reached six voices. The session included Virtual Analog, Particles and Snare. The report showed no shutdown warning.
 
 ### Earlier hardware tests
-
-
 
 On an OP-1 Field running OS 1.7.3 and Open Field 0.50, **v14 Snare** played 354 notes and reached six voices. The player heard clean audio through the chords and the AUX sweep. The report showed no shutdown warning. Earlier builds could switch off during overlapping Snare notes. This is one successful session, with that particular setup.
 

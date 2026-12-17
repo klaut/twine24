@@ -1,5 +1,5 @@
 #pragma once
-// Twine24 v16. Aggregate counters only. No audio, pitches, note lists or
+// Twine24 v17. Aggregate counters only. No audio, pitches, note lists or
 // buffer addresses are kept. All storage is static and zeroed by the loader.
 namespace twine_meter {
 using Word = unsigned;
@@ -104,7 +104,7 @@ static Word peak(int model) { return sums[model - 1].one; }
 
 // Screen thread only. The packet contains unsigned decimal fields and an
 // explicit end marker, so a partial last log line is never decoded.
-static bool snapshot(Word i, Summary &out) {
+static bool snapshot(Word i, Summary &out, bool waitForMix) {
     const Word version = revision[i];
     if (version & 1)
         return false;
@@ -121,6 +121,14 @@ static bool snapshot(Word i, Summary &out) {
     out.tails = s.tails;
     out.atTotal = {s.atTotal.a, s.atTotal.b};
     out.incomplete = s.incomplete;
+    // The last voice can be visible before meter_end publishes the
+    // combined peak. Acknowledging its call count now would hide that
+    // update until the next periodic report. Never wait on a lost stage.
+    const volatile Batch &b = batch[i];
+    if (b.count) {
+        if (waitForMix && !out.incomplete) return false;
+        out.incomplete = 1;
+    }
     return revision[i] == version;
 }
 // The Field reports an engine shutdown on its display callback. Preserve
@@ -135,8 +143,8 @@ static void emit(Word model, const Summary &s, bool complete) {
     for (int i = 0; i < 24; ++i)
         if (sums[i].calls)
             models |= 1u << i;
-    op1f_log(3, "../src/twine24.cpp", 16,
-             "M%u TW16 %u %u %u %u %u %u %u %u %u %u %u %u %u "
+    op1f_log(3, "../src/twine24.cpp", 17,
+             "M%u TW17 %u %u %u %u %u %u %u %u %u %u %u %u %u "
              "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u END",
              models, model, s.calls, s.starts, s.phase[0], s.phase[1], s.phase[2],
              a & 255, (a >> 8) & 255, (a >> 16) & 255, a >> 24,
@@ -154,8 +162,8 @@ static Word cursor;
 static const char *status(int model) {
     Word i = model - 1;
     if (!sums[i].calls)
-        return "v16";
-    return timers[i].logged == sums[i].calls ? "v16 LOG" : "v16 ...";
+        return "v17";
+    return timers[i].logged == sums[i].calls ? "v17 LOG" : "v17 ...";
 }
 // Poll from the card frame, including when a different screen is up. Emit
 // at most one line per frame. A model gets a first checkpoint, at most one
@@ -187,9 +195,10 @@ static void frame(Word ms, bool off = false) {
                          (ms - t.changedAt < 600 && ms - t.sentAt < 10000)))
             continue;
         Summary s;
-        if (!snapshot(i, s))
+        bool listening = op1f_stage(&CARD, 1);
+        if (!snapshot(i, s, listening && !engineOff))
             continue;
-        emit(i + 1, s, seenStage && !s.incomplete && s.voices && op1f_stage(&CARD, 1));
+        emit(i + 1, s, seenStage && !s.incomplete && s.voices && listening);
         t.logged = s.calls;
         t.sentAt = ms;
         break;

@@ -1,6 +1,14 @@
 {
   "changes": [
     {
+      "version": 17,
+      "date": "2026-12-16",
+      "items": [
+        "All 24 models use less CPU with AUX and Width at zero.",
+        "The timing report waits for the final voice count before marking a reading complete."
+      ]
+    },
+    {
       "version": 16,
       "date": "2026-12-16",
       "items": [

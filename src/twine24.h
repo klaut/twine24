@@ -273,19 +273,20 @@ struct Voice {
     // of stereo without storing or reading an intermediate audio block.
     // The very first interpolated sample still needs both old channels.
     __attribute__((noinline)) void finishSnareMain(int *__restrict out, int gain, int level) {
-        int bias = dc[0], prevL = left, prevR = right;
+        int bias = dc[0], prev = left;
         for (int i = 0; i < N; ++i) {
             const int x = clip((a[i] * gain) >> 12);
             bias += x - (bias >> 9);
             const int u = mul(clip(x - (bias >> 9)), level);
-            out[4 * i] = (prevL + u) * 32768;
-            out[4 * i + 1] = (prevR + u) * 32768;
+            out[4 * i] = out[4 * i + 1] = (prev + u) * 32768;
             out[4 * i + 2] = out[4 * i + 3] = u * 65536;
-            prevL = prevR = u;
+            prev = u;
         }
+        // Only the first half-step can differ after a stereo block.
+        out[1] = (right + (out[2] >> 16)) * 32768;
         dc[0] = bias;
         dc[1] = 0;
-        left = right = prevL;
+        left = right = prev;
     }
     // Keep one filter history in registers at a time. Even an inaudible
     // AUX needs continuous filter state if Width changes next block.
@@ -388,12 +389,31 @@ struct Voice {
             out[0] = (left + prev) * 32768;
             out[1] = (right + prev) * 32768;
             out[2] = out[3] = prev * 65536;
+#ifdef __bfin__
+            // The fractional multiply doubles the product. Clearing the
+            // low half truncates at the same bit as mul(), then leaves
+            // the result in the high half for both full-rate samples.
+            int last = prev * 32768;
+            const int *src = a + 1;
+            int *dst = out + 4;
+            asm volatile("LSETUP(1f,2f) LC0 = %4;\n\t"
+                         "1: R0 = [%1++]; R1 = R0.L * %3.L;\n\t"
+                         "R1.L = 0; R2 = R1 >>> 1; %0 = %0 + R2;\n\t"
+                         "[%2++] = %0; [%2++] = %0;\n\t"
+                         "%0 = R1 >>> 1 || [%2++] = R1;\n\t"
+                         "2: [%2++] = R1;"
+                         : "+&d"(last), "+&a"(src), "+&a"(dst)
+                         : "d"(level), "a"(N - 1)
+                         : "R0", "R1", "R2", "LC0", "LB0", "LT0", "ASTAT", "memory");
+            prev = last >> 15;
+#else
             for (int i = 1; i < N; ++i) {
                 int u = mul(a[i], level);
                 out[4 * i] = out[4 * i + 1] = (prev + u) * 32768;
                 out[4 * i + 2] = out[4 * i + 3] = u * 65536;
                 prev = u;
             }
+#endif
             left = right = prev;
             return;
         }

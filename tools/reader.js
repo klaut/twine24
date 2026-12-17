@@ -1,4 +1,4 @@
-// Accept only complete v10 through v16 summary lines. Never put unfiltered log text into
+// Accept only complete v10 through v17 summary lines. Never put unfiltered log text into
 // the page or the downloaded file. All output labels come from the build.
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
@@ -17,7 +17,7 @@ function missingLog(incomplete,mentioned,source) {
     return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
 }
 // Scanning, waiting for the next checkpoint and decoding must agree.
-const recordPrefix = /\bTW(1[0-6])\s+/;
+const recordPrefix = /\bTW(1[0-7])\s+/;
 const recordPattern = new RegExp(recordPrefix.source + "((?:\\d{1,10}[ \\t]+){30})END\\s*$");
 function parseRecord(line) {
     const match = recordPattern.exec(line);

@@ -13,7 +13,7 @@ const selected=await of.checkPickedFile(pack,entry.firmware,level);
 const facts=of.checkFollowed(entry,pack,level);
 // Open Field follows main. The catalog version is the minimum it accepts.
 assert(facts.version >= entry.version);
-assert.equal(facts.version,16);
+assert.equal(facts.version,17);
 assert.equal(facts.level,10);
 assert.equal(facts.places,0);
 const get=async url=>{
@@ -78,6 +78,6 @@ assert.equal(followed.version,facts.version);
 assert.equal(followed.sha256,selected.sha256);
 const notes=await of.downloadChanges(followed,get);
 assert.equal(notes[0].version,facts.version);
-assert.equal(notes[1].version,15);
-assert.deepEqual(of.changesSince(notes,15,facts.version).map(n=>n.version),[16]);
+assert.equal(notes[1].version,16);
+assert.deepEqual(of.changesSince(notes,15,facts.version).map(n=>n.version),[17,16]);
 console.log('Twine24',facts.version,selected.size,selected.sha256,manual.cards.length,'cards,',blocks.length,'blocks,',manual.pictures.length,'plates. Changes and transparent thumbnail accepted.');

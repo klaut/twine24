@@ -81,7 +81,7 @@ for name, source in [
 c = canvas.Canvas(str(book), pagesize=(W, H), invariant=1, pageCompression=1)
 c.setAuthor("klaut")
 c.setTitle("Twine24  /  A guide to Plaits on the OP-1 Field")
-c.setSubject("Open Field 0.50 to 0.53 • OP-1 Field • Twine24 v16")
+c.setSubject("Open Field 0.50 to 0.53 • OP-1 Field • Twine24 v17")
 
 
 def rect(x, y, w, h, fill):
@@ -147,7 +147,7 @@ def base(key, title, n, section="PLAYER’S GUIDE", colour=blue):
         dot(31 + j * 11, 625, col, 3.15)
     text(83, 628, "MODEL INDEX", 9, mono, blue)
     link("index", 20, 610, 149, 37)
-    text(428, 628, f"V16    /    {n:02}     ", 9, mono, grey, True)
+    text(428, 628, f"V17    /    {n:02}     ", 9, mono, grey, True)
     if n > 1:
         link("page" + str(n - 1), 235, 611, 89, 34)
     if n < 32:
@@ -178,7 +178,7 @@ rect(0, 0, W, H, paper)
 c.bookmarkPage("page1")
 c.addOutlineEntry("Twine24", "page1")
 text(28, 31, "KLAUT     /     OPEN FIELD", 10, mono, blue)
-text(428, 31, "V16", 10, mono, grey, True)
+text(428, 31, "V17", 10, mono, grey, True)
 line(45)
 text(21, 149, "twine24", 101, bold)
 text(28, 182, "A guide to Plaits on the OP-1 Field", 19, sans)
@@ -233,7 +233,7 @@ section(
     "On T1, turn blue to change models and keep your other settings. To start with the default settings, reload a numbered preset. To keep another synth’s envelope and effects, press Shift + T1 and select twine24.",
 )
 text(28, 577, "GET TWINE24.PACK", 10, mono, blue)
-web(home + "/releases/download/v16/twine24.pack", 24, 561, 104, 26)
+web(home + "/releases/download/v17/twine24.pack", 24, 561, 104, 26)
 text(153, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
 web(site, 148, 561, 130, 26)
 text(428, 577, "MISSING PRESETS?  /  31", 10, mono, blue, True)
@@ -381,11 +381,11 @@ para(
 for k, (mode, title, body) in enumerate(
     [
         ("04-try", "FM patch", "Turn ochre to select a patch. It takes effect on the next note. The selected patch here is E.PIANO 1."),
-        ("19-normal", "v16", "Play a note to start timing this model."),
-        ("19-pending", "v16 ...", "Twine24 is collecting timing data. Release the keys and wait for LOG."),
+        ("19-normal", "v17", "Play a note to start timing this model."),
+        ("19-pending", "v17 ...", "Twine24 is collecting timing data. Release the keys and wait for LOG."),
         (
             "19-logged",
-            "v16 LOG",
+            "v17 LOG",
             "The report is ready. Give the Field a few seconds to save it before you open the reader.",
         ),
     ]
@@ -467,13 +467,13 @@ section(
     400,
     "03",
     "Review before sharing",
-    "Review twine24-v16-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps separately. The report doesn’t include audio.",
+    "Review twine24-v17-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps separately. The report doesn’t include audio.",
 )
 text(
     28, 504, "SEND FEEDBACK    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
 )
 web(home + "/issues/new/choose", 26, 486, 405, 24)
-web(home + "/releases/download/v16/Twine24-Report.html", 64, 268, 265, 23)
+web(home + "/releases/download/v17/Twine24-Report.html", 64, 268, 265, 23)
 line(527)
 para(
     28,

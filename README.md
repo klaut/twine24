@@ -4,19 +4,19 @@
 
 **Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and includes all 24 models. You can play up to six notes at once.
 
-**[Download twine24.pack · v16](https://github.com/klaut/twine24/releases/download/v16/twine24.pack)** · [Listen and get started](https://klaut.github.io/twine24/)
+**[Download twine24.pack · v17](https://github.com/klaut/twine24/releases/download/v17/twine24.pack)** · [Listen and get started](https://klaut.github.io/twine24/)
 
 On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs](https://lap0573.github.io/open-field/).
 
-**Updating from v15?** All 24 models keep the same sound, controls and tuning. You can install v16 over the beta.
+**What’s new in v17** · All 24 models use less CPU when AUX mix and Width are both at zero. The sounds, controls and presets are unchanged. You can update in place.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
-[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v16 files in one ZIP](https://github.com/klaut/twine24/releases/download/v16/Twine24-v16.zip)
+[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v17 files in one ZIP](https://github.com/klaut/twine24/releases/download/v17/Twine24-v17.zip)
 
 ## Hear the sounds before you install
 
-[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v16/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
+[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v17/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
 
 | T1 · Model controls | Hold Shift on T1 |
 |---|---|
@@ -98,7 +98,7 @@ The sound guide uses the same synthesis code on a computer, with a short fade ad
 
 How does the volume compare with your other synths? Can you play a chord with your favourite effect on? [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose) and which preset you used. A sentence or two is enough.
 
-If you’d like to include a timing report, download the [v16 report reader](https://github.com/klaut/twine24/releases/download/v16/Twine24-Report.html). It works with v10–v16. [See what we’ve tested and how to save a report](TESTING.md).
+If you’d like to include a timing report, download the [v17 report reader](https://github.com/klaut/twine24/releases/download/v17/Twine24-Report.html). It works with v10–v17. [See what we’ve tested and how to save a report](TESTING.md).
 
 ## For contributors
 

@@ -1,4 +1,4 @@
-"""Compare 24 models and measure six 09 voices against the v15 assembly. No Field mixer or stock synths."""
+"""Compare 24 models and measure six 09 voices against the reference assembly. No Field mixer or stock synths."""
 
 from pathlib import Path
 import sys
@@ -53,6 +53,14 @@ def run(path, name, driver):
     data = sp.check_output([sim, exe])
     if driver == "all_models.cpp":
         assert len(data) == 1523712 * 8 + 1920
+        for i in range(24):
+            mono, peak, count, stereo, high, n = struct.unpack_from(
+                "<6I", data, len(data) - 1920 + i * 24
+            )
+            print(
+                f"{name} {i+1:02} mono mean {mono // count} peak {peak} "
+                f"stereo mean {stereo // n} peak {high}", flush=True,
+            )
         return data[:-1920]
     assert len(data) == 96 * 4 * 6 * 1024 + 1920
     for i, label in enumerate(("preset", "Timbre", "stereo", "upper")):
@@ -73,11 +81,11 @@ for driver, expected in [
         "14f5f99dc09259736b5cc194fc38e52487410b820ba9da0c71bdfa7eb91c2673",
     ),
 ]:
-    a = run(baseline, "v15", driver)
-    assert hashlib.sha256(a).hexdigest() == expected, "unexpected v15 audio"
+    a = run(baseline, "baseline", driver)
+    assert hashlib.sha256(a).hexdigest() == expected, "unexpected reference audio"
     b = run(root / "build/twine24.s", "candidate", driver)
     assert a == b, driver
     print(
-        f"{driver}: {len(b) // 8:,} stereo frames match v15. SHA-256 {expected}",
+        f"{driver}: {len(b) // 8:,} stereo frames match reference. SHA-256 {expected}",
         flush=True,
     )
