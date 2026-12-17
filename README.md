@@ -4,7 +4,7 @@
 
 **Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and includes all 24 models. You can play up to six notes at once.
 
-**[Download twine24.pack · v16](https://github.com/klaut/twine24/releases/download/v16/twine24.pack)**
+**[Download twine24.pack · v16](https://github.com/klaut/twine24/releases/download/v16/twine24.pack)** · [Listen and get started](https://klaut.github.io/twine24/)
 
 On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs](https://lap0573.github.io/open-field/).
 
