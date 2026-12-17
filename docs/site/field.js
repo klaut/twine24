@@ -25,6 +25,8 @@ function setUpPlayer(root) {
   const get = css => root.querySelector(css);
   const audio = get('audio'), play = get('.play'), select = get('select');
   const slider = get('input'), wave = get('.wave'), clock = get('.clock');
+  const panel = typeof makePanel === 'function' && typeof moves !== 'undefined'
+    ? makePanel(audio, get('.display')) : null;
   const bars = [];
   let title, duration, pendingSeek = 0;
   for (let i = 0; i < 96; i++) {
@@ -36,6 +38,7 @@ function setUpPlayer(root) {
     return Math.floor(seconds/60) + ':' + String(Math.floor(seconds % 60)).padStart(2,'0');
   }
   function paint(current) {
+    panel?.draw(current);
     const ratio = Math.min(1,current / duration);
     clock.textContent = time(current) + ' / ' + time(duration);
     slider.value = Math.round(ratio * 1000);
@@ -71,6 +74,7 @@ function setUpPlayer(root) {
       img.src = 'site/' + key + '.png';
       get('.error').textContent = '';
     }
+    panel?.select(key);
     button();
     paint(0);
     if (resume) start();
