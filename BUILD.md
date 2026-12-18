@@ -8,7 +8,7 @@ Replace `--three` with `--fm` to run the three FM banks together. The test plays
 
 Leave out `--three` for the all-model and Virtual Analog checks. This exercises six voices, moving Timbre, width and AUX changes, and high notes. It compares the stereo samples before the Field’s mixer and measures engine time on the simulator. The separate FM test in `tests/field.cpp` changes banks after key-up and checks for the next genuine strike.
 
-The repository root holds the installable 465,888-byte pack. Its SHA-256 is `f895ea130714dfff6cec014554d6f0aedadddf2d89080ec9736404f2d30ed5d9`. The root file stays in place during tests. Generated files go under `build/`.
+The repository root holds the installable 470,496-byte pack. Its SHA-256 is `8ffe4e0f77e3eff4a5069875ea646310c1e346a69eb687b76bad6a24e9756e28`. The root file stays in place during tests. Generated files go under `build/`.
 
 ## Building from source
 

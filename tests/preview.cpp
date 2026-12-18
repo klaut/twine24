@@ -8,7 +8,9 @@
 static unsigned short framebuffer[480 * 256];
 extern "C" unsigned op1f_cards_calling() { return 1; }
 extern "C" void *op1f_cards_canvas() { return framebuffer; }
-int main() {
+#include "play_screens.inc"
+int main(int argc, char **argv) {
+    if (argc == 2 && !std::strcmp(argv[1], "--screens")) { compareScenes(); return 0; }
     Op1fFrame frame = {40, &CARD, framebuffer, 0, 0};
     int mode;
     while (scanf("%d%d%d%d%d%d%d%d%d", &mode, values, values + 1, values + 2, values + 3, values + 4,

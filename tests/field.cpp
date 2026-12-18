@@ -17,6 +17,8 @@ enum {
     OP1F_VOICE_ENDS = 2,
     OP1F_VOICE_FRESH = 4
 };
+enum { OP1F_TURN = 4 };
+struct Op1fInput { unsigned bytes, what, key; int turn; unsigned mode, screen, shift, mine; };
 struct Op1fCard {};
 static int registrations;
 struct Op1fFrame {
@@ -24,7 +26,18 @@ struct Op1fFrame {
     const Op1fCard *page;
     void *canvas;
     unsigned shift, ms;
+    unsigned reserved[2]{}; // Keep the base frame distinct from the held extension.
 };
+static_assert(sizeof(Op1fFrame) == 40);
+struct Op1fFrameHeld { Op1fFrame frame; unsigned held, picture; };
+static unsigned op1f_frame_held(const Op1fFrame *f) {
+    return f->bytes >= sizeof(Op1fFrameHeld) ? ((const Op1fFrameHeld*)f)->held : 0;
+}
+static unsigned op1f_frame_picture(const Op1fFrame *f) {
+    return f->bytes >= sizeof(Op1fFrameHeld) ? ((const Op1fFrameHeld*)f)->picture : 0;
+}
+static unsigned holds;
+int op1f_page_hold(const Op1fCard*, unsigned) { ++holds; return 1; }
 struct Op1fBlock {};
 static bool stageOn = true;
 static std::vector<std::string> reports;
@@ -77,7 +90,7 @@ int op1f_paint_text(void *, int x, int y, const char *str, unsigned, int size) {
         assert(y >= 75);
     if (!std::strcmp(str, "SHIFT"))
         badge = true;
-    if (y == 110 && size == 2)
+    if ((y == 110 || y == 132) && size == 2)
         dialLabels[x / 120] = str;
     if (y == 67 && size == 2) {
         assert(strlen(str) < sizeof(dialValues[0]));
@@ -168,7 +181,7 @@ int main() {
             const char *nums[] = {"0", "0", t == 0 ? "-24" : t == 24 ? "0" : "24", "75"};
             for (int i = 0; i < 4; ++i) {
                 assert(!strcmp(dialLabels[i], names[i]));
-                assert(!strcmp(dialValues[i], nums[i]));
+                if (j != 9 && j != 21) assert(!strcmp(dialValues[i], nums[i]));
             }
             frame.shift = 0;
             badge = false;

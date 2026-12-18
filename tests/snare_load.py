@@ -77,7 +77,7 @@ def compile_and_run(folder, name):
         objects.append(obj)
     exe = work / (name + ".elf")
     # No screen or log calls are made during timed playback.
-    unused = "op1f_card_twine24 op1f_extra_engine_twice op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_paint_box op1f_paint_line op1f_paint_text".split()
+    unused = "op1f_card_twine24 op1f_extra_engine_twice op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_page_hold op1f_paint_box op1f_paint_line op1f_paint_text".split()
     sp.check_call(
         [
             cc.tool("bfin-elf-ld"),

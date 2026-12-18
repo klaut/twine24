@@ -13,3 +13,7 @@ PY
 python3 tests/presets.py
 clang++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all tests/field.cpp -o build/field-test
 build/field-test
+# The upstream rasterizer uses signed shifts, as defined in C++20.
+clang++ -std=c++20 -O1 -Isrc -I"${OPEN_FIELD:-vendor/open-field}/module" -g \
+ -fsanitize=address,undefined -fno-sanitize-recover=all tests/preview.cpp -o build/preview
+build/preview --screens

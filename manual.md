@@ -23,9 +23,23 @@ T1 shows the control names for the selected model. On **19 Particles**, these ar
 
 ![T1 on 19 Particles](pictures/playing.png)
 
+### Virtual analog and Modal resonator
+
+On **09 Virtual analog** and **21 Modal resonator**, the four labels match the four knobs. Turn a knob to see its value. The picture returns when you stop turning.
+
+![09 Virtual analog](pictures/play-analog.png)
+
+**09** · Turn `ochre` to change the tuning between the oscillators. The upper trace follows `grey` **Pulse**. The lower traces show the detuning and the shape set by `orange` **Saw**.
+
+![21 Modal resonator](pictures/play-modal.png)
+
+**21** · `Ochre` sets the spacing of the resonances. `Grey` sets the brightness. The curve on the right follows `orange` **Decay**. Both pictures show the settings. They’re illustrations, so you can change them without playing a note.
+
 ## Hold Shift on T1
 
-Hold **Shift** to adjust the mix, tuning and volume. Release Shift to return to the model controls.
+Hold **Shift** to see the four mix and tuning controls. Release it to bring back the model controls.
+
+![The four shifted controls on Virtual analog](pictures/play-shift.png)
 
 - `blue` **AUX mix** blends the main output (OUT) and the second output (AUX).
 - `ochre` **Width** sets the stereo separation.

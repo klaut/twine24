@@ -5,6 +5,17 @@
 #define STR(x) STR0(x)
 extern "C" const Op1fCard CARD OP1F_NAMED(STR(CARD));
 static volatile unsigned place, shown;
+#if MULTI
+// A passive hint only. Let the base keep every event, including Shift.
+// Using the physical turn avoids a permanent popup when an LFO moves a value.
+static volatile unsigned lastTurn;
+extern "C" int turn_hint(const Op1fInput *e) OP1F_NAMED("turn_hint");
+extern "C" int turn_hint(const Op1fInput *e) {
+    if (e->bytes >= 36 && e->mine && e->what == OP1F_TURN && e->key < 4 && e->turn)
+        lastTurn = ((lastTurn + 8u) & ~7u) | (e->shift ? 4u : 0u) | e->key;
+    return 0;
+}
+#endif
 extern "C" void visible(unsigned where, unsigned how) OP1F_NAMED("visible");
 extern "C" void visible(unsigned where, unsigned how) {
     place = where;
@@ -198,7 +209,7 @@ extern "C" void draw(const Op1fFrame *f) {
         return;
     void *c = f->canvas;
 #if MULTI
-    twine24::paintPage(c, place, shown, f->shift != 0);
+    twine24::paintPage(c, place, shown, f->shift != 0, f);
 #else
     const unsigned colors[] = {OP1F_COLOUR(86, 166, 240), OP1F_COLOUR(225, 157, 78),
                                OP1F_COLOUR(188, 193, 196), OP1F_COLOUR(250, 84, 68)};

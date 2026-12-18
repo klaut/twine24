@@ -65,10 +65,16 @@ static void peakText(char *digits, unsigned value) {
     }
     *digits = 0;
 }
-static void paintPage(void *c, unsigned where, unsigned how, bool shift) {
+} // namespace twine24
+#include "play_screens.h"
+namespace twine24 {
+static void paintPage(void *c, unsigned where, unsigned how, bool shift, const Op1fFrame *frame) {
     // Base 76 overlays its own name and "switched off" near the top.
     // Leave that area clear even when the player changes model.
     if (how & OP1F_SHOWN_OFF) {
+        endHint();
+        if (op1f_frame_held(frame)) op1f_paint_box(c, 0, 0, 480, 170, 0);
+        scenes[op1f_frame_picture(frame) & 1].values[0] = 0;
         char p[8], s[8];
         peakText(p, twine_meter::peak(19));
         peakText(s, twine_meter::peak(23));
@@ -87,6 +93,15 @@ static void paintPage(void *c, unsigned where, unsigned how, bool shift) {
         v[i] = mi::limit(n, i ? 0 : 1, knobs[i].top);
     }
     int id = v[0] - 1;
+    if (id == 8 || id == 20) {
+        scene(c, v, shift, frame);
+        return;
+    }
+    endHint();
+    // The previous frame may have requested a retained picture.
+    scenes[op1f_frame_picture(frame) & 1].values[0] = 0;
+    if (op1f_frame_held(frame))
+        op1f_paint_box(c, 0, 0, 480, 170, 0);
     // A small braid and a three-bank position indicator identify the engine.
     for (int j = 0; j < 4; ++j) {
         int y = 15;

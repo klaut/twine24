@@ -200,7 +200,7 @@ def recipe(name, folder):
         "frame": "draw",
         "pick": None,
         "pictures": False,
-        "input": "knob" if kind != "engine" else None,
+        "input": "turn_hint" if name == "twine24" else ("knob" if kind != "engine" else None),
         "asks": [ask],
     }
     if name == "twine24":
