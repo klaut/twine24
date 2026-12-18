@@ -1,6 +1,14 @@
 {
   "changes": [
     {
+      "version": 18,
+      "date": "2026-12-17",
+      "items": [
+        "Play different Twine24 sounds in separate synth slots with Dice.",
+        "The six-operator FM models use less CPU. Reports count voices across slots."
+      ]
+    },
+    {
       "version": 17,
       "date": "2026-12-16",
       "items": [

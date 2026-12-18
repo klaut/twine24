@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 of = Path(os.environ.get("OPEN_FIELD", root / "vendor/open-field"))
-target = root / "build/v17"
+target = root / "build/v18"
 target.mkdir(exist_ok=True)
 door = (of / "builder/door.mjs").read_text()
 # Use the pinned implementation of the framing, pacing, read and retry

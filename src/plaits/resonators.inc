@@ -676,7 +676,16 @@ __attribute__((noinline)) void string() {
 }
 // The oscillator state is bounded to +/-30000, so the complex
 // multiply fits signed half words and the sums fit signed 32 bits.
-template<bool driven>
+// A rotation with gain at most one cannot increase the vector length.
+// Each sample adds less than one unit of rounding error and truncating
+// the drive adds less than one more. mean bounds the average absolute
+// excitation rounded up, so clipping can only matter above this bound.
+static inline bool safeRotation(int x, int y, int c, int sn, int drive, int mean) {
+    static_assert(N == 64, "Drive bound uses 64 samples at Q15");
+    return u32(c * c) + u32(sn * sn) <= (1u << 30) &&
+           mag(x) + mag(y) + ((mag(drive) * mean) >> 9) + 2 * N <= 30000;
+}
+template<bool driven, bool clamp>
 static __attribute__((noinline)) void rotate(int &x, int &y, int c, int sn, int drive,
                                              int *__restrict dst, const int *__restrict src) {
     int real = x, imag = y;
@@ -689,10 +698,10 @@ static __attribute__((noinline)) void rotate(int &x, int &y, int c, int sn, int 
                      "1: A0 = %3; A1 = %3;\n\t"
                      "A1 += %0.L * %2.H, A0 += %0.L * %2.L || R3 = [%1];\n\t"
                      "%0.H = (A1 += %0.H * %2.L), %0.L = (A0 -= %0.H * %2.H) (T);\n\t"
-                     "%0 = min(%0,%5) (V); %0 = max(%0,%6) (V);\n\t"
+                     ".if %7\n\t%0 = min(%0,%5) (V); %0 = max(%0,%6) (V);\n\t.endif\n\t"
                      "R2 = %0.L (X); R3 = R3 + R2; 2: [%1++] = R3;"
                      : "+&d"(pair), "+&a"(dst)
-                     : "d"(coeff), "d"(32768), "a"(N), "d"(0x75307530u), "d"(0x8ad08ad0u)
+                     : "d"(coeff), "d"(32768), "a"(N), "d"(0x75307530u), "d"(0x8ad08ad0u), "i"(int(clamp))
                      : "R2", "R3", "A0", "A1", "LC0", "LT0", "LB0", "ASTAT", "memory");
     } else {
         // A fractional product's high half is the truncated Q15 drive.
@@ -705,10 +714,10 @@ static __attribute__((noinline)) void rotate(int &x, int &y, int c, int sn, int 
                      "R2.L = 32768; A0 = R2; A1 = %5;\n\t"
                      "A1 += %0.L * %3.H, A0 += %0.L * %3.L;\n\t"
                      "%0.H = (A1 += %0.H * %3.L), %0.L = (A0 -= %0.H * %3.H) (T);\n\t"
-                     "%0 = min(%0,%7) (V); %0 = max(%0,%8) (V);\n\t"
+                     ".if %9\n\t%0 = min(%0,%7) (V); %0 = max(%0,%8) (V);\n\t.endif\n\t"
                      "R2 = %0.L (X); R3 = R3 + R2; 2: [%2++] = R3;"
                      : "+&d"(pair), "+&a"(src), "+&a"(dst)
-                     : "d"(coeff), "d"(drive), "d"(32768), "a"(N), "d"(0x75307530u), "d"(0x8ad08ad0u)
+                     : "d"(coeff), "d"(drive), "d"(32768), "a"(N), "d"(0x75307530u), "d"(0x8ad08ad0u), "i"(int(clamp))
                      : "R2", "R3", "A0", "A1", "LC0", "LT0", "LB0", "ASTAT", "memory");
     }
     real = short(pair);
@@ -716,8 +725,12 @@ static __attribute__((noinline)) void rotate(int &x, int &y, int c, int sn, int 
 #else
     for (int i = 0; i < N; ++i) {
         int nx = real * c - imag * sn, ny = imag * c + real * sn;
-        real = limit(((nx + 16384) >> 15) + (driven ? mul(drive, src[i]) : 0), -30000, 30000);
-        imag = limit((ny + 16384) >> 15, -30000, 30000);
+        real = ((nx + 16384) >> 15) + (driven ? mul(drive, src[i]) : 0);
+        imag = (ny + 16384) >> 15;
+        if (clamp) {
+            real = limit(real, -30000, 30000);
+            imag = limit(imag, -30000, 30000);
+        }
         dst[i] += real;
     }
 #endif
@@ -757,28 +770,45 @@ __attribute__((noinline)) void modal() {
     int loss = 4915 + mul(mul(bright, 65535 - bright), 27852);
     int q = modal_quality[damping];
     u32 root = scale(f, interp(modal_root, idx, frac));
-    u32 cf = scale(f, pitch[30 + mul(60, 32767 - sq(32767 - br))]);
-    tuneNative(s.sv[0], cf, 10923);
-    if (hit) {
-        // Transform the potentially large excitation impulse into filter state.
-        int strength = 6553 - mul(3277, percent(damping));
-        int inv = divide(u32(strength) * 65536u, 1 + (cf >> 16));
-        int vx = (inv >> 9) * s.sv[0].gh >> 6;
-        int vy = (inv >> 9) * (s.sv[0].h < 0 ? mul(s.sv[0].gh, s.sv[0].g2h) : s.sv[0].g2h) >> 6;
-        s.sv[0].band = clip(vx * 2);
-        s.sv[0].low = clip(vy * 2);
-    }
+    // After the excitation dies, only the resonators are still active.
+    // The next hit resets the exciter before it is used again.
+    int meanAbs = 0;
     bool driven = s.v[49] == 0;
-    int peak = 0;
-    for (int i = 0; i < N; i++) {
-        a[i] = 0;
-        b[i] = !driven ? 0 : !i && hit ? s.sv[0].low >> 1 : lowNative(s.sv[0], 0);
-        peak |= mag(b[i]);
+    if (driven) {
+        u32 cf = scale(f, pitch[30 + mul(60, 32767 - sq(32767 - br))]);
+        tuneNative(s.sv[0], cf, 10923);
+        if (hit) {
+            // Transform the potentially large excitation impulse into filter state.
+            int strength = 6553 - mul(3277, percent(damping));
+            int inv = divide(u32(strength) * 65536u, 1 + (cf >> 16));
+            int vx = (inv >> 9) * s.sv[0].gh >> 6;
+            int vy = (inv >> 9) * (s.sv[0].h < 0 ? mul(s.sv[0].gh, s.sv[0].g2h) : s.sv[0].g2h) >> 6;
+            s.sv[0].band = clip(vx * 2);
+            s.sv[0].low = clip(vy * 2);
+        }
+        int peak = 0;
+        for (int i = 0; i < N; i++) {
+            a[i] = 0;
+            b[i] = !i && hit ? s.sv[0].low >> 1 : lowNative(s.sv[0], 0);
+            peak |= mag(b[i]);
+            meanAbs += mag(b[i]);
+        }
+        meanAbs = (meanAbs + N - 1) >> 6;
+        if (peak < 8 && mag(s.sv[0].band) < 8)
+            s.v[49] = 1;
+    } else {
+        // Only blocks *after* the last quiet strike are entirely silent
+        // on AUX. Preserve its last few samples and its DC history.
+        s.v[49] = 2;
+        for (int i = 0; i < N; ++i)
+            a[i] = b[i] = 0;
     }
-    if (peak < 8 && mag(s.sv[0].band) < 8)
-        s.v[49] = 1;
     for (int j = 0; j < 24; j++) {
-        u32 inc = scale(root, stretchFactor * (j + 1));
+        // Normalize the Q12 partial ratio in one shift. This is scale()
+        // with the same saturation and rounding at each power of two.
+        u32 ratio = stretchFactor * (j + 1);
+        int shift = ratio > 8191 ? 19 - leadingZeros(ratio) : 0;
+        u32 inc = shift && root >= (top >> shift) ? top : scale(root << shift, ratio >> shift);
         stretchFactor += stiffness;
         stiffness = mul(stiffness, stiffness < 0 ? 30474 : 32113);
         int span = q;
@@ -786,7 +816,6 @@ __attribute__((noinline)) void modal() {
         q = ((q >> 7) * loss) >> 8;
         if (inc >= top)
             continue;
-        int weight = (32767 + fast(0x40000000u + u32(j) * 64424509u)) >> 1;
         int &real = s.v[2 * j], &imag = s.v[2 * j + 1];
         if (!driven && ((mag(real) | mag(imag)) < 16384)) {
             real = imag = 0;
@@ -795,8 +824,14 @@ __attribute__((noinline)) void modal() {
         int x = (real + 16384) >> 15, y = (imag + 16384) >> 15;
         int c = sinp(inc + 0x40000000u), sn = sinp(inc);
         if (driven) {
+            int weight = (32767 + fast(0x40000000u + u32(j) * 64424509u)) >> 1;
             int drive = mul(mul(weight, 32767 - int(inc >> 16)), sn) >> 1;
-            rotate<true>(x, y, mul(c, decay), mul(sn, decay), drive, a, b);
+            c = mul(c, decay);
+            sn = mul(sn, decay);
+            if (safeRotation(x, y, c, sn, drive, meanAbs))
+                rotate<true, false>(x, y, c, sn, drive, a, b);
+            else
+                rotate<true, true>(x, y, c, sn, drive, a, b);
             real = x * 32768;
             imag = y * 32768;
         } else {
@@ -806,8 +841,12 @@ __attribute__((noinline)) void modal() {
             if (span >= 4096)
                 decay = 32768 - ((32768 - keep + 32) >> 6);
             decay += ((1 << 30) - c * c - sn * sn + 32768) >> 16;
-            rotate<false>(x, y, clip((c * decay + 16384) >> 15),
-                          clip((sn * decay + 16384) >> 15), 0, a, nullptr);
+            c = clip((c * decay + 16384) >> 15);
+            sn = clip((sn * decay + 16384) >> 15);
+            if (safeRotation(x, y, c, sn, 0, 0))
+                rotate<false, false>(x, y, c, sn, 0, a, nullptr);
+            else
+                rotate<false, true>(x, y, c, sn, 0, a, nullptr);
         }
     }
     for (int i = 0; i < N; i++)

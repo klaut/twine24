@@ -469,7 +469,41 @@ void modelResponseTest() {
         }
     fprintf(stderr, "Virtual analog AUX and live modal Damping passed\n");
 }
+// Compare both modal paths, including the state carried to the next block.
+template<bool driven> static void checkRotation() {
+    constexpr int n = twine24::N;
+    u32 seed = 12345;
+    auto draw = [&]() { seed = 1664525u * seed + 1013904223u; return seed >> 8; };
+    int fast = 0, clipped = 0;
+    for (int j = 0; j < 20000; ++j) {
+        int a[n]{}, b[n]{}, src[n], sum = 0;
+        const int shift = j % 15;
+        for (int &v : src) {
+            v = (int(draw() % 65535) - 32767) >> shift;
+            sum += std::abs(v);
+        }
+        const u32 phase = draw() << 8;
+        const int gain = j % 3 ? 32767 : 32720;
+        const int c = mi::mul(mi::sinp(phase + 0x40000000u), gain);
+        const int sn = mi::mul(mi::sinp(phase), gain);
+        const int drive = driven ? int(draw() % 32769) - 16384 : 0;
+        int x = int(draw() % 60001) - 30000, y = int(draw() % 60001) - 30000;
+        int rx = x, ry = y;
+        Voice::rotate<driven, true>(rx, ry, c, sn, drive, a, src);
+        if (!Voice::safeRotation(x, y, c, sn, drive, (sum + n - 1) / n)) {
+            ++clipped;
+            continue;
+        }
+        ++fast;
+        Voice::rotate<driven, false>(x, y, c, sn, drive, b, src);
+        assert(x == rx && y == ry && std::equal(a, a + n, b));
+    }
+    assert(fast > 500 && clipped > 500);
+}
+
 void test() {
+    checkRotation<true>();
+    checkRotation<false>();
     levelTest();
     snareAuxTest();
     modelResponseTest();

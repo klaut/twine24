@@ -15,6 +15,12 @@ import module_build as cc
 
 out = root / "build/trio"
 out.mkdir(exist_ok=True)
+fm = "--fm" in sys.argv
+if fm:
+    sys.argv.remove("--fm")
+three = "--three" in sys.argv
+if three:
+    sys.argv.remove("--three")
 sim, baseline = map(Path, sys.argv[1:])
 
 
@@ -36,7 +42,7 @@ def run(path, name, driver):
         obj = out / (f.stem + ".o")
         sp.check_call([cc.tool("bfin-elf-as"), cc.CPU, "-o", obj, str(f)])
         objects.append(obj)
-    unused = "op1f_card_twine24 op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_paint_box op1f_paint_line op1f_paint_text".split()
+    unused = "op1f_card_twine24 op1f_extra_engine_twice op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_paint_box op1f_paint_line op1f_paint_text".split()
     exe = out / "trio.elf"
     sp.check_call(
         [
@@ -51,6 +57,21 @@ def run(path, name, driver):
         ]
     )
     data = sp.check_output([sim, exe])
+    if driver == "fm_slots.cpp":
+        assert len(data) == 96 * 48 * 1024 + 1920
+        rows = [struct.unpack_from("<3I", data, len(data)-1920+i*12) for i in range(96)]
+        print(name, "96 FM patches mean", sum(r[0] for r in rows)//(96*48),
+              "peak", max(r[1] for r in rows), "E.PIANO 1 mean", rows[32][0]//48,
+              "peak", rows[32][1], flush=True)
+        return data[:-1920]
+    if driver == "three_slots.cpp":
+        assert len(data) == 3 * (3+6+9+18) * 64 * 1024 + 1920
+        for i in range(12):
+            total, peak, single, high, over = struct.unpack_from("<5I", data, len(data)-1920+i*24)
+            group = ("01+04+21", "19+23+21", "09+09+09")[i//4]
+            n = (3,6,9,18)[i%4]
+            print(f"{name} {group} voices {n} mean {total//64} peak {peak} single {single} >500k {high} >90% {over}", flush=True)
+        return data[:-1920]
     if driver == "all_models.cpp":
         assert len(data) == 1523712 * 8 + 1920
         for i in range(24):
@@ -73,6 +94,20 @@ def run(path, name, driver):
         )
     return data[:-1920]
 
+
+if fm:
+    a = run(baseline, "reference", "fm_slots.cpp")
+    b = run(root / "build/twine24.s", "candidate", "fm_slots.cpp")
+    assert a == b
+    print(f"Three FM slots match, {len(b)//8:,} stereo frames. SHA-256 {hashlib.sha256(b).hexdigest()}")
+    sys.exit(0)
+
+if three:
+    a = run(baseline, "reference DSP", "three_slots.cpp")
+    b = run(root / "build/twine24.s", "candidate", "three_slots.cpp")
+    assert a == b
+    print(f"Three independent slots match, {len(b)//8:,} stereo frames. SHA-256 {hashlib.sha256(b).hexdigest()}")
+    sys.exit(0)
 
 for driver, expected in [
     ("trio.cpp", "c33ff716d0ac060a5ee9e075c4d99b3d93ae6c3f6a895d1bf118b73241ec6e5e"),

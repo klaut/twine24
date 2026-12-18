@@ -18,6 +18,7 @@ enum {
     OP1F_VOICE_FRESH = 4
 };
 struct Op1fCard {};
+static int registrations;
 struct Op1fFrame {
     unsigned bytes;
     const Op1fCard *page;
@@ -33,7 +34,7 @@ int op1f_stage(const Op1fCard *, unsigned index) {
 }
 __attribute__((format(printf,4,5)))
 void op1f_log(int level, const char *file, int line, const char *format, ...) {
-    assert(level == 3 && strstr(file,"twine24.cpp") && line == 17);
+    assert(level == 3 && strstr(file,"twine24.cpp") && line == 18);
     char log[220];
     va_list args;
     va_start(args, format);
@@ -90,8 +91,14 @@ int op1f_paint_text(void *, int x, int y, const char *str, unsigned, int size) {
 #endif
 #include "../build/host/card.inc"
 extern "C" const Op1fCard CARD = {};
+// The SDK declares this optional function weak before the host provides it.
+extern "C" int op1f_extra_engine_twice(const Op1fCard *c, const char *name) {
+    assert(c && !strcmp(name, "twine24"));
+    return ++registrations > 1;
+}
 #ifndef PREVIEW
 #include "diagnostics.inc"
+#include "slots.inc"
 #include "../build/host/presets.inc"
 static void testPresets() {
     // Field gives us a phase increment at 88.2 kHz. Twine24's internal
@@ -124,6 +131,7 @@ int main() {
     testPresets();
     assert(knobs[7].start == 95 && knobs[7].top == 100);
     testDiagnostics();
+    testIndependentSlots();
     int out[256];
     Slot slot{};
     Op1fVoiceBlock b = {52, 0, 0, 128, 88200, out, values, 21426141, 0x7f000000, 4, 0, 0, &slot};

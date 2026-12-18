@@ -13,7 +13,7 @@ sys.path.insert(0, str(build.OF / "tools"))
 import pack_build
 
 data = (build.OUT / "twine24.pack").read_bytes()
-assert pack_build.card_in(data)["version"] == 17
+assert pack_build.card_in(data)["version"] == 18
 engine, meter = pack_build.ask_tables(data)
 assert engine[4] is None and meter[4] is None
 kind, name, _, _, extra = engine[3]

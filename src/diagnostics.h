@@ -1,5 +1,5 @@
 #pragma once
-// Twine24 v17. Aggregate counters only. No audio, pitches, note lists or
+// Twine24 v18. Aggregate counters only. No audio, pitches, note lists or
 // buffer addresses are kept. All storage is static and zeroed by the loader.
 namespace twine_meter {
 using Word = unsigned;
@@ -17,19 +17,20 @@ struct Summary {
     Controls atOne;
     Word byCount[6], total, voices, onsets, tails;
     Controls atTotal;
-    Word incomplete;
+    Word incomplete, maxVoices;
 };
 // 'pending' is a one-based list of models touched during this block.
 // Both callbacks below are serial on the audio thread. The listening
 // stage tells us when a block ends, even when all six voices are tails.
 struct Batch {
-    Word next, mask, count, sum, onsets, tails, highest;
+    Word next, mask[2], count, sum, onsets, tails, highest;
     Controls atHighest;
 };
 static Batch batch[24];
 static Word pending;
+static bool ambiguous;
 static volatile Summary sums[24];
-static volatile Word revision[24], seenStage;
+static volatile Word revision[24], seenStage, combinedPeak;
 
 static inline void copyControls(volatile Controls &dst, Controls value) {
     dst.a = value.a;
@@ -38,9 +39,9 @@ static inline void copyControls(volatile Controls &dst, Controls value) {
 // Odd while the audio thread is publishing a change. A reader can always
 // skip a frame if interrupted, with no lock or waiting on either thread.
 static inline void advance(Word i) { revision[i] = revision[i] + 1; }
-static inline void record(const int *p, Word voice, Phase phase, Word before, Word after) {
+static inline void record(const int *p, Word voice, Phase phase, Word before, Word after, Word slot = 0) {
     const Word i = Word(p[0]) - 1;
-    if (i >= 24 || voice >= 6)
+    if (i >= 24 || voice >= 6 || slot >= 8)
         return;
     const Word elapsed = after - before; // low cycle word wraps
     volatile Summary &s = sums[i];
@@ -61,11 +62,14 @@ static inline void record(const int *p, Word voice, Phase phase, Word before, Wo
     }
     // A repeated voice before a boundary means the interval is ambiguous
     // (e.g. no listener slot). Still report individual voice times.
-    if (b.mask & (1u << voice)) {
+    // One byte per slot, with voices numbered 0..5.
+    Word &mask = b.mask[slot >> 2];
+    const Word bit = 1u << (((slot & 3) << 3) + voice);
+    if (mask & bit) {
         s.incomplete = 1;
-        b.mask |= 64;
+        ambiguous = true;
     } else {
-        b.mask |= 1u << voice;
+        mask |= bit;
         ++b.count;
         b.sum += elapsed;
         b.onsets += phase == Attack;
@@ -79,15 +83,32 @@ static inline void record(const int *p, Word voice, Phase phase, Word before, Wo
 }
 static inline void finish() {
     seenStage = 1;
+    // Sum only voices rendered in this block. Peaks in different
+    // models can occur at different times and must never be added.
+    Word combined = 0;
+    // A missed boundary affects the entire group. Keep per-voice
+    // timings but never count any part of it as a complete block.
+    const bool valid = !ambiguous;
+    ambiguous = false;
     while (pending) {
         Word i = pending - 1;
         Batch &b = batch[i];
         pending = b.next;
-        if (!(b.mask & 64)) {
+        if (!valid) {
+            advance(i);
+            sums[i].incomplete = 1;
+            advance(i);
+        } else {
+            combined += b.sum;
             volatile Summary &s = sums[i];
             advance(i);
-            if (b.sum > s.byCount[b.count - 1])
-                s.byCount[b.count - 1] = b.sum;
+            // v18 keeps the last bin for six or more voices. Also
+            // report the actual maximum and count at the busiest block.
+            const Word bin = b.count < 6 ? b.count - 1 : 5;
+            if (b.count > s.maxVoices)
+                s.maxVoices = b.count;
+            if (b.sum > s.byCount[bin])
+                s.byCount[bin] = b.sum;
             if (b.sum > s.total) {
                 s.total = b.sum;
                 s.voices = b.count;
@@ -97,8 +118,10 @@ static inline void finish() {
             }
             advance(i);
         }
-        b.mask = b.count = b.sum = b.onsets = b.tails = b.highest = 0;
+        b.mask[0] = b.mask[1] = b.count = b.sum = b.onsets = b.tails = b.highest = 0;
     }
+    if (combined > combinedPeak)
+        combinedPeak = combined;
 }
 static Word peak(int model) { return sums[model - 1].one; }
 
@@ -121,6 +144,7 @@ static bool snapshot(Word i, Summary &out, bool waitForMix) {
     out.tails = s.tails;
     out.atTotal = {s.atTotal.a, s.atTotal.b};
     out.incomplete = s.incomplete;
+    out.maxVoices = s.maxVoices;
     // The last voice can be visible before meter_end publishes the
     // combined peak. Acknowledging its call count now would hide that
     // update until the next periodic report. Never wait on a lost stage.
@@ -143,16 +167,16 @@ static void emit(Word model, const Summary &s, bool complete) {
     for (int i = 0; i < 24; ++i)
         if (sums[i].calls)
             models |= 1u << i;
-    op1f_log(3, "../src/twine24.cpp", 17,
-             "M%u TW17 %u %u %u %u %u %u %u %u %u %u %u %u %u "
-             "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u END",
+    op1f_log(3, "../src/twine24.cpp", 18,
+             "M%u TW18 %u %u %u %u %u %u %u %u %u %u %u %u %u "
+             "%u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u END",
              models, model, s.calls, s.starts, s.phase[0], s.phase[1], s.phase[2],
              a & 255, (a >> 8) & 255, (a >> 16) & 255, a >> 24,
              b & 255, (b >> 8) & 255, b >> 16,
              s.byCount[0], s.byCount[1], s.byCount[2], s.byCount[3], s.byCount[4], s.byCount[5],
              s.voices, s.onsets, s.tails,
              c & 255, (c >> 8) & 255, (c >> 16) & 255, c >> 24,
-             d & 255, (d >> 8) & 255, d >> 16, unsigned(complete));
+             d & 255, (d >> 8) & 255, d >> 16, unsigned(complete), s.maxVoices, complete ? combinedPeak : 0);
 }
 struct Timer {
     Word lastSeen, logged, changedAt, sentAt;
@@ -162,8 +186,8 @@ static Word cursor;
 static const char *status(int model) {
     Word i = model - 1;
     if (!sums[i].calls)
-        return "v17";
-    return timers[i].logged == sums[i].calls ? "v17 LOG" : "v17 ...";
+        return "v18";
+    return timers[i].logged == sums[i].calls ? "v18 LOG" : "v18 ...";
 }
 // Poll from the card frame, including when a different screen is up. Emit
 // at most one line per frame. A model gets a first checkpoint, at most one

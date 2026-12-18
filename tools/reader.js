@@ -1,4 +1,4 @@
-// Accept only complete v10 through v17 summary lines. Never put unfiltered log text into
+// Accept only complete v10 through v18 summary lines. Never put unfiltered log text into
 // the page or the downloaded file. All output labels come from the build.
 const el = id => document.getElementById(id);
 const fmt = n => n.toLocaleString("en-US");
@@ -17,35 +17,52 @@ function missingLog(incomplete,mentioned,source) {
     return "No growing log detected and no Twine24 entries in the newest listed session. Keep the Field on and collect again. Check the Field date if older files sort first.";
 }
 // Scanning, waiting for the next checkpoint and decoding must agree.
-const recordPrefix = /\bTW(1[0-7])\s+/;
-const recordPattern = new RegExp(recordPrefix.source + "((?:\\d{1,10}[ \\t]+){30})END\\s*$");
+const recordPrefix = /\bTW(1[0-8])\s+/;
+const recordPattern = new RegExp(recordPrefix.source + "((?:\\d{1,10}[ \\t]+){30,32})END\\s*$");
 function parseRecord(line) {
     const match = recordPattern.exec(line);
     if (!match) return null;
     const f = match[2].trim().split(/\s+/).map(Number);
+    const multi = match[1] === "18";
+    if (f.length !== (multi ? 32 : 30)) return null;
     if (f.some(n => n > 0xffffffff)) return null;
     const [id,calls,starts,attack,held,release] = f;
     const one = Math.max(attack, held, release), by = f.slice(13,19);
     const [voices,onsets,tails] = f.slice(19,22);
     const complete = f[29];
+    const bucket = by.reduce((n,v,i)=>v?i+1:n,0);
+    const maxVoices = multi ? f[30] : bucket;
+    const combined = multi ? f[31] : 0;
+    if (maxVoices>30 || Math.min(maxVoices,6)!==bucket) return null;
     const single = f.slice(6,13), group = f.slice(22,29);
     if (!id || id>24 || !calls || starts>calls || !one || complete>1) return null;
     if ([single,group].some(c => c.some((v,i) => v > (i===5?48:100)))) return null;
-    if (complete && (!voices || voices>6 || onsets+tails>voices ||
-        by[voices-1]!==maximum(by) || !maximum(by))) return null;
+    if (multi && complete && (combined<maximum(by) || maxVoices>calls)) return null;
+    if (complete && (!voices || voices>maxVoices || onsets+tails>voices ||
+        by[Math.min(6,voices)-1]!==maximum(by) || !maximum(by))) return null;
     const flags=match[1]!=="10"?Number(/\bM(\d{1,8}) $/.exec(line.slice(0,match.index))?.[1]||0):0;
     if(flags>(Number(match[1])>=13?0x1ffffff:0xffffff))return null;
     const mask=flags & 0xffffff, off=!!(flags & 0x1000000);
     if(flags && !(mask & (1<<(id-1))))return null;
     return {mask,off,version:match[1],id,calls,starts,attack,held,release,one,single,group,by,
-        voices,onsets,tails,complete,maxVoices:by.reduce((n,v,i)=>v?i+1:n,0)};
+        voices,onsets,tails,complete,maxVoices,combined};
+}
+// Open Field writes these numbers in thousandths of a block. The log
+// can skip periods. Never treat this as a live reading or add the peaks.
+function unitUsage(line) {
+    const m=/\busage: unit (\d{1,4})\/(\d{1,5}) packs (\d{1,4}) held \d{1,10} free \d{1,10} off (\d{1,4}) of (\d{1,4})(?=;|\s*$)/.exec(line);
+    if (!m) return;
+    const [avg,peak,packs,off,count]=m.slice(1).map(Number);
+    if (avg>1000 || peak>65535 || packs>1000 || off>count) return;
+    return {avg,peak,packs};
 }
 function readSession({parts,source,limited=false}) {
     const current = new Map(), warnings = new Set();
-    let reason = false, switchedOff = false;
+    let reason = false, switchedOff = false, unit;
     let incomplete = 0, mentioned = false, version, expected=0, found=0;
     for (const data of parts) {
         for (const line of decode(data).split(/\r?\n/)) {
+            if (line.includes("usage: unit ")) unit=unitUsage(line) || unit;
             if (/twine24/i.test(line)) mentioned=true;
             if (recordPrefix.test(line)) {
                 const row = parseRecord(line);
@@ -85,7 +102,7 @@ function readSession({parts,source,limited=false}) {
     } else if (limited && !expected) warnings.add("Only the last part of this session was available. Earlier models may be missing.");
     if (incomplete) warnings.add("Partial log lines ignored. Recollect after the tails fade for the latest readings.");
     if (rows.some(r=>!r.complete)) warnings.add("Some block boundaries were unavailable. Only single-voice times are shown for those models.");
-    return {rows,warnings:[...warnings],version};
+    return {rows,warnings:[...warnings],version,unit};
 }
 const legacyLabels={7:["Chord","Ensemble","Register"],10:["Shaper","Fold","Slope"],14:["Bank","X","Y"],
     19:["Spread","Density","Diffusion"],21:["Structure","Bright","Damping"],22:["Drive","Tone","Decay"],24:["Noise","Tone","Decay"]};
@@ -93,14 +110,25 @@ function settings(id,p,version) {
     const names = [...(version==="10"&&legacyLabels[id]||macros.slice((id-1)*3,id*3)),"AUX","Width","Tune","Level"];
     return names.map((name,i)=>name+" "+(p[i]-(i===5?24:0))).join(" / ");
 }
-function reportText({rows,warnings,version}) {
-    if (!rows.length) return ["Twine24 | OP-1 Field | shutdown report",...warnings].join("\n")+"\n";
+function reportText({rows,warnings,version,unit}) {
+    const pct=n=>(n/10).toFixed(1)+"%";
+    const context=unit ? [
+        "Whole Field audio, last logged reading",
+        "Average "+pct(unit.avg)+" over four seconds, including "+pct(unit.packs)+" for all packs. Peak "+pct(unit.peak)+".",
+        "The peak is the highest since startup or the last reset. This reading may predate your test. Check PERFS for the current peak."
+    ] : [];
+    if (!rows.length) return ["Twine24 | OP-1 Field | shutdown report",...warnings,...context].join("\n")+"\n";
     const lines = ["Twine24 v"+version+" | OP-1 Field | one session",
         "Model peaks are independent. Times in cycles for Twine24 synthesis only.",
         "Attack = note-on block. Held = subsequent gated blocks. Release = key-up and tails.",
         "A dash means no observation. Total = sum for that model in one audio block.",
-        "No conclusion about whole-unit headroom or audible quality follows from these readings.",
-        ...warnings.map(w=>"Attention: "+w)];
+        "Use PERFS to check the load on the whole Field.",
+        ...warnings.map(w=>"Attention: "+w),...context];
+    if (version==="18") {
+        if (rows.every(r=>r.complete))
+            lines.push("Twine24 peak across all slots in one audio block: "+maximum(rows.map(r=>r.combined))+" cycles.");
+        lines.push("Each model includes every slot using it. Peaks for different models can occur at different times.");
+    }
     for (const r of rows) {
         lines.push("",r.id+"  "+titles[r.id-1],
             "Starts "+r.starts+" / Voice renders "+r.calls,
@@ -108,7 +136,7 @@ function reportText({rows,warnings,version}) {
             "At one-voice peak  "+settings(r.id,r.single,version));
         if (r.complete) lines.push(
             "Maximum simultaneous voices "+r.maxVoices,
-            "Peak by voice count  "+r.by.map((x,i)=>(i+1)+"v "+(x||"-")).join(" / "),
+            "Peak by voice count  "+r.by.map((x,i)=>(i===5 && r.version==="18"?"6+":i+1)+"v "+(x||"-")).join(" / "),
             "Total peak "+maximum(r.by)+" / Voices "+r.voices+" / Attacking "+r.onsets+" / Held "+(r.voices-r.onsets-r.tails)+" / Releasing "+r.tails,
             "Controls of costliest voice at total peak  "+settings(r.id,r.group,version));
         else lines.push("Block totals and voice counts unavailable.");

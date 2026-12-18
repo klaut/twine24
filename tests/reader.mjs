@@ -9,7 +9,8 @@ const base=JSON.parse(fs.readFileSync(resolve(builder, "base-pack.json"), "utf8"
 const {chromium}=await import(process.env.PLAYWRIGHT_CORE || "playwright-core");
 const encoder=new TextEncoder();
 const bytes=s=>encoder.encode(s);
-const fixture=fs.readFileSync("build/diagnostics-fixture.txt","utf8");
+const current=fs.readFileSync("build/diagnostics-fixture.txt","utf8");
+const fixture=current.replaceAll("TW18 ","TW17 ").replaceAll("[18]","[17]").replace(/ (?:1|6) 180015 END/g," END");
 const [particles,snare]=fixture.trimEnd().split("\n");
 const mk=(stamp,text)=>({name:"log_2026-12-13_"+stamp+"_0.txt",data:bytes(text)});
 const older=mk("09.00.00",particles.replace("M4456448 TW17 19 ","M65536 TW17 17 ")+"\n");
@@ -62,7 +63,7 @@ try{
             return {inputs:new Map([["in",input]]),outputs:new Map([["out",output]])};
         }});
     });
-    await p.goto(pathToFileURL(process.cwd()+"/build/v17/Twine24-Report.html").href);
+    await p.goto(pathToFileURL(process.cwd()+"/build/v18/Twine24-Report.html").href);
     const save=async (action,version=17)=>{
         const [dl]=await Promise.all([p.waitForEvent("download"),action()]);
         assert.equal(dl.suggestedFilename(),"twine24-v"+version+"-results.txt");
@@ -90,9 +91,28 @@ try{
     const summarize=text=>p.evaluate(raw=>reportText(readSession({
         parts:[new TextEncoder().encode(raw)],source:"file"
     })),text);
+    // Whole-unit averages and peaks come from the latest complete
+    // usage line only. Never include raw pack names or other log text.
+    const sampleUsage="usage: unit 372/716 packs 146 held 25421 free 223100 off 0 of 6; 'private' sound 22/91";
+    const logged=await summarize([fixture,sampleUsage,sampleUsage.replace("372/716","212/599"),
+        "usage: unit 144/984 packs 123 held 2",sampleUsage.replace("372/716","2222/777")].join("\n"));
+    assert(logged.includes("Average 21.2%") && logged.includes("Peak 59.9%") && logged.includes("14.6% for all packs"));
+    assert(!logged.includes("private") && !logged.includes("71.6%") && !logged.includes("98.4%"));
+    assert(!(await summarize(fixture)).includes("Whole Field audio"));
+    assert((await summarize(fixture+"\n"+sampleUsage.replace("/716","/1057"))).includes("Peak 105.7%"));
+    await assert.rejects(summarize(sampleUsage));
     const stopped=await summarize(fixture.replaceAll("M4456448 ", "M21233664 "));
     assert(stopped.includes("showed Twine24 switched off") && !stopped.includes("Missing models"));
     const over="engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, 250000 cycles a block in the blocks over, 155000 before";
+    const slots=await summarize(fs.readFileSync("build/diagnostics-slots.txt","utf8"));
+    assert(slots.includes("Maximum simultaneous voices 18") && slots.includes("6+v 144000"));
+    assert(slots.includes("Voices 18 / Attacking 3 / Held 0 / Releasing 15"));
+    const updated = await save(()=>put(bytes(current),"v18.txt"),18);
+    assert(updated.includes("Twine24 v18") && updated.includes("all slots in one audio block: 180015 cycles"));
+    assert(!(await summarize(fixture)).includes("across all slots"));
+    await assert.rejects(summarize(current.replaceAll("180015 END","1 END")));
+    await assert.rejects(summarize(fixture.replaceAll("TW17 ","TW18 ")));
+    await assert.rejects(summarize(current.replaceAll("TW18 ","TW17 ")));
     const v16=await summarize(fixture.replaceAll("TW17 ","TW16 ").replaceAll("[17]","[16]"));
     assert(v16.includes("Twine24 v16") && v16.includes("23  Snare drum"));
     const v15=await summarize(fixture.replaceAll("TW17 ","TW15 ").replaceAll("[17]","[15]"));
@@ -177,5 +197,5 @@ try{
     assert.equal(fs.readFileSync(await shutdown.path(),"utf8"),offOnly);
     assert(await p.isHidden("#timings"));
     assert.deepEqual(errors,[]);
-    console.log("Browser passed: v10+v11+v12+v13+v14+v15+v16+v17, shutdown flags, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
+    console.log("Browser passed: v10+v11+v12+v13+v14+v15+v16+v17+v18, shutdown flags, mock OP–1 read-only USB, shifted clock, ZIP, TXT, matching download, rollover, privacy, partial data, missing stage, older boot and CRC.");
 }finally{await browser.close()}

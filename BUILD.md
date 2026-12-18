@@ -1,21 +1,25 @@
-# Build Twine24 v17
+# Build Twine24 v18
 
-Run `./test.sh` to rebuild the pack and report reader in `build/v17/` and check both against the files at the root. The v17 reader also accepts v10 through v16 reports.
+Run `./test.sh` to rebuild the pack and report reader in `build/v18/` and check both against the files at the root. The v18 reader also accepts v10 through v17 reports.
 
-To compare Virtual Analog against a freshly built copy of v16, run `python3 tests/trio.py /path/to/bfin-elf-run /path/to/v16/build/twine24.s`. This exercises six voices, moving Timbre, width and AUX changes, and high notes. It compares the stereo samples before the Field’s mixer and measures engine time on the simulator. The separate FM test in `tests/field.cpp` changes banks after key-up and checks for the next genuine strike.
+For the three-slot check, keep a copy of v17’s generated assembly. Run `python3 tests/trio.py --three /path/to/bfin-elf-run /path/to/v17/build/twine24.s`. It renders 3, 6, 9 and 18 overlapping voices in slots 6, 8 and 1, then compares every sample against isolated v17 voice code. The simulator has no Field mixer or stock effects.
 
-The repository root holds the installable 464,420-byte pack. Its SHA-256 is `0146fe2101f6c3b106c672645b64538f33a727fbcdaacf569a4831ba4afdf997`. The root file stays in place during tests. Generated files go under `build/`.
+Replace `--three` with `--fm` to run the three FM banks together. The test plays every patch, changes Bright and Speed while notes are held and compares the stereo output with the reference build.
+
+Leave out `--three` for the all-model and Virtual Analog checks. This exercises six voices, moving Timbre, width and AUX changes, and high notes. It compares the stereo samples before the Field’s mixer and measures engine time on the simulator. The separate FM test in `tests/field.cpp` changes banks after key-up and checks for the next genuine strike.
+
+The repository root holds the installable 465,888-byte pack. Its SHA-256 is `f895ea130714dfff6cec014554d6f0aedadddf2d89080ec9736404f2d30ed5d9`. The root file stays in place during tests. Generated files go under `build/`.
 
 ## Building from source
 
-If you just want to play, [download the pack](https://github.com/klaut/twine24/releases/download/v17/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
+For the published v17 release, [download the pack](https://github.com/klaut/twine24/releases/download/v17/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
 
-Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. These instructions use Open Field 0.53. The other supported SDK versions are listed in `build.py`. No OP-1 firmware, device files or hardware connection are required.
+Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. These instructions use Open Field 0.54 and the published base 82. The other supported SDK versions are listed in `build.py`. No OP-1 firmware, device files or hardware connection are required.
 
 ```sh
 mkdir -p vendor
 git clone https://github.com/LaP0573/open-field.git vendor/open-field
-git -C vendor/open-field checkout --detach fe8798b72abfe8eb54187adfa84e8b64581f657d
+git -C vendor/open-field checkout --detach 9328c93ce66992c788d198e51949fb460acd4a22
 git clone https://github.com/etcetc000/open-xy.git vendor/open-field/open-xy
 git -C vendor/open-field/open-xy checkout --detach f10f6bdc397b2766bb02ee68041687fcc478bdd1
 python3 vendor/open-field/open-xy/sdk.py toolchain fetch
@@ -27,7 +31,7 @@ git -C vendor/eurorack submodule update --init stmlib
 node tests/catalog.mjs
 ```
 
-`python3 build.py` builds only the synth. It generates tables, parameter metadata, the model bank and engine recipe in a temporary build folder. It checks the released base file against the selected SDK’s manifest, checks required exports and registration, and rejects stock patch entries. The test script checks the published files and the rebuild against the v17 checksums. It leaves a copy of the recipe and 24 sound files in `build/host/` for inspection.
+`python3 build.py` builds only the synth. It generates tables, parameter metadata, the model bank and engine recipe in a temporary build folder. It checks the released base file against the selected SDK’s manifest, checks required exports and registration, and rejects stock patch entries. The test script checks the local files and the rebuild against the v18 checksums. It leaves a copy of the recipe and 24 sound files in `build/host/` for inspection.
 
 The pack uses level 10, 17,984 bytes of working memory per voice and a listening stage at the master output. That stage marks the block boundary for timing. It does not read or change the signal. The 40,000-cycle declaration is the SDK maximum. Individual synthesis calls can exceed it. See [Open Field timing rules](https://github.com/LaP0573/open-field/blob/4c3f408cb63a356295971354ff3aa857a8bae1c3/docs/level-9.md#the-cost-you-declare).
 
@@ -57,4 +61,6 @@ The [Open Field listing](https://github.com/LaP0573/open-field/blob/main/catalog
 
 You can build Twine24 without rebuilding Open Field. The build script checks the published `base.pack` from the Open Field checkout and uses it to verify that the functions Twine24 calls are available. The base stays in that checkout.
 
-The local Mac rebuild of Open Field 0.53 produced a base file 72 bytes larger than the official release. The reason is still unknown. Use the published base that comes with the installer. Twine24 v17 matched the published pack byte for byte.
+On this Mac, rebuilding the base from the 0.54 release commit produced a file 52 bytes larger than the published one. The cause is unknown. We used the published file from the installer for every pack check. Twine24 v18 rebuilt byte for byte with both the release SDK and the installer revision above.
+
+The report reader includes Open Field’s USB log code. The installer added a more specific transfer error after 0.54 shipped. The test checks the reader against the expected hash for the version of that code in your checkout.

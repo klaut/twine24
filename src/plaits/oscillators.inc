@@ -1,8 +1,12 @@
 // Oscillator models. All phase accumulators wrap in unsigned Q0.32.
 // Soft clipping is stmlib's rational saturator, sampled up to 3 full scales.
 static int saturate(int x) {
-    int u = limit(mag(x), 0, 98303);
-    int v = interp(soft_clip, u >> 5, (u & 31) * 1024);
+    // Only five bits interpolate between samples. Keep those bits
+    // directly instead of expanding to Q15 and shifting them back.
+    int u = mag(x);
+    if (u > 98303) u = 98303;
+    int i = u >> 5;
+    int v = soft_clip[i] + (((soft_clip[i + 1] - soft_clip[i]) * (u & 31)) >> 5);
     return x < 0 ? -v : v;
 }
 __attribute__((noinline)) void filtered() {
@@ -15,19 +19,31 @@ __attribute__((noinline)) void filtered() {
     u32 subInc = scale(f, 2052);
     int res = limit(((mag(H - 16384) - 4096) * 2731) >> 10, 0, 32767);
     int gain = limit(H + 4915, 22938 - mul(sq(res), 9830), 32767);
-    s.sv[0].tune(cf, svf_damping[h]);
+    const int blend = limit(4 * M - 32768, 0, 32767);
+    const int damp = svf_damping[h];
+    s.sv[0].tune(cf, damp);
     s.sv[1].tune(cf, svf_second[h]);
     for (int i = 0; i < N; i++) {
         u32 p = s.ph[0] += f;
-        int x = mix(saw(p), int(p >> 17) < pw ? -32767 : 32767, limit(4 * M - 32768, 0, 32767));
+        int x = saw(p);
+        if (blend)
+            x = mix(x, int(p >> 17) < pw ? -32767 : 32767, blend);
         x = saturate(mul(x - mul(sub, square(s.ph[1] += subInc)), gain));
         int old = s.sv[0].low;
         int bp = s.sv[0].tick(x);
         int lp = (old + s.sv[0].low) >> 1;
-        int hp = x - lp - ((clip(bp) * svf_damping[h]) >> 14);
-        int l = saturate(mul(lp, gain));
-        a[i] = mix(l, saturate(s.sv[1].lp(l)), stage);
+        int hp = x - lp - ((clip(bp) * damp) >> 14);
+        a[i] = saturate(mul(lp, gain));
         b[i] = saturate(mul(clip(hp), gain));
+    }
+    // Run the second stage separately so its state stays in registers.
+    // Keep the filter moving even when Harmonics takes it out of the mix.
+    if (stage) {
+        for (int i = 0; i < N; ++i)
+            a[i] = mix(a[i], saturate(s.sv[1].lp(a[i])), stage);
+    } else {
+        for (int i = 0; i < N; ++i)
+            s.sv[1].tick(a[i]);
     }
 }
 int fmRatio() const { return fm_ratios[h]; }

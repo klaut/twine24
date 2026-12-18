@@ -253,8 +253,16 @@ struct Voice {
         // The crossfade on a model change still needs the stereo path.
         const bool mainOnly = !(l | r) && !change;
         const short *gain = gains[id];
+        // The six-operator models produce the same calibrated signal
+        // on both outputs. Their DC histories start equal on every hit.
+        // Keep the original stereo crossfade when switching models.
+        if (id >= 2 && id <= 4 && !change) {
+            finishMono(out, gain[0], level);
+            dc[1] = dc[0];
+            return;
+        }
         if (id == 22 && mainOnly) {
-            finishSnareMain(out, gain[0], level);
+            finishMono(out, gain[0], level);
             return;
         }
         if (openLpg) {
@@ -269,11 +277,32 @@ struct Voice {
                 finish<false, false>(out, gain, l, r, level, change);
         }
     }
-    // OUT only. Combine nativeCondition and the two equal channels
-    // of stereo without storing or reading an intermediate audio block.
+    // Snare OUT and the FM banks are already bounded to 16 bits.
+    // Apply gain and DC removal directly to the equal stereo channels.
     // The very first interpolated sample still needs both old channels.
-    __attribute__((noinline)) void finishSnareMain(int *__restrict out, int gain, int level) {
+    __attribute__((noinline)) void finishMono(int *__restrict out, int gain, int level) {
         int bias = dc[0], prev = left;
+#ifdef __bfin__
+        // FM and Snare supply signed 16-bit samples. Keep the DC
+        // feedback in full precision and carry its shift to the next
+        // sample. The fractional multiply gives Q31 after truncation.
+        const int *src = a;
+        int *dst = out;
+        int last = prev * 32768;
+        const u32 factors = unsigned(gain) | (unsigned(level) << 16);
+        asm volatile("R3 = 32767 (X); R4 = -32767 (X); R1 = %2 >>> 9;\n\t"
+                     "LSETUP(1f,2f) LC0 = %5;\n\t"
+                     "1: R0 = [%0++]; R0 = R0.L * %4.L (IS); R0 >>>= 12;\n\t"
+                     "R0 = min(R0,R3); R0 = max(R0,R4); %2 = %2 - R1; %2 = %2 + R0;\n\t"
+                     "R1 = %2 >>> 9; R0 = R0 - R1; R0 = min(R0,R3); R0 = max(R0,R4);\n\t"
+                     "R0 = R0.L * %4.H; R0.L = 0; R2 = R0 >>> 1; %3 = %3 + R2;\n\t"
+                     "[%1++] = %3; [%1++] = %3; %3 = R0 >>> 1 || [%1++] = R0;\n\t"
+                     "2: [%1++] = R0;"
+                     : "+&a"(src), "+&a"(dst), "+&d"(bias), "+&d"(last)
+                     : "d"(factors), "a"(N)
+                     : "R0", "R1", "R2", "R3", "R4", "LC0", "LT0", "LB0", "ASTAT", "memory");
+        prev = last >> 15;
+#else
         for (int i = 0; i < N; ++i) {
             const int x = clip((a[i] * gain) >> 12);
             bias += x - (bias >> 9);
@@ -282,6 +311,7 @@ struct Voice {
             out[4 * i + 2] = out[4 * i + 3] = u * 65536;
             prev = u;
         }
+#endif
         // Only the first half-step can differ after a stereo block.
         out[1] = (right + (out[2] >> 16)) * 32768;
         dc[0] = bias;
@@ -290,7 +320,7 @@ struct Voice {
     }
     // Keep one filter history in registers at a time. Even an inaudible
     // AUX needs continuous filter state if Width changes next block.
-    template <bool openLpg>
+    template <bool openLpg, bool audible = true>
     static __attribute__((noinline)) void condition(int *__restrict dst, int gain, int *__restrict d,
                                                     int &dcState) {
         int bias = dcState;
@@ -299,7 +329,10 @@ struct Voice {
             if (openLpg)
                 x = colour(x, d);
             bias += x - (bias >> 9);
-            dst[i] = clip(x - (bias >> 9));
+            // A muted AUX still needs its filter and DC history when
+            // Width or AUX rises again. Its output buffer is unused.
+            if (audible)
+                dst[i] = clip(x - (bias >> 9));
         }
         dcState = bias;
     }
@@ -337,7 +370,21 @@ struct Voice {
 #endif
         {
             condition<openLpg>(a, gain[0], lpg[0], dc[0]);
-            condition<openLpg>(b, gain[1], lpg[1], dc[1]);
+            if (!openLpg && id == 20 && s.v[49] == 2) {
+                // Modal AUX is now zero. Its DC blocker must keep
+                // decaying even if Width is raised halfway through a note.
+                int bias = dc[1];
+                if (bias >> 9) {
+                    for (int i = 0; i < N; ++i) {
+                        bias -= bias >> 9;
+                        if (!mainOnly)
+                            b[i] = clip(-(bias >> 9));
+                    }
+                    dc[1] = bias;
+                }
+            } else {
+                condition<openLpg, !mainOnly>(b, gain[1], lpg[1], dc[1]);
+            }
         }
         // Fade from the current main sound to the requested mix over
         // 128 samples at 44.1 kHz. Do this after the converter and DC

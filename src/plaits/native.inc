@@ -80,12 +80,16 @@ __attribute__((noinline)) void renderNative() {
     // FIR phase advances by 13/147 on top of one source frame.
     // Stream the coefficient pairs on the second bus. Keep I0 linear
     // for these reads and restore the caller's length register after use.
+    // Store the coefficient row address directly and step in bytes.
+    // On wrap advance the input by one extra sample.
     const u32 *data = stereoFir;
+    u32 row = u32(native_fir) + u32(phase) * 32;
+    const u32 end = u32(native_fir) + 147 * 32;
     int *mainDst = a, *auxDst = b;
     asm volatile("R0 = L0; I1 = R0; R0 = 0; L0 = R0;\n\t"
-                 "R4 = 8192 (X); R5 = 147 (X); R6 = 32767 (X); R7 = -32767 (X);\n\t"
+                 "R4 = 8192 (X); R5 = 416 (X); R6 = 32767 (X); R7 = -32767 (X);\n\t"
                  "LSETUP(1f,2f) LC0 = %5;\n\t"
-                 "1: R0 = %0 << 5; P1 = R0; P1 = P1 + %4; I0 = P1;\n\t"
+                 "1: I0 = %0;\n\t"
                  "A0 = R4; A1 = R4;\n\t"
                  "R2 = [%1++]; R3 = [I0++];\n\t"
                  ".rept 7\n\t"
@@ -94,15 +98,16 @@ __attribute__((noinline)) void renderNative() {
                  ".endr\n\t"
                  "A1 += R2.H * R3.L, A0 += R2.L * R3.L (IS) || R2 = [%1++];\n\t"
                  "R3 = (A1 += R2.H * R3.H), R2 = (A0 += R2.L * R3.H) (IS);\n\t"
-                 "%1 += -60; %0 += 13; CC = %0 < R5; IF CC JUMP 3f (BP);\n\t"
-                 "%0 = %0 - R5; %1 += 4;\n\t"
+                 "%1 += -60; %0 = %0 + R5; R0 = %4; CC = %0 < R0 (IU); IF CC JUMP 3f (BP);\n\t"
+                 "R0 = 4704 (X); %0 = %0 - R0; %1 += 4;\n\t"
                  "3: R2 >>>= 14; R3 >>>= 14; R2 = min(R2,R6); R3 = min(R3,R6);\n\t"
                  "R2 = max(R2,R7); R3 = max(R3,R7) || [%2++] = R2;\n\t"
                  "2: [%3++] = R3; R0 = I1; L0 = R0;"
-                 : "+&d"(phase), "+&a"(data), "+&a"(mainDst), "+&a"(auxDst)
-                 : "a"(native_fir), "a"(N)
-                 : "R0", "R2", "R3", "R4", "R5", "R6", "R7", "P1", "I0", "I1", "A0", "A1", "CC",
+                 : "+&d"(row), "+&a"(data), "+&a"(mainDst), "+&a"(auxDst)
+                 : "a"(end), "a"(N)
+                 : "R0", "R2", "R3", "R4", "R5", "R6", "R7", "I0", "I1", "A0", "A1", "CC",
                    "LC0", "LB0", "LT0", "ASTAT", "memory");
+    phase = int((row - u32(native_fir)) >> 5);
     index = data - stereoFir;
 #else
     for (int i = 0; i < N; ++i) {

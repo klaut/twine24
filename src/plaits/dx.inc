@@ -35,6 +35,20 @@ int dxEnvelope(int j, const int *env, int rate, bool reset) {
     value = mix(from, to, x);
     return value;
 }
+// The routing is fixed until the next note. Choose the loop once for
+// the whole block. Gain stays in Q6 until the original truncation point.
+template <bool modulated, bool add>
+static inline __attribute__((always_inline)) void dxSpan(
+        int *dest, const int *input, u32 p, u32 step, int start, int delta) {
+    int gain = start * 64;
+    for (int i = 0; i < N; ++i) {
+        const u32 mod = modulated ? u32(input[i]) << 19 : 0;
+        p += step;
+        int y = mul(fast(p + mod), gain >> 6);
+        dest[i] = add ? dest[i] + y : y;
+        gain += delta;
+    }
+}
 __attribute__((noinline)) void sixOp() {
     // In the triggered Plaits engine a preset is loaded on a strike.
     // Brightness and envelope speed still follow the live controls.
@@ -135,14 +149,17 @@ __attribute__((noinline)) void sixOp() {
                 old = y;
                 dest[i] = (code & 4) ? dest[i] + y : y;
             }
+        } else if (src) {
+            if (code & 4)
+                dxSpan<true, true>(dest, input, p, step, start, delta);
+            else
+                dxSpan<true, false>(dest, input, p, step, start, delta);
+        } else if (code & 4) {
+            dxSpan<false, true>(dest, nullptr, p, step, start, delta);
         } else {
-            for (int i = 0; i < N; ++i) {
-                int mod = src ? input[i] : 0;
-                int y = mul(fast((p += step) + u32(mod) * 524288u), start + ((delta * i) >> 6));
-                dest[i] = (code & 4) ? dest[i] + y : y;
-            }
+            dxSpan<false, false>(dest, nullptr, p, step, start, delta);
         }
-        s.ph[j] = p;
+        s.ph[j] += step * N;
     }
     for (int i = 0; i < N; i++)
         a[i] = b[i] = saturate(a[i]);

@@ -1,6 +1,12 @@
-# Try Twine24 v17 on your Field
+# Try Twine24 v18 on your Field
 
 Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
+
+## Three synth slots
+
+On Open Field 0.54, choose **Add your own** and pick the local files **twine24.pack v18** and **dice.pack v21**. Load a different Twine24 preset in each of three spare Synth slots. Select the first slot again. In Dice, press **Shift + T4** and release Shift. Set Main to **current**, Pulse to the second slot and Answer to the third. Give each row a level above zero. Start with short releases and effects off.
+
+On T2, hold a key and click **grey** for HOLD. Check each row on Routing by clicking **ochre** to solo it. Click again to bring the others back. On T2, click grey with the keys up to stop.
 
 ## A few things to listen for
 
@@ -15,20 +21,28 @@ If the sound cuts out, there’s no need to make it happen again. If the Field s
 
 ## Save a report if you like
 
-1. Let the last note fade. Release Shift on T1 and look for **v17 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
+1. Let the last note fade. Release Shift on T1 and look for **v18 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
 2. Keep the Field connected by USB in play mode. Click **disconnect** in the Open Field installer.
-3. Open the [v17 report reader](https://github.com/klaut/twine24/releases/download/v17/Twine24-Report.html) in desktop Chrome. Check for **v10–v17** in the top right.
+3. Open the [v18 report reader](Twine24-Report.html) in desktop Chrome. Check for **v10–v18** in the top right.
 4. Click **Read OP-1 & save report**. Allow MIDI and SysEx access if asked. It can take about a minute if the Field just started a new log file.
 
 If you already saved a ZIP with Open Field’s **save logs** button, drop it onto the reader. If it shows an older session or a model is missing, try the USB button while the Field is still on. You don’t need to play again.
 
-The reader saves **twine24-v17-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
+The reader saves **twine24-v18-results.txt** on your computer. If it finds only a shutdown warning, it saves **twine24-shutdown.txt** instead. Nothing is uploaded. Read the file before sharing any lines from it. Keep the original ZIP and device logs private.
 
 ## What the numbers mean
 
-The voice count includes notes still ringing after you release the keys. The busiest moment for a single voice and the busiest moment for a whole chord can happen at different times. The readings cover Twine24’s synthesis only. They can’t tell us how much room is left for effects, how loud a preset was or whether you heard a click.
+The v18 report gives the highest combined time for all Twine24 slots in a single audio block. Each model has a separate breakdown. A model’s **6+** column groups blocks with six or more voices. The report also shows the exact maximum voice count for that model.
+
+The voice count includes notes still ringing after you release the keys. The busiest moment for a single voice and the busiest moment for a whole chord can happen at different times. These cycle counts cover Twine24 alone.
+
+If the log includes **Whole Field audio**, the report shows the last four-second average recorded by Open Field and the peak since startup or the last reset. Open Field sometimes skips a log entry. For a specific passage, reset the peaks in **PERFS** before you play and take a photo afterwards.
 
 ## What we’ve tested
+
+With three slots in the Blackfin simulator, v18 gave the same audio samples as v17’s synthesis code across 884,736 stereo frames. We also compared all 24 models and the Virtual Analog chord tests, with the same result. Three simultaneous slots still need a hardware test. Long releases can exceed the Field’s budget.
+
+### Version 17
 
 We compared v17 with v16 in the Blackfin simulator. All 24 models matched sample for sample across 1,523,712 stereo frames. Four tests on **09 Virtual analog** matched for another 294,912 frames.
 

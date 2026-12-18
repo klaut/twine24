@@ -14,6 +14,10 @@ extern "C" void visible(unsigned where, unsigned how) {
 #ifdef KIND_ENGINE
 #if MULTI
 #include "diagnostics.h"
+// The base allocates one Slot for each (sound, voice). Register only
+// from the display thread. A missing capability keeps single-slot use.
+extern "C" int op1f_extra_engine_twice(const Op1fCard *, const char *)
+    OP1F_NAMED("op1f_extra_engine_twice") __attribute__((weak));
 #ifdef __bfin__
 static inline unsigned renderStamp() {
     unsigned stamp;
@@ -54,7 +58,7 @@ extern "C" void render(const Op1fVoiceBlock *b) {
     bool release = (b->events & OP1F_VOICE_ENDS) || (!start && slot->awake == 2);
     twine_meter::record(b->values, b->voice,
                     start ? twine_meter::Attack : (release ? twine_meter::Release : twine_meter::Held),
-                    before, after);
+                    before, after, b->slot);
     slot->awake = release ? 2 : 1;
 #else
     slot->awake = 1;
@@ -185,6 +189,9 @@ extern "C" void draw(const Op1fFrame *f) {
     if (!ready)
         ready = op1f_page_stand_in(&CARD, 0, 0);
 #if MULTI
+    static bool registered;
+    if (!registered && op1f_extra_engine_twice)
+        registered = op1f_extra_engine_twice(&CARD, "twine24") != 0;
     twine_meter::frame(f->ms, (shown & OP1F_SHOWN_OFF) != 0);
 #endif
     if (f->page != &CARD || !f->canvas || !(shown & OP1F_SHOWN_UP))

@@ -1,4 +1,4 @@
-Twine24 v17  /  OP-1 Field OS 1.7.3  /  Open Field 0.50 to 0.53
+Twine24 v18  /  Local test  /  OP-1 Field OS 1.7.3  /  Open Field 0.54
 
 Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.
 Each of the 24 models has its own preset. You can play up to six notes
@@ -10,8 +10,8 @@ Install Twine24
 
   1  Back up your work. Connect the Field by USB and open
      https://lap0573.github.io/open-field/
-  2  Select Connect. Under Packs, find Twine24 and add it.
-     To use this download, select Add your own and choose twine24.pack.
+  2  Select Connect. Under Packs, choose Add your own and pick the
+     twine24.pack in this folder. Check for v18 before sending.
   3  Check the changes, send them to the Field and follow the prompts.
      Wait for the installer to verify the transfer.
   4  After the Field starts, give it a few seconds to save the presets.
