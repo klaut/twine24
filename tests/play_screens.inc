@@ -16,6 +16,35 @@ static void compareScenes() {
         assert(!turn_hint(&e));
         assert(!twine24::turnFocus(400, !e.shift));
     }
+    // Sweep the orange knob. While the value is visible its waveform
+    // must match the resting picture down to the last pixel.
+    values[0] = 9;
+    values[1] = values[2] = 50;
+    for (int m = 0; m <= 100; ++m) {
+        values[3] = m;
+        Op1fInput turn{40, OP1F_TURN, 3, 1024, 0, 0, 0, 1};
+        assert(!turn_hint(&turn));
+        f.frame.ms = unsigned(m) * 1000;
+        for (int j = 0; j < 2; ++j) {
+            std::memset(framebuffer, 0, sizeof framebuffer);
+            twine24::paintPage(framebuffer, 0, OP1F_SHOWN_UP, false, &f.frame);
+            if (!j) std::memcpy(images[0], framebuffer, sizeof framebuffer);
+            for (int x = 24; x < 456; ++x) {
+                int at = (479 - x) * 256;
+                assert(!std::memcmp(framebuffer + at + 28, images[0] + at + 28, 90 * sizeof(short)));
+                int k = ((x - 24) % 216) * 256 / 216;
+                int sample = m < 48 ? twine24::variable_saw[257 * m + k]
+                                    : (k < twine24::saw_edge[m - 48] ? twine24::saw_ramp[k] : 19114);
+                int gain = mi::limit((32767 - mi::percent(m)) * 8, 655, 32767);
+                int y = 96 - ((sample * gain + (1 << 24)) >> 25);
+                assert(framebuffer[at + y] == twine24::accent[3]);
+            }
+            f.frame.ms += 600;
+        }
+    }
+    unsigned cleared, rejected;
+    op1f_paint_take(0, &cleared, &rejected);
+    assert(!rejected);
     unsigned seed = 1, skipped = 0;
     auto rnd = [&]() {
         seed = seed * 1664525u + 1013904223u;
@@ -67,7 +96,14 @@ static void compareScenes() {
         std::memset(framebuffer, 0, sizeof framebuffer);
         f.held = 0;
         assert(renderScreen());
-        assert(!std::memcmp(images[side], framebuffer, sizeof framebuffer));
+        if (std::memcmp(images[side], framebuffer, sizeof framebuffer)) {
+            for (int j = 0; j < 480 * 256; ++j)
+                if (images[side][j] != framebuffer[j]) {
+                    std::fprintf(stderr, "Mismatch frame %d model %d at (%d,%d), hint %u\n", i,
+                                 values[0], 479 - (j >> 8), j & 255, twine24::focus);
+                    std::abort();
+                }
+        }
         for (int x = 0; x < 480; ++x)
             for (int y = 170; y < 256; ++y)
                 assert(!framebuffer[256 * x + y]);

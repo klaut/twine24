@@ -10,84 +10,130 @@ static void bar(void *c, int x, int y, int w, int h, unsigned col) {
 static void stroke(void *c, int x, int y, int xx, int yy, unsigned col, int w = 2) {
     op1f_paint_line(c, x, y, xx, yy, w, col);
 }
-// A shallow 20-pixel ramp needs at most twenty spans, independent of
-// the oscillator's width. Use fixed-point endpoints shared by neighbours.
-static void ramp(void *c, int x, int y, int end, bool up, unsigned col) {
-    if (end - x <= 24) {
-        stroke(c, x, up ? y : y - 20, end, up ? y - 20 : y, col);
-        return;
-    }
-    const int step = (end - x) * 3277; // Q16 pixels per row
-    int edge = 32768;
-    int left = x;
-    for (int i = 0; i < 20; ++i) {
-        edge += step;
-        const int right = x + (edge >> 16);
-        bar(c, left, up ? y - 1 - i : y - 20 + i, right - left, 2, col);
-        left = right;
-    }
+// Draw the two sources of OUT from the same read-only tables the voices
+// use. Each row spans two master periods. Below -12 semitones widen the
+// window just enough to keep a complete cycle of the slower saw in view.
+// Q12 frequency ratio to one Q32 phase step per pixel, 216 pixels per period.
+static unsigned plotStep(unsigned ratio) {
+    // ceil(2^20 / 216 * ratio) to within one phase unit. Even the
+    // discontinuity in a notched saw lands in its correct column.
+    return 4854u * ratio + ((531u * ratio + 1023u) >> 10);
 }
-static void pulsePicture(void *c, int pulse) {
-    // At the upper end of Pulse the oscillator synchronizes more than
-    // once per period. Reset the schematic at each master edge.
-    const int sync = pulse > 50 ? pulse - 50 : 0;
-    const int period = 216 - 3 * sync;
-    const int edge = sync ? period / 2 : mi::limit((pulse * 276 - 3160) >> 6, 3, 108);
-    for (int x = 24; x < 456; x += 216) {
-        for (int t = 0; t < 216; t += period) {
-            int mid = mi::limit(t + edge, 0, 216), end = mi::limit(t + period, 0, 216);
-            bar(c, x + t, 63, mid - t, 2, accent[2]);
-            if (mid < 216) {
-                bar(c, x + mid, 38, 2, 27, accent[2]);
-                bar(c, x + mid, 38, end - mid, 2, accent[2]);
-                if (x + end < 456) bar(c, x + end, 38, 2, 27, accent[2]);
-            }
-        }
+static unsigned pulseStep(int h) { return plotStep(mi::limit(detune[100 - h] >> 1, 4096, 16384)); }
+static void pulsePicture(void *c, int h, int t) {
+    const int timbre = mi::percent(t);
+    const unsigned width = mi::limit(mi::mul(timbre, 42598) - 4915, 164, 16384);
+    const unsigned sync = sync_ratio[mi::limit(2 * t - 100, 0, 100)];
+    const int height = (mi::limit(timbre * 8, 0, 32767) * 13 + 16384) >> 15;
+    const unsigned step = pulseStep(h);
+    int left = 24, y = 51 + height;
+    unsigned phase = 0;
+    for (int x = 25; x < 456; ++x) {
+        phase += step;
+        const unsigned slave = (phase >> 12) * sync;
+        int next = (slave >> 17) < width ? 51 + height : 51 - height;
+        if (next == y) continue;
+        bar(c, left, y, x - left, 2, accent[2]);
+        bar(c, x - 1, 51 - height, 2, 2 * height + 2, accent[2]);
+        left = x;
+        y = next;
     }
+    bar(c, left, y, 456 - left, 2, accent[2]);
 }
-static void sawPicture(void *c, int detune, int saw) {
-    // Anchor the two outer endpoints. Detuning separates the two centre
-    // edges without pushing either trace off the screen. The upper
-    // section of the Saw control adds a flat shoulder.
-    const int rise = 108 + mi::limit(saw * 2, 0, 104);
-    const int notch = mi::limit(saw - 66, 0, 34);
-    for (int layer = 0; layer < 2; ++layer) {
-        const int mid = layer ? 240 : 240 + 2 * (50 - detune);
-        const int y = layer ? 107 : 111;
-        const unsigned col = accent[layer ? 3 : 1];
-        for (int i = 0; i < 2; ++i) {
-            const int x = i ? mid : 24, end = i ? 456 : mid;
-            const int peak = x + ((rise * (end - x) * 303 + 32768) >> 16);
-            ramp(c, x, y, peak - notch, true, col);
-            if (notch) bar(c, peak - notch, y - 20, notch, 2, col);
-            ramp(c, peak, y, end, false, col);
-        }
+static void sawPicture(void *c, int h, int m) {
+    // Below 48 the rows include the change of slope near the peak.
+    // Higher up the notch starts at the same sample as in Voice::analog.
+    const short *row = m < 48 ? variable_saw + 257 * m : saw_ramp;
+    const unsigned edge = m < 48 ? 256 : saw_edge[m - 48];
+    const int gain = mi::limit((32767 - mi::percent(m)) * 8, 655, 32767);
+    const unsigned step = plotStep(mi::limit(detune[h], 2048, 32767));
+    // Coalesce adjacent samples on the same scanline. No scope buffer,
+    // voice access, or redraw on a keypress.
+    int left = 24, y = 96 - ((row[0] * gain + (1 << 24)) >> 25);
+    unsigned phase = 0;
+    for (int x = 25; x < 456; ++x) {
+        phase += step;
+        const unsigned k = phase >> 24;
+        const int value = k < edge ? row[k] : 19114;
+        const int next = 96 - ((value * gain + (1 << 24)) >> 25);
+        if (next == y) continue;
+        bar(c, left, y, x - left, 2, accent[3]);
+        if (next > y + 1) bar(c, x - 1, y, 2, next - y + 2, accent[3]);
+        if (next < y - 1) bar(c, x - 1, next, 2, y - next + 2, accent[3]);
+        left = x;
+        y = next;
     }
+    bar(c, left, y, 456 - left, 2, accent[3]);
 }
 static void modalPicture(void *c, const int *v) {
     // A comb of resonant modes. Structure spreads the partials, Bright
     // lifts the upper ones and Decay extends the time envelope at right.
-    const int stretch = v[1] - 50;
-    const int end = 298 + ((v[3] * 397) >> 8);
-    int last = 0;
+    const int bright = v[2], decay = v[3];
     bar(c, 247, 40, 1, 69, rule);
     for (int i = 0; i < 11; ++i) {
-        const int x = 22 + i * 17 + ((stretch * i * i) >> 7);
-        const int h = 60 - ((i * (100 - v[2]) * 13) >> 8) - ((i * 7) & 7);
-        bar(c, x, 106 - h, 4, h, accent[1]);
-        bar(c, x - 1, 101 - h, 6, 3, accent[2]);
+        const int x = 22 + i * 10 + ((v[1] * i * i * 3) >> 8);
+        const int h = mi::limit(61 - ((i * (100 - bright) * 21) >> 8) - ((i * 7) & 7), 2, 61);
+        bar(c, x, 106 - h, 5, h, accent[1]);
+        bar(c, x - 1, 101 - h, 7, 3, accent[2]);
     }
+    // Fixed time axis. Only the falloff changes when the tail gets longer.
     bar(c, 268, 74, 193, 1, rule);
+    int amplitude = 34 << 8, last = 0;
     for (int i = 0; i < 16; ++i) {
-        int x = 268 + (((end - 268) * i) >> 4);
-        int next = 268 + (((end - 268) * (i + 1)) >> 4);
-        int h = ((15 - i) * (15 - i) * 39 + 128) >> 8;
+        int x = 268 + 12 * i;
+        int h = (amplitude + 128) >> 8;
         int y = (i & 1) ? -h : h;
-        stroke(c, x, 74 + last, next, 74 + y, accent[3]);
+        stroke(c, x, 74 + last, x + 12, 74 + y, accent[3]);
+        if (!y) break;
         last = y;
+        amplitude = (amplitude * (50 + 2 * decay)) >> 8;
     }
 }
-
+// Shift replaces the instrument with its four output controls. These
+// are settings, not audio meters. Only the edited column is repainted.
+static void outputPicture(void *c, int i, int n) {
+    const int x = 60 + 120 * i;
+    const unsigned col = accent[i];
+    if (!i) {
+        // Crossfade between OUT and AUX, before stereo separation.
+        for (int side = 0; side < 2; ++side) {
+            int mid = x + (side ? 25 : -25);
+            int height = (side ? n : 100 - n) * 54;
+            height = (height * 328 + 16384) >> 15;
+            bar(c, mid - 16, 35, 32, 55, rule);
+            bar(c, mid - 16, 90 - height, 32, height, side ? col : ink);
+            center(c, mid, 98, side ? "AUX" : "OUT", side ? col : ink, 2);
+        }
+    } else if (i == 1) {
+        // Two speakers together in mono and apart at full width.
+        int spread = 8 + ((n * 75 + 128) >> 8);
+        for (int sign = -1; sign <= 1; sign += 2) {
+            int a = x + sign * spread;
+            bar(c, a - 4, 60, 9, 28, col);
+            for (int k = 0; k < 5; ++k)
+                bar(c, a + sign * (4 + 2 * k) - 1, 60 - 2 * k, 2, 28 + 4 * k, col);
+        }
+        bar(c, x - spread + 6, 73, 2 * spread - 12, 2, rule);
+    } else if (i == 2) {
+        // Use the audio engine's semitone table to space the cycles.
+        const unsigned step = speed[n] * 5u;
+        int prior = 74;
+        for (unsigned j = 1; j <= 48; ++j) {
+            int y = 74 - ((sine[((j * step) >> 8) & 511] * 22) >> 15);
+            stroke(c, x - 48 + 2 * j - 2, prior, x - 48 + 2 * j, y, col);
+            prior = y;
+        }
+    } else {
+        // Fill a rising volume wedge from left to right.
+        for (int j = 0; j < 10; ++j) {
+            int height = 7 + 6 * j;
+            int filled = mi::limit(n - 10 * j, 0, 10);
+            bar(c, x - 43 + 9 * j, 106 - height, 6, height, rule);
+            int h = (height * filled * 3277 + 16384) >> 15;
+            bar(c, x - 43 + 9 * j, 106 - h, 6, h, col);
+        }
+    }
+}
 static const char *sceneLabel(int id, int k, bool shift) {
     static const char *const alt[] = {"AUX mix", "Width", "Tune", "Level"};
     if (shift) return alt[k];
@@ -135,7 +181,10 @@ static void scene(void *c, const int *v, bool shift, const Op1fFrame *frame) {
     const bool same = held && old.values[0] == v[0];
     op1f_page_hold(&CARD, 0);
     const char *status = shift ? nullptr : twine_meter::status(v[0]);
-    const unsigned hint = turnFocus(frame->ms, shift);
+    // Keep the model picture visible during a manual sweep.
+    const unsigned touch = turnFocus(frame->ms, shift);
+    const unsigned hint = touch == 1;
+    const unsigned previous = old.hint == 1;
     const bool layer = !same || shift != old.shifted;
     if (!same && held) bar(c, 0, 0, 480, 170, 0);
     if (!same || ((old.hint == 1) != (hint == 1))) {
@@ -151,35 +200,29 @@ static void scene(void *c, const int *v, bool shift, const Op1fFrame *frame) {
             op1f_paint_text(c, 12, 12, status, grey, 1);
     }
     if (hint) {
-        int i = hint - 1;
-        if (!same || old.hint != hint || old.values[i] != v[i]) {
-            if (same) {
-                if (old.hint > 1 && i)
-                    bar(c, 172, 46, 136, 56, 0);
-                else
-                    bar(c, 8, 28, 464, 91, 0);
-            }
-            if (!i) {
-                const char *name = v[0] == 9 ? "09 Virtual analog" : "21 Modal resonator";
-                center(c, 240, 60, name, accent[0], 4);
-            } else {
-                char value[8];
-                number(value, v[i] - (i == 6 ? 24 : 0));
-                center(c, 240, 50, value, accent[i & 3], 6);
-            }
+        if (!same || !previous) {
+            if (same) bar(c, 8, 28, 464, 92, 0);
+            const char *name = v[0] == 9 ? "09 Virtual analog" : "21 Modal resonator";
+            center(c, 240, 60, name, accent[0], 4);
+        }
+    } else if (shift) {
+        for (int i = 0; i < 4; ++i) {
+            if (!layer && old.values[4 + i] == v[4 + i]) continue;
+            if (same) bar(c, 120 * i, 28, 120, 92, 0);
+            outputPicture(c, i, v[4 + i]);
         }
     } else {
-        const bool rebuild = !same || old.hint;
-        if (same && old.hint) bar(c, 8, 28, 464, 91, 0);
+        const bool rebuild = layer || previous;
+        if (same && rebuild) bar(c, 8, 28, 464, 92, 0);
         bool pitch = rebuild || v[1] != old.values[1] || v[3] != old.values[3];
         bool pulse = rebuild || v[2] != old.values[2];
         if (v[0] == 9) {
-            if (pulse) {
+            if (pulse || (v[1] != old.values[1] && pulseStep(v[1]) != pulseStep(old.values[1]))) {
                 if (!rebuild) bar(c, 23, 37, 436, 30, 0);
-                pulsePicture(c, v[2]);
+                pulsePicture(c, v[1], v[2]);
             }
             if (pitch) {
-                if (!rebuild) bar(c, 23, 83, 436, 34, 0);
+                if (!rebuild) bar(c, 23, 75, 436, 39, 0);
                 sawPicture(c, v[1], v[3]);
             }
         } else if (pitch || pulse) {
@@ -189,16 +232,24 @@ static void scene(void *c, const int *v, bool shift, const Op1fFrame *frame) {
     }
     for (int i = 0; i < 4; ++i) {
         const int k = i + (shift ? 4 : 0);
-        if (layer) {
-            if (same) bar(c, 120 * i, 126, 120, 37, 0);
-            center(c, 60 + 120 * i, 132, sceneLabel(v[0], i, shift), accent[i], 2);
+        const bool val = touch > 1 && int(touch) == k + 1;
+        const bool was = old.hint > 1 && old.hint == i + (old.shifted ? 5 : 1);
+        if (layer || was != val || (val && old.values[k] != v[k])) {
+            if (same) bar(c, 120 * i, 125, 120, 28, 0);
+            if (val) {
+                char value[8];
+                number(value, v[k] - (k == 6 ? 24 : 0));
+                center(c, 60 + 120 * i, 127, value, accent[i], 3);
+            } else
+                center(c, 60 + 120 * i, 132, sceneLabel(v[0], i, shift), accent[i], 2);
         }
+        if (same && layer) bar(c, 120 * i, 153, 120, 9, 0);
         if (layer || old.values[k] != v[k]) level(c, i, v[k], shift);
         old.values[i] = v[i];
         old.values[i + 4] = v[i + 4];
     }
     old.status = status;
     old.shifted = shift;
-    old.hint = hint;
+    old.hint = touch;
 }
 } // namespace twine24

@@ -14,32 +14,36 @@ Each preset starts with the three sound controls at **50** and Tune at **0**. Th
 
 Turn `blue` to change models and keep your settings. The other three knobs correspond to Harmonics, Timbre and Morph on Plaits.
 
-T1 shows the control names for the selected model. On **19 Particles**, these are **Spread**, **Density** and **Space / Q**.
+T1 shows the control names for the selected model. On **09 Virtual analog**, these are **Detune**, **Pulse** and **Saw**.
 
 - `blue` **Model**
 - `ochre` **Harmonics**
 - `grey` **Timbre**
 - `orange` **Morph**
 
-![T1 on 19 Particles](pictures/playing.png)
+## Virtual analog and Modal resonator
 
-### Virtual analog and Modal resonator
-
-On **09 Virtual analog** and **21 Modal resonator**, the four labels match the four knobs. Turn a knob to see its value. The picture returns when you stop turning.
+On **09 Virtual analog** and **21 Modal resonator**, the four labels match the four knobs. Turn a knob and its value briefly takes the place of its label. The picture follows your settings even before you play a note.
 
 ![09 Virtual analog](pictures/play-analog.png)
 
-**09** · Turn `ochre` to change the tuning between the oscillators. The upper trace follows `grey` **Pulse**. The lower traces show the detuning and the shape set by `orange` **Saw**.
+**09** · The two lines show the oscillators that feed OUT.
 
-![21 Modal resonator](pictures/play-modal.png)
+**Detune** changes their tuning relative to each other. At 50 the two pitches match.
 
-**21** · `Ochre` sets the spacing of the resonances. `Grey` sets the brightness. The curve on the right follows `orange` **Decay**. Both pictures show the settings. They’re illustrations, so you can change them without playing a note.
+**Pulse** changes the upper wave from a narrow pulse to a square. Above 50 it adds hard sync.
+
+**Saw** is Morph on Plaits. The lower wave starts as a triangle. At 50 it’s a sawtooth. Turn further to widen the notch. Near 100 the saw fades out.
+
+**21** · `Ochre` sets the spacing of the resonances. `Grey` sets the brightness. Turn `orange` **Decay** clockwise to extend the tail on the right.
 
 ## Hold Shift on T1
 
 Hold **Shift** to see the four mix and tuning controls. Release it to bring back the model controls.
 
 ![The four shifted controls on Virtual analog](pictures/play-shift.png)
+
+On **09** and **21**, the two bars show the OUT and AUX mix. The speakers move apart as Width increases. The grey wave shows the pitch shift. The orange bars show the Level setting.
 
 - `blue` **AUX mix** blends the main output (OUT) and the second output (AUX).
 - `ochre` **Width** sets the stereo separation.
@@ -49,8 +53,6 @@ Hold **Shift** to see the four mix and tuning controls. Release it to bring back
 With **Width** at 0, both channels use the same mix. Set **AUX mix** to 0 for OUT, 50 for an equal mix or 100 for AUX.
 
 With **Width** at 100, OUT goes to the left channel and AUX to the right.
-
-![Shift controls on 19 Particles](pictures/shift.png)
 
 ## Plaits to Twine24
 
