@@ -2,10 +2,15 @@
   "changes": [
     {
       "version": 18,
-      "date": "2026-12-17",
+      "date": "2026-12-19",
       "items": [
+        "Visual is the new default view. Each of the 24 models has its own graphic on T1. The graphic follows the knobs. Twine24 keeps your saved display setting.",
+        "To switch back to Classic, press Shift + COM, then T1. Open PACKS. Turn ochre to twine24 and click it. Turn orange to set Display to Classic.",
         "Play different Twine24 sounds in separate synth slots with Dice.",
-        "The six-operator FM models use less CPU. Reports count voices across slots."
+        "The six-operator FM models use less CPU. Reports count voices across slots.",
+        "Hold Shift on T1 for AUX mix, Width, Tune and Level.",
+        "T1 shows patch, chord and pattern numbers. On Speech it also shows bank and word numbers.",
+        "The inharmonic string rings longer. On models 20 and 21, turning orange clockwise reduces Damp. At 0 the notes ring longest."
       ]
     },
     {

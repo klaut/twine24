@@ -60,7 +60,7 @@ def make():
             [
                 "clang++",
                 "-O2",
-                "-std=c++17",
+                "-std=c++20",
                 "-Isrc",
                 "-I" + str(OF / "module"),
                 "tests/" + file + ".cpp",
@@ -75,20 +75,24 @@ def make():
     shots = []
     for d, params in zip(models, presets):
         i = int(d["n"])
+        # The guide lists T1 values. Audio and screen renders take raw Morph.
+        target = d["target"][:]
+        if i in (20, 21):
+            target[2] = 100 - target[2]
         note = 12 * (int(d["note"][1]) + 1)
         for mode in [0, 1, 6, 2, 3, 4, 5] if i == 19 else [0, 1, 6]:
             v = params[:]
             if mode == 6:
-                v[1:4] = d["target"]
+                v[1:4] = target
             lines.append(" ".join(map(str, [0 if mode == 6 else mode] + v)))
             shots.append(d["n"] + "-" + (states[mode] if mode != 6 else "try"))
-        for vals in [params[1:4], d["target"]]:
+        for vals in [params[1:4], target]:
             clips.append(" ".join(map(str, [i] + vals + [note])))
     raw = sp.check_output([OUT / "preview"], input=("\n".join(lines) + "\n").encode())
-    size = 480 * 170 * 3
+    size = 480 * 224 * 3
     assert len(raw) == size * len(lines)
     for j, shot in enumerate(shots):
-        Image.frombytes("RGB", (480, 170), raw[j * size : (j + 1) * size]).save(
+        Image.frombytes("RGB", (480, 224), raw[j * size : (j + 1) * size]).save(
             OUT / (shot + ".png"), optimize=True
         )
     raw = sp.check_output([OUT / "audition"], input=("\n".join(clips) + "\n").encode())

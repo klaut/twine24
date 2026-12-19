@@ -6,15 +6,15 @@ For the three-slot check, keep a copy of v17’s generated assembly. Run `python
 
 Replace `--three` with `--fm` to run the three FM banks together. The test plays every patch, changes Bright and Speed while notes are held and compares the stereo output with the reference build.
 
-Leave out `--three` for the all-model and Virtual Analog checks. This exercises six voices, moving Timbre, width and AUX changes, and high notes. It compares the stereo samples before the Field’s mixer and measures engine time on the simulator. The separate FM test in `tests/field.cpp` changes banks after key-up and checks for the next genuine strike.
+Leave out `--three` for the all-model and Virtual Analog checks. This exercises six voices, moving Timbre, width and AUX changes, and high notes. It compares the stereo samples before the Field’s mixer and measures engine time on the simulator. Models 01–19 and 21–24 must match the v17 audio. Model 20 has a separate reference because this build corrects the string decay. The separate FM test in `tests/field.cpp` changes banks after key-up and checks for the next genuine strike.
 
-The repository root holds the installable 488,480-byte pack. Its SHA-256 is `6e4034c3f09787a6099eb2b9584e1ede9d2edbdb8a1122274e7300c7b92a25fb`. The root file stays in place during tests. Generated files go under `build/`.
+The current build is listed in [SHA256SUMS](SHA256SUMS). Run `shasum -a 256 -c SHA256SUMS` from the repository root to check the files. The root file stays in place during tests. Generated files go under `build/`.
 
 ## Building from source
 
 For the published v17 release, [download the pack](https://github.com/klaut/twine24/releases/download/v17/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
 
-Use Git, Python 3.10 or newer, Clang++ with C++17, Node 22 or newer and the Open Field Blackfin toolchain. These instructions use Open Field 0.54 and the published base 82. The other supported SDK versions are listed in `build.py`. No OP-1 firmware, device files or hardware connection are required.
+Use Git, Python 3.10 or newer, Clang++ with C++20, Node 22 or newer and the Open Field Blackfin toolchain. These instructions use Open Field 0.54 and the published base 82. The other supported SDK versions are listed in `build.py`. No OP-1 firmware, device files or hardware connection are required.
 
 ```sh
 mkdir -p vendor
@@ -64,3 +64,17 @@ You can build Twine24 without rebuilding Open Field. The build script checks the
 On this Mac, rebuilding the base from the 0.54 release commit produced a file 52 bytes larger than the published one. The cause is unknown. We used the published file from the installer for every pack check. Twine24 v18 rebuilt byte for byte with both the release SDK and the installer revision above.
 
 The report reader includes Open Field’s USB log code. The installer added a more specific transfer error after 0.54 shipped. The test checks the reader against the expected hash for the version of that code in your checkout.
+
+
+## Visual screens
+
+After the tests, use a Python environment with the packages in `tools/guide-requirements.txt`. The sound guide also uses ffmpeg.
+
+```sh
+python3 tools/guide_data.py
+python3 tools/print_guide.py
+python3 tools/make_player.py
+python3 tools/catalog_manual.py
+```
+
+The web player renders T1 with the same code as the pack. To refresh the display module with Zig, run `sh tools/site_panel.sh`. This only affects the website. The audio examples and their knob movements stay in `docs/site`.

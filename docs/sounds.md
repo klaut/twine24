@@ -7,7 +7,7 @@ On **T1**, turn **blue** to select a model. The tables show the label and functi
 | T1 | Model | Harmonics | Timbre | Morph |
 | Hold Shift | AUX mix | Width | Tune | Level |
 
-With **Width** at 0, set **AUX mix** to 0 for OUT or 100 for AUX.
+With **Width** at 0, set **AUX mix** to 0 for OUT or 100 for AUX. At **Width 100**, OUT goes left and AUX goes right. The three six-operator FM banks send the same signal to both outputs.
 
 [Find a model](../README.md#plaits-to-twine24) · [Shift controls](../manual.md#hold-shift-on-t1)
 
@@ -42,7 +42,7 @@ Plaits · Yellow 3 · 6-operator FM · basses and synths
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Patch** | **Bright** | **Speed** |
-| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
+| Selects patch 1–32 for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -55,7 +55,7 @@ Plaits · Yellow 4 · 6-operator FM · keys, plucks and percussion
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Patch** | **Bright** | **Speed** |
-| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
+| Selects patch 1–32 for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -66,7 +66,7 @@ Plaits · Yellow 5 · 6-operator FM · organs, pads, strings and brass
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Patch** | **Bright** | **Speed** |
-| Selects one of 32 patches for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
+| Selects patch 1–32 for the next note. | Adjusts FM brightness. | Higher settings lengthen attack and decay. |
 
 **AUX** · Same as OUT.
 
@@ -90,7 +90,7 @@ Plaits · Yellow 7 · String machine
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Chord** | **Tone+FX** | **Register** |
-| Selects the chord. | Adjusts brightness and chorus. Chorus is lowest at 50. | Sets the balance between octaves. |
+| Selects chord 1–11. | Adjusts brightness and chorus. Chorus is lowest at 50. | Sets the balance between octaves. |
 
 **AUX** · Second channel of the string ensemble.
 
@@ -101,7 +101,7 @@ Plaits · Yellow 8 · Square waves and arpeggios
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Chord** | **Pattern** | **Wave** |
-| Selects the chord for the arpeggio. | Sets note order and octave range. | Changes the pulse waveform. |
+| Selects chord 1–11 for the arpeggio. | Selects one of 12 patterns for note order and octave range. | Changes the pulse waveform. |
 
 **AUX** · Triangle-wave bass.
 
@@ -182,7 +182,7 @@ Plaits · Green 7 · Four-note chords
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Chord** | **Inversion** | **Wave** |
-| Selects the chord. | Sets chord inversion and octave. | Selects the waveform for the chord. |
+| Selects chord 1–11. | Sets chord inversion and octave. | Selects the waveform for the chord. |
 
 **AUX** · Root note only.
 
@@ -195,7 +195,7 @@ Plaits · Green 8 · Speech synthesis
 | Ochre | Grey | Orange |
 |---|---|---|
 | **Voice** | **Register** | **Sound** |
-| Selects the voice or word bank. | Shifts the formant frequencies. | Selects a vowel or a word. |
+| Blends the voices, then selects word bank 1–5. | Shifts the formant frequencies. | Changes the vowel. In a word bank, selects a word by number. |
 
 **AUX** · Voice excitation signal.
 
@@ -240,23 +240,27 @@ Plaits · Red 4 · Inharmonic string modelling
 
 | Ochre | Grey | Orange |
 |---|---|---|
-| **Material** | **Bright** | **Decay** |
-| Adjusts the spacing of the string’s overtones. | Adjusts the brightness of the pluck. | Sets the decay time of the string. |
+| **Material** | **Bright** | **Damp** |
+| Adjusts the spacing of the string’s overtones. | Adjusts the brightness of the pluck. | Turn clockwise for less damping and a longer ring. |
 
 **AUX** · The pluck before it excites the string.
+
+Damp controls the main output. Turn clockwise for a longer ring. Damp 100 is shortest and 0 is longest.
 
 ## 21 Modal resonator
 
 Plaits · Red 5 · Modal resonator
 
-![Visual display on model 21. Structure, brightness and decay](../pictures/play-modal.png)
+![Visual display on model 21. Structure, brightness and damping](../pictures/play-modal.png)
 
 | Ochre | Grey | Orange |
 |---|---|---|
-| **Structure** | **Bright** | **Decay** |
-| Sets the spacing of the resonant frequencies. | Adjusts the brightness of the strike. | Sets the decay time of the resonator. |
+| **Structure** | **Bright** | **Damp** |
+| Sets the spacing of the resonant frequencies. | Adjusts the brightness of the strike. | Turn clockwise for less damping and a longer ring. |
 
 **AUX** · The strike before it enters the resonator.
+
+Damp controls the main output. Turn clockwise for a longer ring. Damp 100 is shortest and 0 is longest.
 
 ![Models 22-24 on T1](../pictures/22-24.png)
 

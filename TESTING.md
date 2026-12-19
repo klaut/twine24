@@ -2,9 +2,13 @@
 
 Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
 
+## Display
+
+Visual is the default. To compare it with Classic, open **SYS → PACKS**, select **twine24** with ochre and click it. Turn orange to change Display. Check T1 and Shift on the same model in both views.
+
 ## Three synth slots
 
-On Open Field 0.54, choose **Add your own** and pick the local files **twine24.pack v18** and **dice.pack v21**. Load a different Twine24 preset in each of three spare Synth slots. Select the first slot again. In Dice, press **Shift + T4** and release Shift. Set Main to **current**, Pulse to the second slot and Answer to the third. Give each row a level above zero. Start with short releases and effects off.
+On Open Field 0.54, use **Twine24 v18** and **Dice v21 beta**. Load a different Twine24 preset in each of three spare Synth slots. Select the first slot again. In Dice, press **Shift + T4** and release Shift. Set Main to **current**, Pulse to the second slot and Answer to the third. Give each row a level above zero. Start with short releases and effects off.
 
 On T2, hold a key and click **grey** for HOLD. Check each row on Routing by clicking **ochre** to solo it. Click again to bring the others back. On T2, click grey with the keys up to stop.
 
@@ -21,7 +25,7 @@ If the sound cuts out, there’s no need to make it happen again. If the Field s
 
 ## Save a report if you like
 
-1. Let the last note fade. Release Shift on T1 and look for **v18 LOG** in the top left. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
+1. Let the last note fade. Release Shift on T1 and look for **v18 LOG** next to the model name. Give the Field about five seconds to save. If it shows a warning instead, go straight to the next step.
 2. Keep the Field connected by USB in play mode. Click **disconnect** in the Open Field installer.
 3. Open the [v18 report reader](Twine24-Report.html) in desktop Chrome. Check for **v10–v18** in the top right.
 4. Click **Read OP-1 & save report**. Allow MIDI and SysEx access if asked. It can take about a minute if the Field just started a new log file.
@@ -40,7 +44,11 @@ If the log includes **Whole Field audio**, the report shows the last four-second
 
 ## What we’ve tested
 
-With three slots in the Blackfin simulator, v18 gave the same audio samples as v17’s synthesis code across 884,736 stereo frames. We also compared all 24 models and the Virtual Analog chord tests, with the same result. Three simultaneous slots still need a hardware test. Long releases can exceed the Field’s budget.
+On an OP-1 Field running Open Field 0.54, three slots played **01 Filtered analog**, **04 Six operator B** and **21 Modal resonator** with Dice v21 and Y controlling velocity. Twine24’s screen peak was 16% in Visual and 14% in Classic. The Field showed 84% peak sound load and 44.2 MB free in both photos.
+
+The session reached 86.1% sound load. SMASH was active on the master. Dice displayed **High load** during rhythm changes. It can skip a new note on an extra slot when the Field is busy. Open Field recorded no pack shutdowns. For more headroom, shorten the piano’s release or bypass a master effect.
+
+In v18, **20 Inharmonic string** rings longer than in v17. On both 20 and 21, turning orange clockwise reduces damping. The Damp number falls as the sustained note gets longer.
 
 ### Version 17
 

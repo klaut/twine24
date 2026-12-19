@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 root = Path(__file__).resolve().parents[1]
 out = root / "dist"
 out.mkdir(exist_ok=True)
-name = "Twine24-v17"
+name = "Twine24-v18"
 files = [
     "START HERE.txt",
     "twine24.pack",
@@ -26,7 +26,7 @@ def digest(p):
 
 assert (
     digest(root / "twine24.pack")
-    == "0146fe2101f6c3b106c672645b64538f33a727fbcdaacf569a4831ba4afdf997"
+    == "a277658fa6a121a33449f4cff06d0c7d7337c477651570a6581ccf895d2e1267"
 )
 
 
@@ -39,7 +39,7 @@ files.append("SHA256SUMS")
 archive = out / (name + ".zip")
 with ZipFile(archive, "w") as z:
     for f in files:
-        item = ZipInfo(name + "/" + f, (2026, 12, 16, 0, 0, 0))
+        item = ZipInfo(name + "/" + f, (2026, 12, 19, 0, 0, 0))
         item.external_attr = 0o100644 << 16
         item.compress_type = ZIP_DEFLATED
         z.writestr(item, (root / f).read_bytes())

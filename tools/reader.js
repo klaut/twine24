@@ -108,7 +108,12 @@ const legacyLabels={7:["Chord","Ensemble","Register"],10:["Shaper","Fold","Slope
     19:["Spread","Density","Diffusion"],21:["Structure","Bright","Damping"],22:["Drive","Tone","Decay"],24:["Noise","Tone","Decay"]};
 function settings(id,p,version) {
     const names = [...(version==="10"&&legacyLabels[id]||macros.slice((id-1)*3,id*3)),"AUX","Width","Tune","Level"];
-    return names.map((name,i)=>name+" "+(p[i]-(i===5?24:0))).join(" / ");
+    // Logs store Morph. Include it for older v18 panels which showed it directly.
+    return names.map((name,i)=>{
+        if (version==="18" && (id===20 || id===21) && i===2)
+            return "Damp "+(100-p[i])+" (Morph "+p[i]+")";
+        return name+" "+(p[i]-(i===5?24:0));
+    }).join(" / ");
 }
 function reportText({rows,warnings,version,unit}) {
     const pct=n=>(n/10).toFixed(1)+"%";

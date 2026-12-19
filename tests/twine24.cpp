@@ -361,6 +361,115 @@ void levelTest() {
     fprintf(stderr, "Level 75 to 95 across 24 models, peak %.3f, 6-note /8 test mix %.3f\n",
             peak, chordPeak);
 }
+// Compare each mix with the two isolated outputs of the same strike. Use
+// percentages here so the reference never calls the DSP's fixed-point mixer.
+static void stereoOutputTest() {
+    for (int model = 1; model <= 24; ++model) {
+        long long energy[3] = {};
+        for (int pass = 0; pass < 4; ++pass) {
+            TestVoice voice[7];
+            const int note = 36 + 12 * pass;
+            for (auto &v : voice) {
+                v.p[0] = model;
+                v.p[1] = 50;
+                v.p[7] = 95;
+            }
+            for (int j = 0; j < 208; ++j) {
+                const int aux = (17 * j + 11) % 101, width = (29 * j + 19) % 101;
+                // Keep the two changing mixes audible from the strike.
+                // snareAuxTest separately checks the wake-up fade from mute.
+                const int mixes[][2] = {{0, 0}, {100, 0}, {0, 100}, {100, 100},
+                                        {50, 0}, {aux, width}, {1 + j % 100, 0}};
+                for (int k = 0; k < 7; ++k) {
+                    auto &v = voice[k];
+                    if (pass) {
+                        v.p[1] = pass == 1 ? 0 : pass == 2 ? 100 : j % 101;
+                        v.p[2] = (j * 3) % 101;
+                        v.p[3] = 100 - (j * 5) % 101;
+                    }
+                    v.p[4] = mixes[k][0];
+                    v.p[5] = mixes[k][1];
+                    v.play(note, !j, 112, j == 172);
+                }
+                for (int i = 0; i < 256; i += 4) {
+                    const int a = voice[0].out[i + 2] / 65536;
+                    const int b = voice[1].out[i + 2] / 65536;
+                    if (!pass) {
+                        energy[0] += 1LL * a * a;
+                        energy[1] += 1LL * b * b;
+                        energy[2] += 1LL * (a - b) * (a - b);
+                    }
+                    for (int k = 0; k < 7; ++k) {
+                        const int *samples = voice[k].out + i;
+                        const double w = mixes[k][1] / 100.;
+                        const double mono = a + (b - a) * mixes[k][0] / 100.;
+                        for (int ch = 0; ch < 2; ++ch) {
+                            const double expected = mono * (1 - w) + (ch ? b : a) * w;
+                            const int v = samples[2 + ch] / 65536;
+                            const int error = int(std::ceil(std::abs(v - expected) - 1.e-8));
+                            // Two independently rounded endpoints plus Q15
+                            // mix, separation and level rounding.
+                            assert(error <= 8);
+                        }
+                        if (!w || (model >= 3 && model <= 5))
+                            assert(samples[2] == samples[3]);
+                    }
+                }
+            }
+        }
+        // The three six-operator banks intentionally duplicate OUT on AUX.
+        // Every other model must have a distinct second output at noon.
+        assert(energy[0] && energy[1]);
+        assert((energy[2] == 0) == (model >= 3 && model <= 5));
+    }
+    puts("All 24 models passed isolated OUT, AUX mix and stereo Width checks.");
+}
+// Trigger a single C4 with both timbre controls at noon. The matching
+// Plaits Voice test uses TRIG and LEVEL patched, level=1, no modulation.
+// Measure the last 10 ms window within 20 dB of the strongest window.
+// The port uses fixed point and has its own resampler, so allow some drift.
+static void physicalDecayTest() {
+    auto time = [](int model, int initial, int later) {
+        TestVoice v;
+        v.p[0] = model;
+        v.p[1] = 50;
+        v.p[5] = 0;
+        v.p[7] = 95;
+        double bins[1400] = {};
+        for (int j = 0; j < 1400 * 441 / 64; ++j) {
+            v.p[3] = j * 64 < 8820 ? initial : later;
+            v.play(60, !j, 112);
+            for (int i = 0; i < 64; ++i) {
+                double x = v.out[4 * i + 2] / 2147483648.;
+                bins[(j * 64 + i) / 441] += x * x;
+            }
+        }
+        const double threshold = *std::max_element(bins, bins + 1400) * .01;
+        assert(threshold > 0);
+        int end = 1400;
+        while (end && bins[end - 1] < threshold) --end;
+        return end * .01;
+    };
+    for (int model : {20, 21}) {
+        const double shortHit = time(model, 0, 0);
+        const double middle = time(model, 50, 50);
+        const double longHit = time(model, 75, 75);
+        if (model == 20) {
+            assert(std::abs(shortHit - .19) < .05);
+            assert(std::abs(middle - 1.55) < .2);
+            assert(std::abs(longHit - 11.85) < 1.25);
+        } else {
+            assert(std::abs(shortHit - .04) < .025);
+            assert(std::abs(middle - .65) < .15);
+            assert(std::abs(longHit - 2.74) < .45);
+        }
+        // A turn after 200 ms changes the current note without retriggering.
+        assert(time(model, 100, 0) < .5);
+        assert(time(model, 50, 100) > middle * 2);
+        printf("Model %d, 20 dB decay at 0, 50, 75: %.2f, %.2f, %.2f s\n",
+               model, shortHit, middle, longHit);
+    }
+}
 // Compare a sleeping AUX to the full renderer on the left of hard stereo.
 // Width changes only the mix. The phase, pitch and decay clocks must agree.
 static void snareAuxTest() {
@@ -506,6 +615,11 @@ void test() {
     checkRotation<false>();
     levelTest();
     snareAuxTest();
+    stereoOutputTest();
+    physicalDecayTest();
+    for (int model = 20; model <= 24; ++model)
+        assert(!std::strcmp(twine24::macros[(model - 1) * 3 + 2],
+                            model <= 21 ? "Damp" : "Decay"));
     modelResponseTest();
     resonatorBoundsTest();
     fastPathTest();

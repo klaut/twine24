@@ -8,13 +8,11 @@ Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. You can p
 2. Turn `blue` to **twine24**. Turn `ochre` to the preset you want.
 3. Press **T1** to edit the sound.
 
-Each preset starts with the three sound controls at **50** and Tune at **0**. The effect and LFO are off by default.
-
-**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **twine24** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
+Each preset starts with Tune at **0**. The effect and LFO are off by default.
 
 ## T1 controls
 
-Turn `blue` to change models and keep your settings. The other three knobs correspond to Harmonics, Timbre and Morph on Plaits.
+The Twine24 icon is at the top left. The model number and name are in the middle. Turn `blue` to change models and keep your settings. The other three knobs correspond to Harmonics, Timbre and Morph on Plaits.
 
 T1 shows the control names for the selected model. On **09 Virtual analog**, these are **Detune**, **Pulse** and **Saw**.
 
@@ -23,15 +21,21 @@ T1 shows the control names for the selected model. On **09 Virtual analog**, the
 - `grey` **Timbre**
 - `orange` **Morph**
 
+When a knob selects an item, the number shows its place in the list.
+
+- **03–05** · Turn ochre to select **Patch 1–32**. On **04**, patch 1 is **E.PIANO 1** and patch 2 is **FENDER 1**. Play a new note after changing patches.
+- **07, 08 and 15** · Ochre selects **Chord 1–11**. On **08**, grey selects **Pattern 1–12**.
+- **16 Speech** · Turn ochre to blend the voices. Keep turning to select **Bank 1–5**. Orange then selects a **Word** from that bank.
+
 ## Visual display
 
-Each of the 24 models has its own picture. Turn a knob to see its value and how it changes the model. The coloured dots show the bank and LED on Plaits.
+Each of the 24 models has its own picture. Turn a knob to see its value and how it changes the model. The three bars at the top right show the Plaits bank. The coloured dot on the left shows the LED position. Hold Shift to see the four extra controls.
 
 ![09 Virtual analog](pictures/play-analog.png)
 
 **09 Virtual analog**
 
-**Detune** changes their tuning relative to each other. At 50 the two pitches match.
+**Detune** sets the pitch difference between the two oscillators. At 50 the two pitches match.
 
 **Pulse** changes the upper wave from a narrow pulse to a square. Above 50 it adds hard sync.
 
@@ -54,7 +58,9 @@ In **Visual**, the two bars show the OUT and AUX mix. The speakers move apart as
 
 With **Width** at 0, both channels use the same mix. Set **AUX mix** to 0 for OUT, 50 for an equal mix or 100 for AUX.
 
-With **Width** at 100, OUT goes to the left channel and AUX to the right.
+At **Width 100**, OUT goes left and AUX goes right. Turn Width down to blend them again.
+
+**03–05 Six operator** send the same signal to both outputs. AUX mix and Width make no audible difference on these models.
 
 ## Plaits to Twine24
 
@@ -99,11 +105,15 @@ On models **03–05**, `ochre` selects one of 32 FM patches. The new patch appli
 | **17 Swarm** (Red 1) | Spread | Density | Length |
 | **18 Filtered noise** (Red 2) | Mode | Clock | Reso­nance |
 | **19 Particles** (Red 3) | Spread | Density | Space / Q |
-| **20 Inharmonic string** (Red 4) | Mate­rial | Bright | Decay |
-| **21 Modal resonator** (Red 5) | Struc­ture | Bright | Decay |
+| **20 Inharmonic string** (Red 4) | Mate­rial | Bright | Damp |
+| **21 Modal resonator** (Red 5) | Struc­ture | Bright | Damp |
 | **22 Bass drum** (Red 6) | Hit+​Drive | Tone | Decay |
 | **23 Snare drum** (Red 7) | Snappy | Tone | Decay |
 | **24 Hi-hat** (Red 8) | Noise | Cutoff | Decay |
+
+On **20 Inharmonic string** and **21 Modal resonator**, turn orange clockwise for less damping and a longer ring. **Damp 100** is shortest. **Damp 0** is longest. The orange bar shows how much damping you’ve applied.
+
+Set **AUX mix** and **Width** to 0 and hold a key to check the decay. AUX carries only the pluck or strike. **T2 Release** controls how quickly the note fades after you let go.
 
 ## Using Twine24 on the Field
 
@@ -118,5 +128,7 @@ The keyboard controls pitch and triggers notes. Twine24 uses the Field’s modul
 To **reset a model**, press **Shift + 1–8** in Synth and reload its numbered preset.
 
 **Preset volume** is separate from Level on T1. To adjust it, hold Shift on T2 and turn `orange`.
+
+**Classic view.** Press **Shift + COM**, then **T1**. Open **PACKS**. Turn **ochre** to **twine24** and click it. Turn **orange** to set **Display** to **Classic**. Choose **Visual** to switch back.
 
 [Controls for each model](https://github.com/klaut/twine24/blob/main/docs/sounds.md) · [PDF manual](https://github.com/klaut/twine24/blob/main/Twine24.pdf) · [Report a problem](https://github.com/klaut/twine24/issues/new/choose)

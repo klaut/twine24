@@ -7,8 +7,11 @@ constexpr unsigned grey = OP1F_COLOUR(162, 164, 166);
 constexpr unsigned rule = OP1F_COLOUR(55, 61, 66);
 constexpr unsigned dialColour[4] = {OP1F_COLOUR(60, 96, 135), OP1F_COLOUR(138, 101, 60), grey,
                                     OP1F_COLOUR(229, 40, 23)};
-static void dial(void *c, int x, int v, int angle, int index) {
+static void dial(void *c, int x, int v, int angle, int index, bool reverse) {
     const unsigned col = dialColour[index];
+    // The pointer follows the knob. The coloured arc shows the amount.
+    const unsigned left = reverse ? rule : col;
+    const unsigned right = reverse ? col : rule;
     // 270 degree scale, clockwise from the lower left.
     const int cy = 74;
     int px = 0, py = 0;
@@ -17,7 +20,7 @@ static void dial(void *c, int x, int v, int angle, int index) {
         int dx = sine[phase], dy = -sine[(phase + 128) & 511];
         int xx = x + ((dx * 30 + 16384) >> 15), yy = cy + ((dy * 30 + 16384) >> 15);
         if (i)
-            op1f_paint_line(c, px, py, xx, yy, 3, i <= angle ? col : rule);
+            op1f_paint_line(c, px, py, xx, yy, 3, i <= angle ? left : right);
         if (!(i & 3)) {
             int len = (i == 0 || i == 12 || i == 24 || i == 36 || i == 48) ? 3 : 1;
             op1f_paint_line(c, x + ((dx * 35 + 16384) >> 15), cy + ((dy * 35 + 16384) >> 15),
@@ -74,7 +77,7 @@ static void paintPage(void *c, unsigned where, unsigned how, bool shift, const O
     // Leave that area clear even when the player changes model.
     if (how & OP1F_SHOWN_OFF) {
         endHint();
-        if (op1f_frame_held(frame)) op1f_paint_box(c, 0, 0, 480, 170, 0);
+        if (op1f_frame_held(frame)) op1f_paint_box(c, 0, 0, 480, 212, 0);
         scenes[op1f_frame_picture(frame) & 1].values[0] = 0;
         char p[8], s[8];
         peakText(p, twine_meter::peak(19));
@@ -102,55 +105,54 @@ static void paintPage(void *c, unsigned where, unsigned how, bool shift, const O
     // The previous frame may have requested a retained picture.
     scenes[op1f_frame_picture(frame) & 1].values[0] = 0;
     if (op1f_frame_held(frame))
-        op1f_paint_box(c, 0, 0, 480, 170, 0);
-    // A small braid and a three-bank position indicator identify the engine.
-    for (int j = 0; j < 4; ++j) {
-        int y = 15;
-        for (int k = 0; k < 14; k++) {
-            int next = 15 + ((sine[((k + 1) * 48 + 128 * j) & 511] * 6) >> 15);
-            op1f_paint_line(c, 15 + k * 2, y, 17 + k * 2, next, 1, dialColour[j]);
-            y = next;
-        }
+        op1f_paint_box(c, 0, 0, 480, 212, 0);
+    engineMark(c);
+    if (shift) shiftMark(c);
+    else {
+        const char *status = twine_meter::status(id + 1);
+        if (status[3]) {
+            const char release[] = {status[0], status[1], status[2], 0};
+            op1f_paint_text(c, 365, 6, release, grey, 1);
+            op1f_paint_text(c, 365, 17, status + 4, grey, 1);
+        } else op1f_paint_text(c, 365, 12, status, grey, 1);
     }
-    if (shift) {
-        op1f_paint_box(c, 49, 6, 52, 19, ink);
-        center(c, 75, 12, "SHIFT", 0, 1);
-    } else {
-        op1f_paint_text(c, 51, 12, twine_meter::status(id + 1), grey, 1);
+    modelTitle(c, id + 1);
+    if (!shift) {
+        if (id == 18 || id == 22) {
+            char digits[8];
+            peakText(digits, id == 18 ? twine_meter::peak(19) : twine_meter::peak(23));
+            op1f_paint_text(c, 388, 12, "1V PK", grey, 1);
+            center(c, 447, 12, digits, ink, 1);
+        } else if (id >= 2 && id <= 4)
+            center(c, 422, 12, patch_names[patch(id, v[1])], ink, 1);
+        else
+            for (int i = 0; i < 24; ++i) {
+                int x = 389 + i * 3 + (i >> 3) * 4;
+                op1f_paint_box(c, x, i == id ? 9 : 13, 2, i == id ? 13 : 5,
+                               i == id  ? ink
+                               : i < id ? dialColour[0]
+                                        : rule);
+            }
     }
-    center(c, 240, 8, titles[id], ink, 2);
-    if (id == 18 || id == 22) {
-        char digits[8];
-        peakText(digits, id == 18 ? twine_meter::peak(19) : twine_meter::peak(23));
-        op1f_paint_text(c, 388, 12, "1V PK", grey, 1);
-        center(c, 447, 12, digits, ink, 1);
-    } else if (id >= 2 && id <= 4)
-        center(c, 422, 12, patch_names[patch(id, v[1])], ink, 1);
-    else
-        for (int i = 0; i < 24; ++i) {
-            int x = 389 + i * 3 + (i >> 3) * 4;
-            op1f_paint_box(c, x, i == id ? 9 : 13, 2, i == id ? 13 : 5,
-                           i == id  ? ink
-                           : i < id ? dialColour[0]
-                                    : rule);
-        }
     // Open Field already routes the encoders. Follow the frame's Shift
     // flag so the large controls always show what a turn would change.
     static const char *const shifted[] = {"AUX mix", "Width", "Tune", "Level"};
     op1f_paint_box(c, 16, 134, 448, 1, rule);
     for (int i = 0; i < 4; i++) {
         int x = 60 + 120 * i;
-        const char *primary = i ? macros[id * 3 + i - 1] : "Model";
-        int normal = v[i], alt = v[i + 4];
+        const char *primary = primaryLabel(v[0], i, v[1]);
+        const Choice reading = choice(v[0], i, v[i], v[1]);
+        int normal = reading.number, alt = v[i + 4];
         int shownAlt = alt - (i == 2 ? 24 : 0);
+        const bool reverse = !shift && i == 3 && dampModel(v[0]);
         int angle;
         if (shift && i == 2)
             angle = alt; // 49 dial positions for -24 to +24 semitones
         else if (!shift && !i)
             angle = ((id * 48 + 11) * 2850) >> 16;
         else
-            angle = (((shift ? alt : normal) * 48 + 50) * 5243) >> 19;
-        dial(c, x, shift ? shownAlt : normal, angle, i);
+            angle = (((shift ? alt : reverse ? v[i] : reading.position()) * 48 + 50) * 5243) >> 19;
+        dial(c, x, shift ? shownAlt : normal, angle, i, reverse);
         center(c, x, 110, shift ? shifted[i] : primary, shift ? ink : grey, 2);
 
         char label[8];

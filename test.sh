@@ -21,7 +21,7 @@ for line in Path("tests/trio-v18.sha256").read_text().splitlines():
     for base in (Path("."), Path("build/v18")):
         expected = digest
         if legacy and name == "Twine24-Report.html" and base == Path("build/v18"):
-            expected = "fab71abc10ed5624230fbd0b2cbe7f1e25b53ee0b61ff139426802995daee295"
+            expected = "13404835f491ff80620552613512adf2ef30398bdf2fb6a89bfb334c70acf581"
         if expected != hashlib.sha256((base / name).read_bytes()).hexdigest():
             raise SystemExit(f"Unexpected release build for {base / name}")
 print("Twine24 v18 and its reader match the expected hashes for this SDK.")

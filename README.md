@@ -4,19 +4,19 @@
 
 **Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field.** It runs on Open Field and includes all 24 models. You can play up to six notes at once.
 
-**[Download twine24.pack · v17](https://github.com/klaut/twine24/releases/download/v17/twine24.pack)** · [Listen and get started](https://klaut.github.io/twine24/)
+**[Download twine24.pack · v18](https://github.com/klaut/twine24/releases/download/v18/twine24.pack)** · [Listen and get started](https://klaut.github.io/twine24/)
 
 On an OP-1 Field running OS 1.7.3 with Open Field, look for **Twine24** in [Packs](https://lap0573.github.io/open-field/).
 
-**What’s new in v17** · All 24 models use less CPU when AUX mix and Width are both at zero. The sounds, controls and presets are unchanged. You can update in place.
+**New in v18** · Visual shows what each knob changes. The six-operator FM models use less CPU, and the inharmonic string rings longer. Patch and chord numbers now match the choices on T1.
 
 **New to [Open Field](https://github.com/LaP0573/open-field)?** Follow the [setup guide](https://github.com/LaP0573/open-field/blob/main/docs/guide.md) first. Open Field installs and updates the shared `base.pack` for you.
 
-[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v17 files in one ZIP](https://github.com/klaut/twine24/releases/download/v17/Twine24-v17.zip)
+[Find a Plaits model](#plaits-to-twine24) · [Illustrated guide](Twine24.pdf) · [Manual](manual.md) · [All v18 files in one ZIP](https://github.com/klaut/twine24/releases/download/v18/Twine24-v18.zip)
 
 ## Hear the sounds before you install
 
-[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v17/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
+[Twine24-Sounds.html](https://github.com/klaut/twine24/releases/download/v18/Twine24-Sounds.html) includes two audio examples for each model. Download it and open it in a browser. No Field connection is needed.
 
 | T1 · Model controls | Hold Shift on T1 |
 |---|---|
@@ -59,18 +59,18 @@ If you use Plaits, the first column gives the colour and position of the LED, co
 | Red 1 | [17 Swarm](docs/sounds.md#17-swarm) | Spread | Density | Length |
 | Red 2 | [18 Filtered noise](docs/sounds.md#18-filtered-noise) | Mode | Clock | Resonance |
 | Red 3 | [19 Particles](docs/sounds.md#19-particles) | Spread | Density | Space / Q |
-| Red 4 | [20 Inharmonic string](docs/sounds.md#20-inharmonic-string) | Material | Bright | Decay |
-| Red 5 | [21 Modal resonator](docs/sounds.md#21-modal-resonator) | Structure | Bright | Decay |
+| Red 4 | [20 Inharmonic string](docs/sounds.md#20-inharmonic-string) | Material | Bright | Damp |
+| Red 5 | [21 Modal resonator](docs/sounds.md#21-modal-resonator) | Structure | Bright | Damp |
 | Red 6 | [22 Bass drum](docs/sounds.md#22-bass-drum) | Hit+Drive | Tone | Decay |
 | Red 7 | [23 Snare drum](docs/sounds.md#23-snare-drum) | Snappy | Tone | Decay |
 | Red 8 | [24 Hi-hat](docs/sounds.md#24-hi-hat) | Noise | Cutoff | Decay |
 
-On models **03–05**, **ochre** selects one of 32 FM patches. The new patch applies to the next note you play.
+On models **03–05**, turn **ochre** to select patch **1–32**. On **04**, patch 1 is **E.PIANO 1** and patch 2 is **FENDER 1**. Play a new note to use the new patch.
 
 ## Changing models and presets
 
 - Turn **blue** on T1 to change models and keep your settings.
-- Load a preset with **Shift + 1–8** to start with all three sound controls at 50 and Tune at 0. FX and LFO are off by default.
+- Load a preset with **Shift + 1–8** to restore that model’s starting settings. Tune is **0**. FX and LFO are off by default.
 - To use Twine24 with another synth’s envelope and effects, press **Shift + T1** and select **twine24**.
 
 ## T1 controls
@@ -79,6 +79,8 @@ On models **03–05**, **ochre** selects one of 32 FM patches. The new patch app
 |---|---|---|---|---|
 | T1 | Model | Harmonics | Timbre | Morph |
 | Hold Shift | AUX mix | Width | Tune | Level |
+
+On **20 Inharmonic string** and **21 Modal resonator**, turn orange clockwise for less damping and a longer ring. **Damp 100** is shortest. **Damp 0** is longest. The orange bar shows how much damping you’ve applied.
 
 **AUX mix** blends the two Plaits outputs. **Width** sets their stereo separation. **Tune** transposes in semitones. **Level** sets the synth volume. [More on the Shift controls](manual.md#hold-shift-on-t1)
 
@@ -98,7 +100,7 @@ The sound guide uses the same synthesis code on a computer, with a short fade ad
 
 How does the volume compare with your other synths? Can you play a chord with your favourite effect on? [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose) and which preset you used. A sentence or two is enough.
 
-If you’d like to include a timing report, download the [v17 report reader](https://github.com/klaut/twine24/releases/download/v17/Twine24-Report.html). It works with v10–v17. [See what we’ve tested and how to save a report](TESTING.md).
+If you’d like to include a timing report, download the [v18 report reader](https://github.com/klaut/twine24/releases/download/v18/Twine24-Report.html). It works with v10–v18. [See what we’ve tested and how to save a report](TESTING.md).
 
 ## For contributors
 

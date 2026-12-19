@@ -68,8 +68,11 @@ __attribute__((noinline)) void vowels(bool useSam, int *out) {
     }
 }
 // Six quantizer positions span the phoneme set and five factory banks.
+static int speechBank(int amount) {
+    return limit((((amount * 6 - 65536) * 13517 - 26843546) >> 28) - 1, -1, 4);
+}
 int speechWord() const {
-    int k = limit((((H * 6 - 65536) * 13517 - 26843546) >> 28) - 1, -1, 4);
+    int k = speechBank(H);
     if (k < 0)
         return -1;
     return word_banks[k] + mul(M, word_banks[k + 1] - word_banks[k]);

@@ -15,7 +15,7 @@ import pack_build
 data = (build.OUT / "twine24.pack").read_bytes()
 assert pack_build.card_in(data)["version"] == 18
 engine, meter, display = pack_build.ask_tables(data)
-assert display[0] == 10 and display[3][4]["options"] == [("Display", 1, 2, 0, 0, ["Classic", "Visual"])]
+assert display[0] == 10 and display[3][4]["options"] == [("Display", 1, 2, 1, 0, ["Classic", "Visual"])]
 assert engine[4] is None and meter[4] is None
 kind, name, _, _, extra = engine[3]
 assert kind == 8 and name == "twine24"

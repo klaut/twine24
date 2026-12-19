@@ -53,7 +53,7 @@ summary{cursor:pointer;color:var(--blue);font-size:13px}
 @media(max-width:1020px){.show{display:block}.play{margin-top:12px;flex-direction:row;flex-wrap:wrap;align-items:center}.play button{padding:8px 14px}.play .mono{font-size:11px}.knob{font-size:15px}}
 @media(max-width:760px){body{padding-top:10px}header{padding-bottom:7px}.brand{font-size:27px}.brand img{width:48px}aside{display:none}main{display:block;margin-top:15px}#pick{display:block;width:100%;border:1px solid var(--line);border-radius:5px;padding:10px 12px;margin-bottom:16px;background:white;appearance:auto}header small{font-size:10px;text-align:right;max-width:105px}h1{font-size:36px}.sub,#listen{font-size:16px}.choice button{padding:5px 11px}.knob{grid-template-columns:10px 77px 1fr;gap:9px;font-size:14px}.knob b{font-size:13px}.play{gap:7px}.play button{font-size:14px}.play small,.play .mono{width:100%}.screen{image-rendering:auto}.foot{display:block}.foot p{margin-bottom:10px}.row{flex-wrap:wrap}.show{margin:14px 0}.tag{font-size:11px}#states{grid-template-columns:1fr}}
 </style>
-<header><div class="brand"><img src="MARK_DATA" alt="">twine24</div><small>Sound guide &nbsp; / &nbsp; OP-1 Field &nbsp; / &nbsp; v17</small></header>
+<header><div class="brand"><img src="MARK_DATA" alt="">twine24</div><small>Sound guide &nbsp; / &nbsp; OP-1 Field &nbsp; / &nbsp; v18</small></header>
 <main>
 <aside id="nav" aria-label="Models"><small>Choose a model</small></aside>
 <section>
@@ -61,13 +61,13 @@ summary{cursor:pointer;color:var(--blue);font-size:13px}
 <div class="row"><div class="controls"><span class="tag" id="number"></span><button class="arrow" id="back" aria-label="Previous model">←</button><button class="arrow" id="next" aria-label="Next model">→</button></div><div class="choice"><button id="t1">T1</button><button id="shift">Shift</button><button id="demo">Try this</button></div></div>
 <h1 id="name"></h1><p class="sub" id="sound"></p><small id="led"></small>
 <div class="show">
-<img id="screen" class="screen" width="480" height="170" alt="">
+<img id="screen" class="screen" width="480" height="224" alt="">
 <div class="play"><small id="pitch"></small><button id="preset">Play preset</button><button id="variation">Play variation</button><span class="mono">Start with volume low.</span></div></div>
 <p role="alert" id="issue"></p>
 <div id="list"></div>
 <div id="try"><div class="row"><div class="tag" id="prompt"></div><span id="target" class="dots mono"></span></div><p id="listen"></p></div>
 <details><summary>How do I find these sounds?</summary><p>Press Synth and press Shift + a spare key from 1 to 8. Release Shift. Choose twine24 with blue and the numbered sound with ochre. Tap a piano key to hear each sound. Load the preset again to return to the original settings.</p><p>On T1, turn blue to move between models without resetting the other controls. Hold Shift and turn blue to blend the main sound (OUT) with the second sound (AUX). On 20 you can go from a ringing string to just the pluck. If the preset sounds too quiet, check the main volume, then hold Shift on T2 and turn orange.</p><p>Ochre, grey and orange correspond to Harmonics, Timbre and Morph on Plaits. Choose Try this to see the knob settings used for the second clip. For a step-by-step tour, open the included PDF.</p></details>
-<details><summary>What do the status messages mean?</summary><div id="states"></div><p>On Particles and Snare, 1V PK shows the most processing time one voice has used since startup. The numbers here are examples. You can ignore them while playing.</p></details>
+<details><summary>What do the status messages mean?</summary><div id="states"></div><p>When LOG appears, give the Field a few seconds to save the reading. The numbers here are examples. You can ignore them while playing.</p></details>
 </section>
 </main>
 <div class="foot"><p>Twine24 by klaut is a port of Mutable Instruments’ Plaits for the OP-1 Field. Clips use Twine24’s desktop synthesis with a short fade. They omit the Field mixer, T2, FX and LFO. Screens are rendered from the pack’s display code.</p><a href="https://github.com/klaut/twine24/issues/new/choose">Share a test result ↗</a></div>

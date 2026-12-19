@@ -1,4 +1,5 @@
 #pragma once
+#include "pack_mark.h"
 // Parameter illustrations on the display thread. No oscillator reads, scope
 // buffer, animation clock or work in render(). Colours follow encoder order.
 namespace twine24 {
@@ -8,7 +9,12 @@ static void bar(void *c, int x, int y, int w, int h, unsigned col) {
     if (w > 0 && h > 0) op1f_paint_box(c, x, y, w, h, col);
 }
 static void stroke(void *c, int x, int y, int xx, int yy, unsigned col, int w = 2) {
-    op1f_paint_line(c, x, y, xx, yy, w, col);
+    // A straight run of overlapping square pen stamps is a single box.
+    if (x == xx || y == yy) {
+        const int back = (w - 1) >> 1;
+        bar(c, (x < xx ? x : xx) - back, (y < yy ? y : yy) - back,
+            (x < xx ? xx - x : x - xx) + w, (y < yy ? yy - y : y - yy) + w, col);
+    } else op1f_paint_line(c, x, y, xx, yy, w, col);
 }
 static void outputPicture(void *c, int i, int n) {
     const int x = 60 + 120 * i;
@@ -53,21 +59,67 @@ static void outputPicture(void *c, int i, int n) {
         }
     }
 }
-static const char *sceneLabel(int id, int k, bool shift) {
+// The Field stores a position from 0 to 100. Only controls that
+// actually select an item get a one-based number. Keep the position
+// unchanged for presets, modulation and the audio thread.
+struct Choice {
+    int number, count;
+    int position() const {
+        if (!count) return number;
+        const int last = count - 1;
+        return int(Voice::divide((number - 1) * 100 + (last >> 1), last));
+    }
+};
+// Plaits Morph increases sustain. Only the panel reads in units of damping.
+// Keep the saved value, voice input and clockwise movement unchanged.
+static bool dampModel(int model) { return model == 20 || model == 21; }
+static Choice choice(int model, int knob, int raw, int harmonics) {
+    if (knob == 3 && dampModel(model)) return {100 - raw, 0};
+    if (knob == 1) {
+        if (model >= 3 && model <= 5)
+            return {1 + (patch(model - 1, raw) & 31), 32};
+        if (model == 7 || model == 8 || model == 15)
+            return {1 + Voice::selectStep(raw * 1122, 0, 10), 11};
+    }
+    if (model == 8 && knob == 2)
+        return {1 + Voice::selectStep(raw * 1200, 0, 11), 12};
+    if (model == 16 && (knob == 1 || knob == 3)) {
+        const int bank = Voice::speechBank(percent(harmonics));
+        if (bank >= 0) {
+            if (knob == 1) return {bank + 1, 5};
+            const int count = word_banks[bank + 1] - word_banks[bank];
+            return {1 + mul(percent(raw), count), count};
+        }
+    }
+    return {raw, 0};
+}
+// Only these columns can change scale when browsing with blue.
+static unsigned selectorColumns(int model) {
+    if (dampModel(model)) return 8;
+    if (model == 16) return 2 | 8;
+    if (model == 8) return 2 | 4;
+    return ((model >= 3 && model <= 5) || model == 7 || model == 15) ? 2 : 0;
+}
+static const char *primaryLabel(int model, int knob, int harmonics) {
+    if (model == 16 && (knob == 1 || knob == 3) && Voice::speechBank(percent(harmonics)) >= 0)
+        return knob == 1 ? "Bank" : "Word";
+    return knob ? macros[(model - 1) * 3 + knob - 1] : "Model";
+}
+static const char *sceneLabel(int id, int k, bool shift, int harmonics) {
     static const char *const alt[] = {"AUX mix", "Width", "Tune", "Level"};
     if (shift) return alt[k];
-    return k ? macros[(id - 1) * 3 + k - 1] : "Model";
+    return primaryLabel(id, k, harmonics);
 }
 static void level(void *c, int k, int n, bool shift) {
     const int x = 60 + k * 120;
-    bar(c, x - 45, 156, 90, 3, rule);
+    bar(c, x - 45, 205, 90, 4, rule);
     if (shift && k == 2) {
         const int d = ((n - 24) * 480) >> 8;
-        bar(c, x + (d < 0 ? d : 0), 156, d < 0 ? -d : d, 3, accent[k]);
-        bar(c, x - 1, 154, 2, 7, ink);
+        bar(c, x + (d < 0 ? d : 0), 205, d < 0 ? -d : d, 4, accent[k]);
+        bar(c, x - 1, 202, 2, 10, ink);
     } else {
         const int w = !shift && !k ? (n * 15 + 2) >> 2 : (n * 230 + 128) >> 8;
-        bar(c, x - 45, 156, w, 3, accent[k]);
+        bar(c, x - 45, 205, w, 4, accent[k]);
     }
 }
 // The display alternates two pictures. Remember only the values needed
@@ -97,7 +149,7 @@ static unsigned turnFocus(unsigned ms, bool shift) {
 }
 
 // Control illustrations based on the owner's Mutable Fields design boards.
-// All paths occupy the 480 x 170 instrument area. No audio buffers are sampled.
+// All paths occupy the 480 x 224 display. No audio buffers are sampled.
 namespace twine24 {
 // Use the engine's freestanding unsigned divide. Several curves cross zero.
 static int ratioOf(int n, int d) {
@@ -122,6 +174,24 @@ static void disk(void *c, int x, int y, unsigned colour) {
     bar(c, x - 2, y - 3, 5, 7, colour);
     bar(c, x - 3, y - 2, 7, 5, colour);
 }
+// Each plot advances two pixels at a time. On steep slopes the SDK pen
+// visits three columns, changing at the quarter and three-quarter points.
+// Merge overlapping stamps in each column into one vertical run.
+static void plotSegment(void *c, int x, int y, int end, unsigned col, int w) {
+    int h = positive(end - y);
+    if (h < 5) {
+        stroke(c, x, y, x + 2, end, col, w);
+        return;
+    }
+    int a = (h + 3) >> 2, b = (3 * h + 3) >> 2;
+    int back = (w - 1) >> 1;
+    x -= back;
+    int top = y - back;
+    bool up = end < y;
+    op1f_paint_box(c, x, up ? top - a + 1 : top, w, a - 1 + w, col);
+    op1f_paint_box(c, x + 1, up ? top - b + 1 : top + a, w, b - a - 1 + w, col);
+    op1f_paint_box(c, x + 2, up ? end - back : top + b, w, h - b + w, col);
+}
 template <int width, class F> static void plot(void *c, int x, unsigned col, F fn, int weight = 2) {
     // Exact for every column up to 255 pixels. Move division out of the plot.
     static_assert(width > 0 && width < 256, "plot width");
@@ -129,7 +199,7 @@ template <int width, class F> static void plot(void *c, int x, unsigned col, F f
     int lx = x, ly = mi::limit(fn(0), 31, 119);
     for (int j = 2; j <= width; j += 2) {
         int y = mi::limit(fn(int((j * increment) >> 16)), 31, 119);
-        stroke(c, lx, ly, x + j, y, col, weight);
+        plotSegment(c, lx, ly, y, col, weight);
         lx = x + j;
         ly = y;
     }
@@ -630,7 +700,7 @@ static void speechPicture(void *c, int a, int b, int d, unsigned dirty) {
     if (dirty & Harmonics) {
         // First the formant, SAM and LPC voices, then five recorded word banks.
         const int h = percent(a);
-        const int bank = mi::limit((((h * 6 - 65536) * 13517 - 26843546) >> 28) - 1, -1, 4);
+        const int bank = Voice::speechBank(h);
         const int voice = bank >= 0 ? 3 + bank : h * 6 < 16384 ? 0 : h * 6 < 49152 ? 1 : 2;
         static const char *const labels[] = {
             "Formant", "SAM", "LPC", "Words 1", "Words 2", "Words 3", "Words 4", "Words 5"};
@@ -725,9 +795,16 @@ static void resonatorPicture(void *c, bool modal, int a, int b, int d, unsigned 
     if (dirty & Timbre) brightness(c, b);
     if (dirty & Morph) {
         bar(c, 376, 75, 94, 1, rule);
+        // One visible strike, then lose a fraction of the amplitude at
+        // each column. At Damp 0 the wave keeps its full height.
+        const int damp = 100 - d;
+        const int loss = damp * 8 + ((damp * damp * damp) >> 6);
+        int amplitude = 37 << 10;
         plot<92>(c, 376, accent[3], [&](int u) {
-            const int span = 50 + d * 7;
-            return 75 - sn(2 * u, ratioOf(37 * span * span, (span + u) * (span + u)));
+            if (!u) return 75;
+            const int height = (amplitude + 512) >> 10;
+            amplitude -= (amplitude * loss) >> 15;
+            return 75 - sn(2 * u + 64, height);
         });
     }
 }
@@ -756,17 +833,31 @@ static void picture(void *c, const int *v, unsigned dirty) {
         break;
     }
 }
-static void heading(void *c, int id, bool shift, unsigned hint, const char *status) {
+// The longest numbered title starts at x=123. Keep the same signature on
+// both views, outside the area cleared for model and Shift changes.
+static void engineMark(void *c) {
+    op1f_paint_block(c, 8, 6, 38, 20, signature::mark, 38, -1);
+}
+static void shiftMark(void *c) {
+    bar(c, 391, 10, 2, 13, accent[1]);
+    op1f_paint_line(c, 386, 15, 391, 10, 2, accent[1]);
+    op1f_paint_line(c, 392, 10, 397, 15, 2, accent[1]);
+    op1f_paint_text(c, 406, 9, "SHIFT", accent[1], 2);
+}
+// The selector and the header use the same 1-based model number. Reserve
+// a six-pixel gap so even "20 Inharmonic string" fits beside the status.
+static void modelTitle(void *c, int id, bool hot = false) {
     const char *title = titles[id - 1];
-    char num[3] = {char('0' + id / 10), char('0' + id % 10), 0};
-    // Keep all three diagrams in view while browsing with blue.
-    if (hint == 1) bar(c, 18, 4, 40, 23, accent[0]);
-    center(c, 38, 9, num, hint == 1 ? 0 : accent[0], 2);
-    center(c, 240, 9, title, hint == 1 ? accent[0] : ink, 2);
-    if (shift) {
-        bar(c, 402, 5, 72, 22, ink);
-        center(c, 438, 9, "SHIFT", 0, 2);
-    } else {
+    const char digits[] = {char('0' + id / 10), char('0' + id % 10), 0};
+    int x = 240 - 15;
+    for (const char *ch = title; *ch; ++ch) x -= 6;
+    op1f_paint_text(c, x, 9, digits, hot ? accent[0] : grey, 2);
+    op1f_paint_text(c, x + 30, 9, title, hot ? accent[0] : ink, 2);
+}
+static void heading(void *c, int id, bool shift, unsigned hint, const char *status) {
+    if (shift) shiftMark(c);
+    modelTitle(c, id, hint == 1);
+    if (!shift) {
         // Match the three banks and eight LED positions in Plaits Ui::BankToColor.
         static constexpr unsigned leds[] = {
             OP1F_COLOUR(255, 220, 48), OP1F_COLOUR(64, 232, 112), OP1F_COLOUR(255, 60, 56)};
@@ -777,63 +868,108 @@ static void heading(void *c, int id, bool shift, unsigned hint, const char *stat
         for (int j = 0; j < 8; ++j)
             bar(c, 9, 32 + j * 12, 6, 6, j == row ? leds[bank] : rule);
     }
-    if (status) op1f_paint_text(c, 62, 12, status, grey, 1);
+    if (status) op1f_paint_text(c, 365, 12, status, grey, 1);
 }
-static void knobLegend(void *c, const int *v, bool shift, unsigned hint, int k) {
-    int id = v[0];
-    int ix = k + (shift ? 4 : 0);
-    if (id == 19 && ix == 3 && hint == 4) {
-        char space[10] = "Space ", q[6] = "Q ";
-        number(v[3] < 50 ? space + 6 : q + 2, v[3]);
-        center(c, 420, 132, v[3] < 50 ? space : v[3] == 50 ? "Dry 50" : q, accent[k], 2);
-    } else if (id == 22 && ix == 1 && hint == 2) {
-        char hit[8] = "Hit ", drive[10] = "Drive ";
-        const bool driven = v[1] > 50;
-        number(driven ? drive + 6 : hit + 4, v[1]);
-        center(c, 180, 132, driven ? drive : hit, accent[k], 2);
-    } else if (hint == unsigned(ix + 1) && hint != 1) {
-        char s[9];
-        number(s, v[ix] - (ix == 6 ? 24 : 0));
-        center(c, 60 + 120 * k, 127, s, accent[k], 3);
-    } else
-        center(c, 60 + 120 * k, 132, sceneLabel(id, k, shift), accent[k], 2);
+static void knobValue(void *c, int val, int ix, int k, bool active) {
+    const int x = 60 + 120 * k;
+    char value[9];
+    number(value, val - (ix == 6 ? 24 : 0));
+    if (!ix && val < 10) {
+        value[1] = value[0];
+        value[0] = '0';
+        value[2] = 0;
+    }
+    if (active) bar(c, x - 38, 135, 76, 33, accent[k]);
+    center(c, x, 141, value, active ? 0 : ink, 3);
+}
+static void knobName(void *c, const int *v, bool shift, int ix, int k, bool active) {
+    const int id = v[0], x = 60 + 120 * k;
+    const char *name = sceneLabel(id, k, shift, v[1]);
+    if (active && id == 19 && ix == 3)
+        name = v[3] < 50 ? "Space" : v[3] == 50 ? "Dry" : "Q";
+    if (active && id == 22 && ix == 1) name = v[1] > 50 ? "Drive" : "Hit";
+    center(c, x, 179, name, accent[k], 2);
 }
 // The base alternates two pictures. Track only the values in each one.
-// A timeout changes a label, never the plot or the playing voices.
+// A timeout clears the highlight without erasing the value or its diagram.
 static void scene(void *c, const int *v, bool shift, const Op1fFrame *frame) {
     SceneState &old = scenes[op1f_frame_picture(frame) & 1];
     const bool held = op1f_frame_held(frame);
-    const bool full = !held || old.values[0] != v[0] || shift != old.shifted;
+    const bool prior = held && old.values[0] != 0;
+    const bool layer = !prior || shift != old.shifted;
+    const bool model = !prior || old.values[0] != v[0];
     const unsigned hint = turnFocus(frame->ms, shift);
     const char *status = shift ? nullptr : twine_meter::status(v[0]);
     op1f_page_hold(&CARD, 0);
-    if (full && held) bar(c, 0, 0, 480, 170, 0);
-    if (full || status != old.status || (hint == 1) != (old.hint == 1)) {
-        if (!full) bar(c, 0, 0, 480, 28, 0);
+    if (!model && !layer && hint == old.hint && status == old.status) {
+        const int offset = shift ? 4 : 0;
+        const auto *last = old.values + offset;
+        const int *current = v + offset;
+        if (current[0] == last[0] && current[1] == last[1] &&
+            current[2] == last[2] && current[3] == last[3]) return;
+    }
+    if (held && !prior) bar(c, 0, 0, 480, 212, 0);
+    if (!prior) engineMark(c);
+    if (prior && (layer || (model && !shift))) {
+        // Clean only the old plots. The meter tracks cover their own pixels.
+        if (old.shifted) {
+            bar(c, 16, 34, 88, 79, 0);
+            bar(c, 126, 51, 108, 46, 0);
+            bar(c, 251, 50, 100, 49, 0);
+            bar(c, 377, 42, 88, 65, 0);
+            bar(c, 299, 202, 2, 10, 0);
+        } else {
+            bar(c, 0, 28, 480, 97, 0);
+        }
+    }
+    if (layer || model || status != old.status || (hint == 1) != (old.hint == 1)) {
+        if (prior && model) bar(c, 123, 9, 234, 14, 0);
+        if (prior && layer) bar(c, 364, 7, 104, 18, 0);
+        else if (prior && status != old.status) bar(c, 365, 12, 42, 8, 0);
         heading(c, v[0], shift, hint, status);
     }
+    // A new model can reinterpret unchanged knob positions. Speech's
+    // orange selector also changes range with the ochre bank.
+    const bool bankChange = !shift && v[0] == 16 &&
+        Voice::speechBank(percent(v[1])) != Voice::speechBank(percent(old.values[1]));
+    const unsigned newScale = !shift && model
+        ? selectorColumns(old.values[0]) | selectorColumns(v[0]) : 0;
     unsigned dirty = 0;
     for (int k = 0; k < 4; ++k) {
         const int ix = k + (shift ? 4 : 0);
-        const bool changed = full || v[ix] != old.values[ix];
-        if (changed) {
-            if (shift) {
-                if (!full) bar(c, 120 * k, 28, 120, 96, 0);
-                outputPicture(c, k, v[ix]);
-            } else if (k) {
-                dirty |= 1u << k;
-                if (!full) {
-                    static const int edges[] = {0, 18, 235, 365, 480};
-                    bar(c, edges[k], 28, edges[k+1] - edges[k], 97, 0);
-                }
+        const bool changed = layer || v[ix] != old.values[ix] ||
+                             (newScale & (1u << k)) || (bankChange && k == 3);
+        const bool active = hint == unsigned(ix + 1);
+        const bool wasActive = old.hint == unsigned(k + 1 + (old.shifted ? 4 : 0));
+        if (shift && changed) {
+            if (!layer && (k == 1 || k == 2)) bar(c, 120 * k, 50, 120, 49, 0);
+            outputPicture(c, k, v[ix]);
+        } else if (!shift && k && (changed || model)) {
+            dirty |= 1u << k;
+            if (!model && !layer) {
+                static const int edges[] = {0, 18, 235, 365, 480};
+                bar(c, edges[k], 28, edges[k+1] - edges[k], 97, 0);
             }
-            if (!full) bar(c, 120 * k, 153, 120, 10, 0);
-            level(c, k, v[ix], shift);
+        }
+        const Choice reading = !shift && k && (changed || active != wasActive)
+                                   ? choice(v[0], k, v[ix], v[1]) : Choice{v[ix], 0};
+        if (changed) {
+            level(c, k, reading.position(), shift);
             old.values[ix] = v[ix];
         }
-        if (changed || (old.hint == ix + 1) != (hint == unsigned(ix + 1))) {
-            if (!full) bar(c, 120 * k, 125, 120, 27, 0);
-            knobLegend(c, v, shift, hint, k);
+        const bool value = changed || active != wasActive;
+        if (value) {
+            if (prior && !active) {
+                if (wasActive) bar(c, 22 + 120 * k, 135, 76, 33, 0);
+                else bar(c, 33 + 120 * k, 141, 54, 21, 0);
+            }
+            knobValue(c, reading.number, ix, k, active);
+        }
+        // Keep fixed labels in place until the model or layer changes.
+        if (layer || (!shift && model && k) || (bankChange && (k == 1 || k == 3)) ||
+            (value && ((v[0] == 19 && ix == 3) || (v[0] == 22 && ix == 1)))) {
+            if (prior) bar(c, 120 * k, 179, 120, 14, 0);
+            knobName(c, v, shift, ix, k, active);
         }
     }
     if (dirty) picture(c, v, dirty);

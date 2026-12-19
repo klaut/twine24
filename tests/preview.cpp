@@ -11,10 +11,16 @@ extern "C" void *op1f_cards_canvas() { return framebuffer; }
 #include "play_screens.inc"
 int main(int argc, char **argv) {
     if (argc == 2 && !std::strcmp(argv[1], "--screens")) { compareScenes(); return 0; }
+    displayOption = (argc == 2 && !std::strcmp(argv[1], "--classic")) ? 0 : 1;
     Op1fFrame frame = {40, &CARD, framebuffer, 0, 0};
     int mode;
     while (scanf("%d%d%d%d%d%d%d%d%d", &mode, values, values + 1, values + 2, values + 3, values + 4,
                  values + 5, values + 6, values + 7) == 9) {
+        if (argc == 2 && !std::strcmp(argv[1], "--readings")) {
+            for (int k = 1; k <= 3; ++k)
+                std::printf("%d ", twine24::choice(values[0], k, values[k], values[1]).number);
+            continue;
+        }
         std::memset(framebuffer, 0, sizeof(framebuffer));
         // 0 T1, 1 Shift, 2 pending, 3 logged, 4 overload, 5 memory.
         // All diagnostic values in this illustration are synthetic.
@@ -36,7 +42,7 @@ int main(int argc, char **argv) {
             center(framebuffer,240,12,"twine24",ink,3);
             center(framebuffer,240,44,mode==4?"switched off":"no room",ink,2);
         }
-        for (int y = 0; y < 170; y++)
+        for (int y = 0; y < (displayOption ? 224 : 170); y++)
             for (int x = 0; x < 480; x++) {
                 unsigned v = framebuffer[(479 - x) * 256 + y];
                 putchar((v >> 11) * 255 / 31);

@@ -79,13 +79,17 @@ int op1f_param_heard(const Op1fCard *, unsigned, unsigned, unsigned index, int *
 }
 int op1f_page_stand_in(const Op1fCard *, unsigned, void *) { return 1; }
 #ifndef PREVIEW
+void op1f_paint_block(void *, int x, int y, int w, int h, const unsigned short *pixels, int stride, int key) {
+    assert(!offPage && pixels && stride == w && key == -1);
+    assert(x >= 0 && y >= 0 && x + w <= 480 && y + h <= 224);
+}
 void op1f_paint_line(void *, int x, int y, int xx, int yy, int w, unsigned) {
     assert(w >= 1 && w <= 16);
     assert(std::min(x, xx) >= w / 2 && std::max(x, xx) + w / 2 < 480);
-    assert(std::min(y, yy) >= w / 2 && std::max(y, yy) + w / 2 < 170);
+    assert(std::min(y, yy) >= w / 2 && std::max(y, yy) + w / 2 < 224);
 }
 void op1f_paint_box(void *, int x, int y, int w, int h, unsigned) {
-    assert(x >= 0 && y >= 0 && x + w <= 480 && y + h <= 170);
+    assert(x >= 0 && y >= 0 && x + w <= 480 && y + h <= 224);
 }
 int op1f_paint_text(void *, int x, int y, const char *str, unsigned, int size) {
     if (offPage)
@@ -171,6 +175,16 @@ int main() {
         found = false;
         draw(&frame);
         assert(found);
+        if (j == 20 || j == 21) {
+            const int prior = values[3];
+            for (int raw : {0, 29, 50, 71, 100}) {
+                values[3] = raw;
+                draw(&frame);
+                assert(std::to_string(100 - raw) == dialValues[3]);
+                assert(values[3] == raw);
+            }
+            values[3] = prior;
+        }
         // A press alone swaps all four labels and values. No input event
         // or encoder turn is needed. Releasing immediately restores T1.
         for (int t : {0, 24, 48}) {

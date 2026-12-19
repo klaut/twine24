@@ -64,13 +64,17 @@ with pymupdf.open(tmp) as m:
     )
 # Each small manual plate is a group of original T1 outputs.
 for k in range(8):
-    plate = Image.new("RGB", (480, 530), "#303a41")
+    plate = Image.new("RGB", (480, 692), "#303a41")
     for j in range(3):
         with Image.open(OUT / f"{3 * k + j + 1:02}-normal.png") as screen:
-            plate.paste(screen, (0, 180 * j))
+            plate.paste(screen, (0, 234 * j))
     plate.save(ROOT / f"pictures/{3 * k + 1:02}-{3 * k + 3:02}.png", optimize=True)
 for name, source in [
+    ("off", "19-over"),
     ("shift", "19-shift"),
+    ("play-analog", "09-normal"),
+    ("play-modal", "21-normal"),
+    ("play-shift", "09-shift"),
     ("playing", "19-try"),
     ("logged", "19-logged"),
     ("fm", "04-try"),
@@ -81,7 +85,7 @@ for name, source in [
 c = canvas.Canvas(str(book), pagesize=(W, H), invariant=1, pageCompression=1)
 c.setAuthor("klaut")
 c.setTitle("Twine24  /  A guide to Plaits on the OP-1 Field")
-c.setSubject("Open Field 0.50 to 0.53 • OP-1 Field • Twine24 v17")
+c.setSubject("Open Field 0.54 • OP-1 Field • Twine24 v18")
 
 
 def rect(x, y, w, h, fill):
@@ -124,7 +128,10 @@ def dot(x, y, color, r=4):
 
 
 def shot(name, x, y, w):
-    c.drawImage(str(OUT / (name + ".png")), x, H - y - w * 170 / 480, w, w * 170 / 480)
+    # Preserve the Field's aspect ratio in the page's reserved space.
+    height = w * 170 / 480
+    width = height * 480 / 224
+    c.drawImage(str(OUT / (name + ".png")), x + (w-width)/2, H - y - height, width, height)
 
 
 def link(page, x, y, w, h):
@@ -147,7 +154,7 @@ def base(key, title, n, section="PLAYER’S GUIDE", colour=blue):
         dot(31 + j * 11, 625, col, 3.15)
     text(83, 628, "MODEL INDEX", 9, mono, blue)
     link("index", 20, 610, 149, 37)
-    text(428, 628, f"V17    /    {n:02}     ", 9, mono, grey, True)
+    text(428, 628, f"V18    /    {n:02}     ", 9, mono, grey, True)
     if n > 1:
         link("page" + str(n - 1), 235, 611, 89, 34)
     if n < 32:
@@ -178,14 +185,14 @@ rect(0, 0, W, H, paper)
 c.bookmarkPage("page1")
 c.addOutlineEntry("Twine24", "page1")
 text(28, 31, "KLAUT     /     OPEN FIELD", 10, mono, blue)
-text(428, 31, "V17", 10, mono, grey, True)
+text(428, 31, "V18", 10, mono, grey, True)
 line(45)
 text(21, 149, "twine24", 101, bold)
 text(28, 182, "A guide to Plaits on the OP-1 Field", 19, sans)
 braid(c, 44, H - 335, 368)
 line(472)
 text(28, 496, "OP-1 FIELD", 10, mono, blue)
-text(428, 496, "OS 1.7.3    /    OPEN FIELD 0.50 to 0.53", 10, mono, grey, True)
+text(428, 496, "OS 1.7.3    /    OPEN FIELD 0.54", 10, mono, grey, True)
 for x, num, label, key in [
     (28, "02", "Start here", "install"),
     (174, "04", "Model index", "index"),
@@ -229,11 +236,11 @@ section(
 section(
     471,
     "04",
-    "Change models",
-    "On T1, turn blue to change models and keep your other settings. To start with the default settings, reload a numbered preset. To keep another synth’s envelope and effects, press Shift + T1 and select twine24.",
+    "Edit the sound",
+    "Turn ochre, grey and orange to shape the sound. Turn blue to try another model with the same settings. To start over, reload the preset.",
 )
 text(28, 577, "GET TWINE24.PACK", 10, mono, blue)
-web(home + "/releases/download/v17/twine24.pack", 24, 561, 104, 26)
+web(home + "/releases/download/v18/twine24.pack", 24, 561, 104, 26)
 text(153, 577, "OPEN FIELD INSTALLER", 10, mono, blue)
 web(site, 148, 561, 130, 26)
 text(428, 577, "MISSING PRESETS?  /  31", 10, mono, blue, True)
@@ -264,7 +271,7 @@ line(544)
 para(
     28,
     566,
-    "Use T2 for the envelope, T3 for effects and T4 for the LFO. The numbered presets start with the three sound controls at 50 and Tune at 0.",
+    "Use T2 for the envelope, T3 for effects and T4 for the LFO. Each preset starts with Tune at 0. Patch, chord and pattern numbers show their position in the list.",
     397,
     11.3,
     15,
@@ -372,7 +379,7 @@ h1("Reading the screen")
 para(
     28,
     111,
-    "The top right shows the patch name on models 03–05. The top left shows the Twine24 version and the status of the timing report.",
+    "The icon marks Twine24. The model number and name are at the top. Look for v18 and the report status on the right. Models 03–05 show the FM patch name below the graphic.",
     398,
     11.5,
     15,
@@ -381,11 +388,11 @@ para(
 for k, (mode, title, body) in enumerate(
     [
         ("04-try", "FM patch", "Turn ochre to select a patch. It takes effect on the next note. The selected patch here is E.PIANO 1."),
-        ("19-normal", "v17", "Play a note to start timing this model."),
-        ("19-pending", "v17 ...", "Twine24 is collecting timing data. Release the keys and wait for LOG."),
+        ("19-normal", "v18", "Play a note to start timing this model."),
+        ("19-pending", "v18 ...", "Twine24 is collecting timing data. Release the keys and wait for LOG."),
         (
             "19-logged",
-            "v17 LOG",
+            "v18 LOG",
             "The report is ready. Give the Field a few seconds to save it before you open the reader.",
         ),
     ]
@@ -395,15 +402,15 @@ for k, (mode, title, body) in enumerate(
     text(268, y + 15, title, 12.6, bold)
     para(268, y + 33, body, 158, 10.5, 13, grey)
 line(556)
+text(28, 574, "Classic view", 11, bold)
 para(
     28,
-    575,
-    "On 19 Particles and 23 Snare drum, 1V PK shows the highest CPU use for a single voice since startup.",
+    590,
+    "Press Shift + COM, then T1. Open PACKS. Turn ochre to twine24 and click it. Turn orange to set Display to Classic. Choose Visual to switch back.",
     398,
-    10.7,
-    14,
-    blue,
-    bold,
+    10.5,
+    13,
+    grey,
 )
 end()
 base("help", "Troubleshooting", 31)
@@ -424,7 +431,7 @@ section(
     326,
     "03",
     "The note stops too soon",
-    "On 20 Inharmonic string and 21 Modal resonator, orange controls Decay. To extend the note after you release the key, increase Release on T2.",
+    "On 20 and 21, turn orange clockwise for a longer ring. Damp falls from 100 to 0. T2 Release sets the fade after key-up.",
 )
 section(
     424,
@@ -467,13 +474,13 @@ section(
     400,
     "03",
     "Review before sharing",
-    "Review twine24-v17-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps separately. The report doesn’t include audio.",
+    "Review twine24-v18-results.txt before sharing it. Keep the original logs private. Mention any clicks or gaps separately. The report doesn’t include audio.",
 )
 text(
     28, 504, "SEND FEEDBACK    /    GITHUB.COM/KLAUT/TWINE24/ISSUES", 10, mono, blue
 )
 web(home + "/issues/new/choose", 26, 486, 405, 24)
-web(home + "/releases/download/v17/Twine24-Report.html", 64, 268, 265, 23)
+web(home + "/releases/download/v18/Twine24-Report.html", 64, 268, 265, 23)
 line(527)
 para(
     28,

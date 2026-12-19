@@ -42,7 +42,7 @@ def run(path, name, driver):
         obj = out / (f.stem + ".o")
         sp.check_call([cc.tool("bfin-elf-as"), cc.CPU, "-o", obj, str(f)])
         objects.append(obj)
-    unused = "op1f_card_twine24 op1f_extra_engine_twice op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_page_hold op1f_option op1f_paint_box op1f_paint_line op1f_paint_text".split()
+    unused = "op1f_card_twine24 op1f_extra_engine_twice op1f_log op1f_stage op1f_param_heard op1f_page_stand_in op1f_page_hold op1f_option op1f_paint_box op1f_paint_line op1f_paint_block op1f_paint_text".split()
     exe = out / "trio.elf"
     sp.check_call(
         [
@@ -119,6 +119,16 @@ for driver, expected in [
     a = run(baseline, "baseline", driver)
     assert hashlib.sha256(a).hexdigest() == expected, "unexpected reference audio"
     b = run(root / "build/twine24.s", "candidate", driver)
+    if driver == "all_models.cpp":
+        # The v17 reference uses the previous string DC blocker. Every
+        # sample outside model 20 must still match that reference.
+        start = (18 * 64 + 288) * 6 * 1024
+        end = start + 64 * 6 * 1024
+        assert a[:start] == b[:start] and a[end:] == b[end:]
+        digest = hashlib.sha256(b[start:end]).hexdigest()
+        assert digest == "50e1c71830d6a9579eb2ee4f3a00945c84c36c996682ce5cb71e6205115cbcac"
+        print(f"23 models match v17. Model 20 matches corrected string audio. SHA-256 {digest}")
+        continue
     assert a == b, driver
     print(
         f"{driver}: {len(b) // 8:,} stereo frames match reference. SHA-256 {expected}",

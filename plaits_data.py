@@ -24,8 +24,8 @@ speech|Speech|Voice|Register|Sound
 swarm|Swarm|Spread|Density|Length
 noise|Filtered noise|Mode|Clock|Resonance
 particle|Particles|Spread|Density|Space / Q
-string|Inharmonic string|Material|Bright|Decay
-modal|Modal resonator|Structure|Bright|Decay
+string|Inharmonic string|Material|Bright|Damp
+modal|Modal resonator|Structure|Bright|Damp
 bass_drum|Bass drum|Hit+Drive|Tone|Decay
 snare_drum|Snare drum|Snappy|Tone|Decay
 hi_hat|Hi-hat|Noise|Cutoff|Decay"""

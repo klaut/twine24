@@ -104,6 +104,13 @@ try{
     const stopped=await summarize(fixture.replaceAll("M4456448 ", "M21233664 "));
     assert(stopped.includes("showed Twine24 switched off") && !stopped.includes("Missing models"));
     const over="engine: 'twine24' is switched off until the next start: the sound ran out of time and it grew or took the most, 250000 cycles a block in the blocks over, 155000 before";
+    for (const id of [20,21]) {
+        const line=current.split("\n")[0].replace("M4456448 TW18 19 ","M"+(1<<(id-1))+" TW18 "+id+" ")
+            .replace("40 40 50 0 0 24 75","40 40 71 0 0 24 75");
+        const summary=await summarize(line+"\n");
+        assert(summary.includes("Damp 29 (Morph 71)"));
+        assert(summary.includes("Damp 50 (Morph 50)"));
+    }
     const slots=await summarize(fs.readFileSync("build/diagnostics-slots.txt","utf8"));
     assert(slots.includes("Maximum simultaneous voices 18") && slots.includes("6+v 144000"));
     assert(slots.includes("Voices 18 / Attacking 3 / Held 0 / Releasing 15"));

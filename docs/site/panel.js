@@ -1,22 +1,23 @@
-// The audio is the clock. Each entry in moves.js comes from a 64-sample block
-// of the Twine24 render. Only the three variable dials need to be redrawn.
+// Match each recorded knob movement to the corresponding T1 picture.
+// If WebAssembly is unavailable, leave the first native frame on screen.
 function makePanel(audio, poster) {
+  if (typeof twineDisplay === 'undefined' || typeof WebAssembly === 'undefined') return null;
   const canvas = document.createElement('canvas');
   canvas.width = 480;
-  canvas.height = 170;
+  canvas.height = 224;
   canvas.className = 'screen';
   canvas.setAttribute('role', 'img');
   canvas.style.display = 'none';
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', {alpha: false});
   if (!ctx) return null;
+  const image = ctx.createImageData(480, 224);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let panel, settings, model, rows, previous = -1, pending = 0, position = 0;
   poster.after(canvas);
-  const sheet = new Image();
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let rows, previous = -1, pending = 0, position = 0, ready = false;
 
   function draw(time) {
     position = time;
-    if (!ready || (reduce.matches && !audio.paused && !audio.seeking)) return;
+    if (!panel || !rows || (reduced.matches && !audio.paused && !audio.seeking)) return;
     const block = Math.floor(time * 44100 / 64);
     let left = 0, right = rows.length / 4;
     while (left + 1 < right) {
@@ -24,45 +25,41 @@ function makePanel(audio, poster) {
       if (rows[mid * 4] <= block) left = mid;
       else right = mid;
     }
+    if (previous === left) return;
+    previous = left;
     const at = left * 4;
-    if (previous === at && !audio.paused) return;
-    previous = at;
-    for (let i = 0; i < 3; ++i) {
-      const value = rows[at + i + 1];
-      const x = (value % 10) * 240 + i * 80;
-      const y = Math.floor(value / 10) * 78;
-      ctx.drawImage(sheet, x, y, 80, 78, 140 + i * 120, 32, 80, 78);
+    settings.set([model, rows[at+1], rows[at+2], rows[at+3], 0, 0, 24, 95]);
+    const pixels = new Uint16Array(panel.memory.buffer, panel.paint(3000, 0, -2, 1), 480 * 256);
+    const dest = image.data;
+    let k = 0;
+    for (let y = 0; y < 224; ++y) {
+      for (let x = 479; x >= 0; --x) {
+        const value = pixels[x * 256 + y];
+        dest[k++] = (value >> 11) * 255 / 31;
+        dest[k++] = ((value >> 5) & 63) * 255 / 63;
+        dest[k++] = (value & 31) * 255 / 31;
+        dest[k++] = 255;
+      }
     }
-    if (audio.paused) {
-      canvas.setAttribute('aria-label', poster.alt + '. Ochre ' + rows[at+1] +
-        ', grey ' + rows[at+2] + ', orange ' + rows[at+3] + '.');
-    }
-  }
-  function prepare() {
-    if (!rows || !poster.complete || !poster.naturalWidth || !sheet.naturalWidth) return;
-    ctx.drawImage(poster, 0, 0);
-    canvas.setAttribute('aria-label', poster.alt);
-    ready = true;
-    previous = -1;
-    draw(position);
+    ctx.putImageData(image, 0, 0);
+    const names = ['Ochre', 'Grey', 'Orange'].map((name, i) =>
+      name + ' ' + (panel.selection(model, i + 1, settings[i + 1], settings[1]) & 255));
+    canvas.setAttribute('aria-label', poster.alt + '. ' + names.join(', '));
     poster.style.display = 'none';
     canvas.style.display = 'block';
   }
   function select(key) {
-    ready = false;
-    position = 0;
+    previous = -1;
     rows = moves[key];
+    model = parseInt(key, 10);
     canvas.style.display = 'none';
     poster.style.removeProperty('display');
-    prepare();
+    draw(0);
   }
-  function stop() {
-    cancelAnimationFrame(pending);
-    pending = 0;
-  }
+  function stop() { cancelAnimationFrame(pending); }
   function run() {
     stop();
-    if (audio.paused || audio.ended || document.hidden || reduce.matches) return;
+    if (audio.paused || audio.ended || document.hidden || reduced.matches) return;
     draw(audio.currentTime);
     pending = requestAnimationFrame(run);
   }
@@ -71,9 +68,12 @@ function makePanel(audio, poster) {
   audio.addEventListener('pause', () => { stop(); draw(audio.ended ? 0 : audio.currentTime); });
   audio.addEventListener('seeked', () => draw(audio.currentTime));
   document.addEventListener('visibilitychange', run);
-  reduce.addEventListener('change', run);
-  poster.addEventListener('load', prepare);
-  sheet.onload = prepare;
-  sheet.src = 'site/dials.png';
+  reduced.addEventListener('change', run);
+  WebAssembly.instantiate(Uint8Array.from(atob(twineDisplay), c => c.charCodeAt(0)))
+    .then(({instance}) => {
+      panel = instance.exports;
+      settings = new Int32Array(panel.memory.buffer, panel.settings(), 8);
+      draw(position);
+    }).catch(() => { panel = null; });
   return {select, draw};
 }

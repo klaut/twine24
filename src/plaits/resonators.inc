@@ -662,8 +662,14 @@ __attribute__((noinline)) void string() {
         if (h < 24)
             bridgeState = clip(limit(mag(v) - 819, 0, 32767) * (v > 0 ? 2 : -3));
         int x = clip(v + excitation);
-        bias += x - (bias >> 11);
-        int z = lowNative(feedback, clip(x - (bias >> 11)));
+        // Plaits blocks DC before damping with pole 1 - 20 / 48000.
+        // Use the previous estimate here. Subtracting the updated one
+        // removes some of the note on every trip around the string.
+        // bias is Q11. round(2^26 / 2400) = 27962. Even the largest
+        // difference of two clipped samples fits the signed product.
+        const int ac = x - ((bias + 1024) >> 11);
+        bias += (ac * 27962 + 16384) >> 15;
+        int z = lowNative(feedback, clip(ac));
         history[head & 4095] = short(z);
         ++head;
         a[i] = mul(z, noise_limit[64] * 2);
