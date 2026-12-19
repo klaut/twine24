@@ -4,8 +4,8 @@
       "version": 18,
       "date": "2026-12-19",
       "items": [
-        "Visual is the new default view. Each of the 24 models has its own graphic on T1. The graphic follows the knobs. Twine24 keeps your saved display setting.",
-        "To switch back to Classic, press Shift + COM, then T1. Open PACKS. Turn ochre to twine24 and click it. Turn orange to set Display to Classic.",
+        "Twine24 has a new look. It's been redesigned so it fits the overall OP-1 Field feel better.",
+        "If you prefer the old layout, you can switch back to Classic in SYS > PACKS > twine24 > Display.",
         "Play different Twine24 sounds in separate synth slots with Dice.",
         "The six-operator FM models use less CPU. Reports count voices across slots.",
         "Hold Shift on T1 for AUX mix, Width, Tune and Level.",
