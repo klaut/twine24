@@ -1,3 +1,12 @@
+function showViewNote() {
+  if (location.hash === '#classic') {
+    const note = document.getElementById('classic');
+    if (note) note.open = true;
+  }
+}
+showViewNote();
+window.addEventListener('hashchange', showViewNote);
+
 // Without JavaScript the pages still show the guide and a native audio player.
 const modes = document.querySelectorAll('.modes button');
 function showGuide(id) {
@@ -71,7 +80,7 @@ function setUpPlayer(root) {
       audio.src = 'site/' + key + '.mp3';
       const img = get('.display');
       img.alt = (document.body.classList.contains('dice') ? 'Rhythm settings for ' : 'T1 controls for ') + title;
-      img.src = 'site/' + key + '.png';
+      img.src = 'site/' + key + '.png?v=18';
       get('.error').textContent = '';
     }
     panel?.select(key);

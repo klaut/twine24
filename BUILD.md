@@ -12,7 +12,7 @@ The current build is listed in [SHA256SUMS](SHA256SUMS). Run `shasum -a 256 -c S
 
 ## Building from source
 
-For the published v17 release, [download the pack](https://github.com/klaut/twine24/releases/download/v17/twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
+To play v18, use [the pack in this repository](twine24.pack) and follow the [install steps](README.md#install-and-play). Open Field takes care of its own base pack.
 
 Use Git, Python 3.10 or newer, Clang++ with C++20, Node 22 or newer and the Open Field Blackfin toolchain. These instructions use Open Field 0.54 and the published base 82. The other supported SDK versions are listed in `build.py`. No OP-1 firmware, device files or hardware connection are required.
 

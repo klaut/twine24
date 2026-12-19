@@ -2,10 +2,6 @@
 
 Pick a sound you like and play the way you normally do. [Tell me what you heard](https://github.com/klaut/twine24/issues/new/choose). The model number and a few words about what you played are enough. No need to try every sound or send a report.
 
-## Display
-
-Visual is the default. To compare it with Classic, open **SYS → PACKS**, select **twine24** with ochre and click it. Turn orange to change Display. Check T1 and Shift on the same model in both views.
-
 ## Three synth slots
 
 On Open Field 0.54, use **Twine24 v18** and **Dice v21 beta**. Load a different Twine24 preset in each of three spare Synth slots. Select the first slot again. In Dice, press **Shift + T4** and release Shift. Set Main to **current**, Pulse to the second slot and Answer to the third. Give each row a level above zero. Start with short releases and effects off.
@@ -65,3 +61,7 @@ On an OP-1 Field running OS 1.7.3 and Open Field 0.50, **v14 Snare** played 354 
 The [Snare tests](https://github.com/klaut/twine24/blob/v14-beta/tests/SNARE.md) show the largest CPU saving when AUX mix and Width are both at zero. Turning either up brings the second drum back in. The tests measure the synth on its own.
 
 Earlier hardware sessions covered models 01–13 in v12 and 09–22 in v11. On the computer, we tested all 24 v14 presets at C1, C4 and A4, all 96 FM patches, six overlapping voices and 144,000 blocks with changing controls.
+
+## Compare the two views
+
+Press **Shift + COM**, then **T1**. Open **PACKS**, turn **ochre** to **twine24** and click it. Turn **orange** to set **Display** to **Classic**. Choose **Visual** to switch back.
