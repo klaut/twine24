@@ -5,12 +5,13 @@
       "date": "2026-12-19",
       "items": [
         "Twine24 has a new look. It's been redesigned so it fits the overall OP-1 Field feel better.",
-        "If you prefer the old layout, you can switch back to Classic in SYS > PACKS > twine24 > Display.",
-        "Play different Twine24 sounds in separate synth slots with Dice.",
-        "The six-operator FM models use less CPU. Reports count voices across slots.",
-        "Hold Shift on T1 for AUX mix, Width, Tune and Level.",
-        "T1 shows patch, chord and pattern numbers. On Speech it also shows bank and word numbers.",
-        "The inharmonic string rings longer. On models 20 and 21, turning orange clockwise reduces Damp. At 0 the notes ring longest."
+        "All 24 models have new T1 screens. Visual is the default for new installations. Twine24 keeps your saved display setting.",
+        "On 20 Inharmonic String and 21 Modal Resonator, turn orange clockwise for less damping and longer notes.",
+        "Models 03-05 use less CPU. Twine24 also skips unnecessary processing when AUX mix and Width are both at zero.",
+        "Fixed excess damping that cut notes short on 20 Inharmonic String.",
+        "Patch, chord and pattern numbers now match the selection. On 04 Six Operator B, E.PIANO 1 is patch 1 and FENDER 1 is patch 2.",
+        "CPU reports now count voices correctly across synth slots and show the combined peak load.",
+        "If you prefer the old layout, you can switch back to Classic in SYS > PACKS > twine24 > Display."
       ]
     },
     {
