@@ -249,7 +249,7 @@ Plaits · Red 4 · Inharmonic string modelling
 
 Plaits · Red 5 · Modal resonator
 
-![Resonances and decay on model 21](../pictures/play-modal.png)
+![Visual display on model 21. Structure, brightness and decay](../pictures/play-modal.png)
 
 | Ochre | Grey | Orange |
 |---|---|---|

@@ -68,6 +68,7 @@ static void peakText(char *digits, unsigned value) {
 } // namespace twine24
 #include "play_screens.h"
 namespace twine24 {
+static bool visual;
 static void paintPage(void *c, unsigned where, unsigned how, bool shift, const Op1fFrame *frame) {
     // Base 76 overlays its own name and "switched off" near the top.
     // Leave that area clear even when the player changes model.
@@ -93,7 +94,7 @@ static void paintPage(void *c, unsigned where, unsigned how, bool shift, const O
         v[i] = mi::limit(n, i ? 0 : 1, knobs[i].top);
     }
     int id = v[0] - 1;
-    if (id == 8 || id == 20) {
+    if (visual) {
         scene(c, v, shift, frame);
         return;
     }

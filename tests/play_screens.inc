@@ -3,6 +3,11 @@
 static void compareScenes() {
     static unsigned short images[2][480 * 256];
     Op1fFrameHeld f{{sizeof(f), &CARD, framebuffer, 0, 0}, 0, 0};
+    assert(!twine24::visual && !displayOption);
+    displayOption = 1;
+    visible(0, OP1F_SHOWN_UP);
+    draw(&f.frame);
+    assert(twine24::visual);
     // Physical turns alone bring up a readout. No event is consumed.
     for (unsigned i = 0; i < 8; ++i) {
         Op1fInput e{40, OP1F_TURN, i & 3, -1024, 0, 0, i >> 2, 0};
@@ -29,15 +34,17 @@ static void compareScenes() {
             std::memset(framebuffer, 0, sizeof framebuffer);
             twine24::paintPage(framebuffer, 0, OP1F_SHOWN_UP, false, &f.frame);
             if (!j) std::memcpy(images[0], framebuffer, sizeof framebuffer);
-            for (int x = 24; x < 456; ++x) {
+            for (int x = 24; x < 472; ++x) {
                 int at = (479 - x) * 256;
-                assert(!std::memcmp(framebuffer + at + 28, images[0] + at + 28, 90 * sizeof(short)));
-                int k = ((x - 24) % 216) * 256 / 216;
+                assert(!std::memcmp(framebuffer + at + 28, images[0] + at + 28, 96 * sizeof(short)));
+            }
+            for (int x = 0; x <= 92; x += 2) {
+                int k = ((x * 1024 / 92) & 511) >> 1;
                 int sample = m < 48 ? twine24::variable_saw[257 * m + k]
                                     : (k < twine24::saw_edge[m - 48] ? twine24::saw_ramp[k] : 19114);
                 int gain = mi::limit((32767 - mi::percent(m)) * 8, 655, 32767);
-                int y = 96 - ((sample * gain + (1 << 24)) >> 25);
-                assert(framebuffer[at + y] == twine24::accent[3]);
+                int y = 75 - (mi::mul(sample, gain) >> 9);
+                assert(framebuffer[(479 - 376 - x) * 256 + y] == twine24::accent[3]);
             }
             f.frame.ms += 600;
         }
@@ -61,8 +68,8 @@ static void compareScenes() {
             std::memset(framebuffer, 0, sizeof framebuffer);
         f.frame.ms = 0xffffff00u + i * 44u;
         int step = i % 100;
-        if (!step) values[0] = 9;
-        if (step == 41) values[0] = 21;
+        if (!step) values[0] = (i / 100) % 24 + 1;
+        if (step == 41) values[0] = 24 - (i / 100) % 24;
         if (step == 89) values[0] = 19;
         if (step == 92) values[0] = 9;
         if (step == 94) values[0] = 21;
@@ -80,14 +87,16 @@ static void compareScenes() {
         meter.calls = (step / 8) % 3;
         twine_meter::timers[values[0] - 1].logged = meter.calls == 2 ? 2 : 0;
         auto renderScreen = [&]() {
-            twine24::paintPage(framebuffer, 0, OP1F_SHOWN_UP, f.frame.shift, &f.frame);
+            displayOption = step < 89 || step >= 94;
+            draw(&f.frame);
+            assert(twine24::visual == bool(displayOption));
             unsigned painted, refused;
             op1f_paint_take(0, &painted, &refused);
             assert(!refused);
             return painted;
         };
         unsigned count = renderScreen();
-        assert(holds == unsigned(values[0] != 19));
+        assert(holds == unsigned(displayOption));
         if (!count) {
             assert(f.held);
             ++skipped;

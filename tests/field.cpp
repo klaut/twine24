@@ -20,6 +20,8 @@ enum {
 enum { OP1F_TURN = 4 };
 struct Op1fInput { unsigned bytes, what, key; int turn; unsigned mode, screen, shift, mine; };
 struct Op1fCard {};
+static int displayOption;
+static int op1f_option(const Op1fCard *, unsigned i) { assert(i == 0); return displayOption; }
 static int registrations;
 struct Op1fFrame {
     unsigned bytes;
@@ -181,7 +183,7 @@ int main() {
             const char *nums[] = {"0", "0", t == 0 ? "-24" : t == 24 ? "0" : "24", "75"};
             for (int i = 0; i < 4; ++i) {
                 assert(!strcmp(dialLabels[i], names[i]));
-                if (j != 9 && j != 21) assert(!strcmp(dialValues[i], nums[i]));
+                assert(!strcmp(dialValues[i], nums[i]));
             }
             frame.shift = 0;
             badge = false;

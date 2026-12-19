@@ -190,6 +190,7 @@ static void number(char *s, int n) {
     *s = 0;
 }
 #if MULTI
+#include "visual_math.h"
 #include "twine24_page.h"
 #endif
 extern "C" void draw(const Op1fFrame *f) OP1F_NAMED("draw");
@@ -209,6 +210,7 @@ extern "C" void draw(const Op1fFrame *f) {
         return;
     void *c = f->canvas;
 #if MULTI
+    twine24::visual = op1f_option(&CARD, 0) == 1;
     twine24::paintPage(c, place, shown, f->shift != 0, f);
 #else
     const unsigned colors[] = {OP1F_COLOUR(86, 166, 240), OP1F_COLOUR(225, 157, 78),

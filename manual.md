@@ -10,6 +10,8 @@ Twine24 is a port of Mutable Instruments’ Plaits for the OP-1 Field. You can p
 
 Each preset starts with the three sound controls at **50** and Tune at **0**. The effect and LFO are off by default.
 
+**Classic** is the default. For **Visual**, open **SYS → PACKS**, select **twine24** and click **ochre**. Turn **orange** to change **Display** to **Visual**. Both views use the same controls.
+
 ## T1 controls
 
 Turn `blue` to change models and keep your settings. The other three knobs correspond to Harmonics, Timbre and Morph on Plaits.
@@ -21,13 +23,13 @@ T1 shows the control names for the selected model. On **09 Virtual analog**, the
 - `grey` **Timbre**
 - `orange` **Morph**
 
-## Virtual analog and Modal resonator
+## Visual display
 
-On **09 Virtual analog** and **21 Modal resonator**, the four labels match the four knobs. Turn a knob and its value briefly takes the place of its label. The picture follows your settings even before you play a note.
+Each of the 24 models has its own picture. Turn a knob to see its value and how it changes the model. The coloured dots show the bank and LED on Plaits.
 
 ![09 Virtual analog](pictures/play-analog.png)
 
-**09** · The two lines show the oscillators that feed OUT.
+**09 Virtual analog**
 
 **Detune** changes their tuning relative to each other. At 50 the two pitches match.
 
@@ -35,7 +37,7 @@ On **09 Virtual analog** and **21 Modal resonator**, the four labels match the f
 
 **Saw** is Morph on Plaits. The lower wave starts as a triangle. At 50 it’s a sawtooth. Turn further to widen the notch. Near 100 the saw fades out.
 
-**21** · `Ochre` sets the spacing of the resonances. `Grey` sets the brightness. Turn `orange` **Decay** clockwise to extend the tail on the right.
+**21 Modal resonator** shows the spacing of the resonances on the left, brightness in the middle and decay on the right.
 
 ## Hold Shift on T1
 
@@ -43,7 +45,7 @@ Hold **Shift** to see the four mix and tuning controls. Release it to bring back
 
 ![The four shifted controls on Virtual analog](pictures/play-shift.png)
 
-On **09** and **21**, the two bars show the OUT and AUX mix. The speakers move apart as Width increases. The grey wave shows the pitch shift. The orange bars show the Level setting.
+In **Visual**, the two bars show the OUT and AUX mix. The speakers move apart as Width increases. The grey wave shows the pitch shift. The orange bars show the Level setting.
 
 - `blue` **AUX mix** blends the main output (OUT) and the second output (AUX).
 - `ochre` **Width** sets the stereo separation.

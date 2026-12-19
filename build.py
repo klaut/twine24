@@ -215,6 +215,10 @@ def recipe(name, folder):
                 "process": "meter_end",
             }
         )
+    card["asks"].append({
+        "kind": "options", "name": name, "changed": None,
+        "options": [{"name": "Display", "choices": ["Classic", "Visual"], "first": 0}],
+    })
     src = folder / (name + ".cpp")
     asm = folder / (name + "_card.s")
     specs = "".join(f'{{"{k}", {m}, {v}}},' for k, m, v in knobs)
@@ -313,8 +317,12 @@ def build():
             ]
             if missing:
                 raise RuntimeError(f"Missing base exports for {name}: {missing}")
+            options = pack_build.ask_tables(file.read_bytes())[-1]
+            if (options[0] != 10 or options[4] is not None or
+                    options[3][4]["options"] != [("Display", 1, 2, 0, 0, ["Classic", "Visual"])]):
+                raise RuntimeError("Expected a pack Display option starting in Classic")
             info = pack("check", "--pack", file)
-            count = 2 if name == "twine24" else 1
+            count = 3
             if f"{count} ask(s): {PACKS[name][0]} '{name}'" not in info:
                 raise RuntimeError(f"Unexpected pack registration for {name}")
             if name == "twine24" and ("listens" not in info or "op1f_log" not in info):
